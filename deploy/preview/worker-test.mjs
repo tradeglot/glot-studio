@@ -1,0 +1,325 @@
+// Checks for the preview Worker's routing without Cloudflare: fake bindings, plain Requests.
+// Run: node deploy/preview/worker-test.mjs
+import assert from "node:assert/strict";
+import worker from "./worker.mjs";
+import { FREE_MODEL, freeInput } from "./workers-ai.mjs";
+import {
+  FREE_PER_DAY,
+  FreeQuota,
+  LIMITS,
+  NEURON_BUDGET,
+  QuotaBook,
+  neurons,
+  quotaSubject,
+} from "./free-quota.mjs";
+
+/** Durable Object storage stand-in. */
+const memory = () => {
+  const m = new Map();
+  return {
+    get: async (k) => m.get(k),
+    put: async (k, v) => void m.set(k, v),
+    delete: async (k) => void m.delete(k),
+    deleteAll: async () => m.clear(),
+    list: async () => new Map(m),
+  };
+};
+const quotaNs = () => {
+  const obj = new FreeQuota({ storage: memory() });
+  return {
+    idFromName: (n) => n,
+    get: () => ({ fetch: (u, init) => obj.fetch(new Request(u, init)) }),
+  };
+};
+
+const ok = { limit: async () => ({ success: true }) };
+const full = { limit: async () => ({ success: false }) };
+const calls = [];
+const env = (over = {}) => ({
+  GLOT_SERVICE: { fetch: async (r) => new Response(`service ${new URL(r.url).pathname}`) },
+  ASSETS: { fetch: async () => new Response("asset") },
+  AI: {
+    run: async (model, input) => {
+      calls.push({ model, input });
+      return { model, choices: [{ finish_reason: "stop", message: { content: "hi" } }] };
+    },
+  },
+  MCP_LIMIT: ok,
+  FREE_AI_LIMIT: ok,
+  ...over,
+});
+const post = (path, body) =>
+  new Request(`https://studio.test${path}`, { method: "POST", body: JSON.stringify(body) });
+
+// /api/mcp goes to the service Worker, and is refused when the visitor's limit is used up.
+assert.equal(await (await worker.fetch(post("/api/mcp", {}), env())).text(), "service /api/mcp");
+assert.equal((await worker.fetch(post("/api/mcp", {}), env({ MCP_LIMIT: full }))).status, 429);
+
+// /api/ai/free runs the fixed model with low reasoning and a capped answer.
+const msg = { messages: [{ role: "user", content: "hello" }], tools: [{ type: "function" }] };
+const r = await worker.fetch(post("/api/ai/free", msg), env());
+assert.equal(r.status, 200);
+assert.equal((await r.json()).choices[0].message.content, "hi");
+assert.equal(calls[0].model, FREE_MODEL);
+assert.equal(calls[0].input.reasoning_effort, "low");
+assert.equal(calls[0].input.tool_choice, "auto");
+assert.equal(calls[0].input.model, undefined);
+assert.equal(
+  (await worker.fetch(post("/api/ai/free", msg), env({ FREE_AI_LIMIT: full }))).status,
+  429,
+);
+assert.equal((await worker.fetch(post("/api/ai/free", msg), env({ AI: undefined }))).status, 503);
+const busy = {
+  run: async () => {
+    throw new Error("4006: daily free allocation of neurons used");
+  },
+};
+assert.equal((await worker.fetch(post("/api/ai/free", msg), env({ AI: busy }))).status, 429);
+const get = new Request("https://studio.test/api/ai/free");
+assert.equal((await worker.fetch(get, env())).status, 405);
+
+// Only messages and tools are taken from the request.
+assert.equal(typeof freeInput({ messages: [] }), "string");
+assert.equal(
+  typeof freeInput({ messages: Array(81).fill({ role: "user", content: "x" }) }),
+  "string",
+);
+assert.equal(
+  freeInput({ messages: [{ role: "user", content: "x" }], model: "other" }).model,
+  undefined,
+);
+
+// Other AI paths still go to the relay table; unknown ones are not found.
+assert.equal((await worker.fetch(post("/api/ai/nope/x", {}), env())).status, 404);
+// Hard daily cap per visitor, shown in every answer and at /api/ai/free/quota.
+const qenv = env({ FREE_QUOTA: quotaNs() });
+const ip = (a) => {
+  const r = post("/api/ai/free", msg);
+  const h = new Headers(r.headers);
+  h.set("CF-Connecting-IP", a);
+  return new Request(r, { headers: h });
+};
+let last;
+for (let i = 0; i < FREE_PER_DAY; i++) {
+  last = await worker.fetch(ip("1.1.1.1"), qenv);
+  assert.equal(last.status, 200);
+}
+assert.equal((await last.json()).quota.left, 0);
+assert.equal(last.headers.get("x-quota-remaining"), "0");
+assert.equal(last.headers.get("x-quota-limit"), String(FREE_PER_DAY));
+const refused = await worker.fetch(ip("1.1.1.1"), qenv);
+assert.equal(refused.status, 429);
+assert.match((await refused.json()).error.message, /used up/);
+assert.equal((await worker.fetch(ip("2.2.2.2"), qenv)).status, 200);
+const peek = new Request("https://studio.test/api/ai/free/quota", {
+  headers: { "CF-Connecting-IP": "2.2.2.2" },
+});
+const q = (await (await worker.fetch(peek, qenv)).json()).quota;
+assert.equal(q.left, FREE_PER_DAY - 1);
+assert.match(q.resetsAt, /T00:00:00Z$/);
+
+// Site-wide neuron budget, settled to real usage; a new UTC day clears everything.
+let now = Date.UTC(2026, 11, 4, 23, 0);
+const book = new QuotaBook(memory(), () => now);
+assert.equal(neurons({ prompt_tokens: 1e6, completion_tokens: 0 }), 40909);
+const anon = (id) => ({ id, tier: "anon" });
+for (let i = 0; (await book.take(anon(`v${i}`))).ok; i++) await book.settle(1000);
+const site = await book.take(anon("fresh"));
+assert.equal(site.ok, false);
+assert.equal(site.reason, "site");
+assert.ok(NEURON_BUDGET >= 9 * 1000);
+now += 2 * 3600_000;
+assert.equal((await book.take(anon("fresh"))).ok, true);
+assert.equal((await book.peek({ id: "acct:1", tier: "pro" })).limit, LIMITS.pro);
+const subj = await quotaSubject(
+  new Request("https://x", { headers: { "CF-Connecting-IP": "9.9.9.9" } }),
+);
+assert.match(subj.id, /^ip:[0-9a-f]{24}$/);
+assert.equal(subj.tier, "anon");
+
+// TradeGlot ID: a live session counts against the account and its tier; anything else, or the
+// account service failing, falls back to the address.
+const idEnv = {
+  TRADEGLOT_ID: {
+    session: async (token) => (token === "good" ? { userId: "u1", tier: "free" } : null),
+    fetch: async (r) =>
+      Response.json({
+        path: new URL(r.url).pathname,
+        cookie: r.headers.get("cookie"),
+        method: r.method,
+      }),
+  },
+};
+const withCookie = (cookie) =>
+  new Request("https://x", { headers: { "CF-Connecting-IP": "9.9.9.9", cookie } });
+assert.deepEqual(await quotaSubject(withCookie("a=1; tg_session=good"), Date.now(), idEnv), {
+  id: "acct:u1",
+  tier: "free",
+});
+assert.equal((await quotaSubject(withCookie("tg_session=bad"), Date.now(), idEnv)).tier, "anon");
+assert.equal((await quotaSubject(withCookie("tg_session=good"), Date.now(), {})).tier, "anon");
+const broken = {
+  TRADEGLOT_ID: {
+    session: async () => {
+      throw new Error("down");
+    },
+  },
+};
+assert.equal((await quotaSubject(withCookie("tg_session=good"), Date.now(), broken)).tier, "anon");
+const signedIn = env({ FREE_QUOTA: quotaNs(), ...idEnv });
+const acctPeek = new Request("https://studio.test/api/ai/free/quota", {
+  headers: { "CF-Connecting-IP": "1.1.1.1", cookie: "tg_session=good" },
+});
+assert.equal((await (await worker.fetch(acctPeek, signedIn)).json()).quota.limit, LIMITS.free);
+
+// /api/me and sign-out go to TradeGlot ID with the cookie; without the binding accounts are off.
+const meReq = new Request("https://studio.test/api/me", { headers: { cookie: "tg_session=good" } });
+assert.deepEqual(await (await worker.fetch(meReq, env(idEnv))).json(), {
+  path: "/me",
+  cookie: "tg_session=good",
+  method: "GET",
+  aiLimits: LIMITS,
+  countryHint: null,
+});
+// The country hint comes from the visitor's request (Cloudflare), never from the binding call.
+const meVn = new Request("https://studio.test/api/me");
+Object.defineProperty(meVn, "cf", { value: { country: "VN" } });
+assert.equal((await (await worker.fetch(meVn, env(idEnv))).json()).countryHint, "VN");
+assert.deepEqual(
+  await (await worker.fetch(new Request("https://studio.test/api/me"), env())).json(),
+  {
+    user: null,
+    providers: [],
+    signInOrigin: null,
+    aiLimits: LIMITS,
+    countryHint: null,
+  },
+);
+const out = await worker.fetch(post("/api/auth/sign-out", {}), env(idEnv));
+assert.equal((await out.json()).path, "/auth/sign-out");
+assert.equal(
+  (await worker.fetch(new Request("https://studio.test/api/auth/sign-out"), env(idEnv))).status,
+  405,
+);
+console.log("preview worker: ok");
+
+// Admin stats and reset, reached only through the Durable Object binding.
+{
+  let t = Date.UTC(2026, 11, 5, 1, 0);
+  const b = new QuotaBook(memory(), () => t);
+  await b.take({ id: "acct:a", tier: "free" });
+  await b.take({ id: "acct:a", tier: "free" });
+  await b.take({ id: "ip:x", tier: "anon" });
+  const st = await b.stats();
+  assert.equal(st.subjectCount, 2);
+  assert.deepEqual(st.top[0], { id: "acct:a", used: 2 });
+  assert.deepEqual(st.tiers, { free: 2, anon: 1 });
+  await b.reset("acct:a");
+  assert.equal((await b.peek({ id: "acct:a", tier: "free" })).left, LIMITS.free);
+}
+
+// Account API pass-through: paths, methods and body reach TradeGlot ID; unknown paths do not.
+{
+  const seen = [];
+  const idw = {
+    TRADEGLOT_ID: {
+      fetch: async (r) => {
+        seen.push([r.method, new URL(r.url).pathname, await r.text()]);
+        return Response.json({ ok: true });
+      },
+      apiToken: async (t) =>
+        t.endsWith("good-token-123456789") ? { userId: "u9", scopes: ["code"] } : null,
+    },
+  };
+  const e = env(idw);
+  const put = new Request("https://studio.test/api/account/projects/abc123", {
+    method: "PUT",
+    headers: { origin: "https://studio-preview.tradeglot.com", "content-type": "application/json" },
+    body: '{"files":{}}',
+  });
+  assert.equal((await worker.fetch(put, e)).status, 200);
+  assert.deepEqual(seen.at(-1), ["PUT", "/account/projects/abc123", '{"files":{}}']);
+  const pk = new Request("https://studio.test/api/auth/passkey/options", { method: "POST" });
+  await worker.fetch(pk, e);
+  assert.equal(seen.at(-1)[1], "/auth/passkey/options");
+  assert.equal(
+    (await worker.fetch(new Request("https://studio.test/api/auth/passkey/options"), e)).status,
+    405,
+  );
+  // The service worker's counts after an empty push, with the session cookie.
+  const hint = new Request("https://studio.test/api/account/inbox-hint", {
+    headers: { cookie: "tg_session=good" },
+  });
+  assert.equal((await worker.fetch(hint, e)).status, 200);
+  assert.deepEqual(seen.at(-1), ["GET", "/account/inbox-hint", ""]);
+  // Partner strategies for the session form through the hub bridge.
+  await worker.fetch(post("/api/account/hub/acme_list_strategies", { arguments: {} }), e);
+  assert.deepEqual(seen.at(-1), ["POST", "/account/hub/acme_list_strategies", '{"arguments":{}}']);
+  await worker.fetch(new Request("https://studio.test/api/push/public-key"), e);
+  assert.equal(seen.at(-1)[1], "/push/public-key");
+  const pkPost = new Request("https://studio.test/api/push/public-key", { method: "POST" });
+  assert.equal((await worker.fetch(pkPost, e)).status, 405);
+  const { apiTokenKey } = await import("./account.mjs");
+  const mcp = (auth) =>
+    new Request("https://studio.test/api/mcp", { headers: { authorization: auth } });
+  assert.equal(await apiTokenKey(mcp("Bearer tgk_good-token-123456789"), idw), "acct:u9");
+  assert.equal(await apiTokenKey(mcp("Bearer tgk_bad-token-1234567890"), idw), null);
+}
+console.log("account and admin quota checks: ok");
+
+// /api/check/evaluate: signed in only, service key server-side, person named, idea/source not sent.
+{
+  const { evaluate, evaluationInput } = await import("./evaluate.mjs");
+  const id = (key = "pk_test") => ({
+    session: async (t) => (t === "good" ? { userId: "u1", tier: "free" } : null),
+    serviceKey: async (n) => (n === "ACME_SERVICE_KEY" ? key : ""),
+  });
+  const partner = {
+    PARTNER_EVALUATE_URL: "https://acme.test/evaluate",
+    PARTNER_KEY_NAME: "ACME_SERVICE_KEY",
+  };
+  const env = (key) => ({ TRADEGLOT_ID: id(key), ...partner });
+  const req = (body, cookie = "tg_session=good") =>
+    new Request("https://studio.test/api/check/evaluate", {
+      method: "POST",
+      headers: { cookie },
+      body: JSON.stringify(body),
+    });
+  const sent = [];
+  const upstream = async (url, init) => {
+    sent.push({ url, headers: init.headers, body: JSON.parse(init.body) });
+    return Response.json({ verdict: "needs_work", model_id: "m" });
+  };
+  const body = {
+    report: { schema: "glot-report/1.0" },
+    idea_text: "x",
+    glot_source: "y",
+    lang: "vi",
+  };
+  assert.equal((await evaluate(req(body), { TRADEGLOT_ID: id() }, upstream)).status, 503);
+  assert.equal((await evaluate(req(body, ""), env(), upstream)).status, 401);
+  assert.equal((await evaluate(req(body), env(""), upstream)).status, 503);
+  assert.equal((await evaluate(req({}), env(), upstream)).status, 400);
+  const res = await evaluate(req(body), env(), upstream);
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).verdict, "needs_work");
+  assert.equal(sent[0].url, "https://acme.test/evaluate");
+  assert.equal(sent[0].headers["x-api-key"], "pk_test");
+  assert.equal(sent[0].headers["x-tradeglot-user"], "tg:u1");
+  assert.deepEqual(Object.keys(sent[0].body).sort(), ["lang", "report"]);
+  assert.equal(evaluationInput({ report: 1 }), null);
+  console.log("evaluate ok");
+}
+
+// /api/config: the partner only when both settings are present and the id is well formed.
+{
+  const { config } = await import("./config.mjs");
+  const read = async (env) => (await config(env).json()).partner;
+  assert.equal(await read({}), null);
+  assert.equal(await read({ PARTNER_ID: "Bad Id", PARTNER_NAME: "X" }), null);
+  assert.deepEqual(await read({ PARTNER_ID: "acme", PARTNER_NAME: " Acme " }), {
+    id: "acme",
+    name: "Acme",
+  });
+  console.log("config ok");
+}

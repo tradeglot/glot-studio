@@ -1,0 +1,338 @@
+/* Order ticket (ui/ticket/*), hold button (ui/hold-button.ts) and toasts (ui/toast.ts).
+   Trader role, Market section only; buy blue, sell orange, paper teal. */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The ticket is the workbench's fifth column in the Trader role from 1024 px. */
+.trader-ticket {
+  display: none;
+}
+@media (min-width: 1024px) {
+  body[data-role="trader"] .studio:not(.phone) .workbench {
+    grid-template-columns:
+      var(--rail-col, 48px) var(--explorer-col, 240px) var(--center-col, minmax(0, 1fr))
+      var(--chart-col, var(--chart-size, minmax(320px, 38%))) var(--ticket-col, 300px);
+  }
+  body[data-role="trader"] .studio:not(.phone) .workbench > .trader-ticket {
+    display: flex;
+  }
+}
+body[data-role="trader"]
+  .studio:not(.phone)
+  .workbench:not([data-section="market"])
+  > .trader-ticket {
+  visibility: hidden;
+}
+.trader-ticket {
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+  background: var(--tg-surface);
+  border-left: 1px solid var(--tg-border);
+  font-size: 13px;
+}
+.ticket-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ticket-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.paper-badge {
+  padding: 1px 8px;
+  border: 1px solid var(--tg-paper);
+  border-radius: var(--tg-radius-small);
+  color: var(--tg-mode-paper-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ticket-view-only {
+  margin: 0;
+  color: var(--tg-muted);
+  line-height: 1.5;
+}
+.ticket-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ticket-form[hidden] {
+  display: none;
+}
+.ticket-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ticket-side {
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  min-height: 52px;
+  border-radius: var(--tg-radius-small);
+  border: 1px solid var(--tg-border);
+  background: transparent;
+  color: var(--tg-text);
+  font: inherit;
+  cursor: pointer;
+}
+.ticket-side-word {
+  font-size: 12px;
+}
+.ticket-side-price {
+  font-family: var(--tg-font-mono);
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ticket-side[data-side="SELL"] .ticket-side-price {
+  color: var(--tg-market-down-text);
+}
+.ticket-side[data-side="BUY"] .ticket-side-price {
+  color: var(--tg-market-up-text);
+}
+.ticket-side[data-side="BUY"][aria-pressed="true"] {
+  background: var(--tg-market-buy-fill);
+  border-color: var(--tg-market-buy-fill);
+  color: var(--tg-market-buy-on);
+}
+.ticket-side[data-side="SELL"][aria-pressed="true"] {
+  background: var(--tg-market-sell-fill);
+  border-color: var(--tg-market-sell-fill);
+  color: var(--tg-market-sell-on);
+}
+.ticket-side[aria-pressed="true"] .ticket-side-price {
+  color: inherit;
+}
+.ticket-types {
+  display: flex;
+  gap: 16px;
+  border-bottom: 1px solid var(--tg-border);
+}
+.ticket-type {
+  padding: 4px 0 6px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--tg-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.ticket-type[aria-pressed="true"] {
+  color: var(--tg-text);
+  font-weight: 600;
+  border-bottom-color: var(--tg-text-accent);
+}
+.ticket-ref {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.ticket-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.ticket-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.ticket-field[hidden] {
+  display: none;
+}
+.ticket-label {
+  color: var(--tg-muted);
+  font-size: 12px;
+}
+.ticket-box {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 6px 0 8px;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-bg);
+}
+.ticket-box:focus-within {
+  border-color: var(--tg-text-accent);
+}
+.ticket-input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--tg-text);
+  font-family: var(--tg-font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.ticket-step {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-surface2);
+  color: var(--tg-text);
+  cursor: pointer;
+}
+.ticket-unit,
+.ticket-dist {
+  flex: none;
+  color: var(--tg-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.gate-box {
+  padding: 8px 10px;
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-surface2);
+}
+.gate-title {
+  margin-bottom: 4px;
+  color: var(--tg-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.gate-lines {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gate-line {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  gap: 4px;
+  align-items: baseline;
+}
+.gate-line > .sr-only {
+  grid-column: 1;
+}
+.gate-mark {
+  color: var(--tg-mode-paper-text);
+}
+.gate-line[data-ok="false"] .gate-mark,
+.gate-line[data-ok="false"] .gate-text {
+  color: var(--tg-market-down-text);
+}
+.gate-limit {
+  color: var(--tg-muted);
+  font-size: 12px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ticket-outcome {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.ticket-loss {
+  color: var(--tg-market-down-text);
+}
+.ticket-gain {
+  color: var(--tg-market-up-text);
+}
+.ticket-hint {
+  margin: 0;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Hold button: a fill grows across while held for --hold-ms. */
+.hold-wrap {
+  display: block;
+}
+.hold-button {
+  /* a long press holds; it must not select text or open the copy menu on touch screens */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-action-primary-fill);
+  color: var(--tg-action-primary-on);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+.hold-button[data-side="BUY"] {
+  background: var(--tg-market-buy-fill);
+  color: var(--tg-market-buy-on);
+}
+.hold-button[data-side="SELL"] {
+  background: var(--tg-market-sell-fill);
+  color: var(--tg-market-sell-on);
+}
+.hold-button:disabled {
+  background: var(--tg-surface2);
+  color: var(--tg-market-down-text);
+  cursor: not-allowed;
+}
+.hold-text {
+  position: relative;
+}
+.hold-fill {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0.25;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.hold-button[data-holding="true"] .hold-fill {
+  transform: scaleX(1);
+  transition: transform var(--hold-ms, 500ms) linear;
+}
+
+.toast-region {
+  position: fixed;
+  right: 16px;
+  bottom: 40px;
+  z-index: 100;
+  display: grid;
+  gap: 8px;
+  max-width: min(420px, calc(100vw - 32px));
+}
+.toast {
+  padding: 10px 14px;
+  border: 1px solid var(--tg-border);
+  border-left: 3px solid var(--tg-paper);
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-surface);
+  color: var(--tg-text);
+  font-size: 13px;
+}
+.toast[data-kind="problem"] {
+  border-left-color: var(--tg-market-down-text);
+}

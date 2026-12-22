@@ -1,0 +1,16 @@
+[extension]
+id = "tradeglot.trade-streaks"
+name = "Win and loss streaks"
+version = "1.0.0"
+publisher = "tradeglot"
+description = "Adds the longest winning and losing streaks and the share of winning trades to the backtest report."
+license = "Apache-2.0"
+api = "^1.0"
+main = "index.js"
+
+[permissions]
+data.read = ["report"]
+
+[[contributes.reportSections]]
+id = "streaks"
+title = "Win and loss streaks"

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.tsbuildinfo
+apps/web/public/engine/
+test-results/
+playwright-report/
+.DS_Store
+.contracts/
+__pycache__/

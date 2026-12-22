@@ -1,0 +1,270 @@
+// Tools the AI panel offers the model. Same names and meaning as glot-mcp, but
+// addressed by workspace path and served by the in-browser engine. No tool places, confirms
+// or deploys orders, or reads account data .
+import type { EngineClient } from "@glot-studio/engine-client";
+import { runBacktest, type BacktestConfig, type RunResult } from "../backtest/config";
+import type { SegmentMetrics } from "../backtest/report";
+import type { Workspace } from "../workspace/workspace";
+
+export interface ToolDef {
+  name: string;
+  description: string;
+  input_schema: { type: "object"; properties: Record<string, unknown>; required?: string[] };
+}
+
+const path = { type: "string", description: "workspace path, for example src/ema-cross.glot" };
+
+/** Tools that propose a change to a file; an answer-only request refuses them. */
+export const EDIT_TOOLS: ReadonlySet<string> = new Set(["apply_edit", "write_file"]);
+
+/** Starts the Studio note of an answer-only request (a phone cannot accept edits). */
+export const ANSWER_ONLY = "[answer-only]";
+
+export const TOOLS: ToolDef[] = [
+  {
+    name: "list_files",
+    description: "List the files of the open project.",
+    input_schema: { type: "object", properties: {} },
+  },
+  {
+    name: "read_file",
+    description: "Read one file of the open project.",
+    input_schema: { type: "object", properties: { path }, required: ["path"] },
+  },
+  {
+    name: "compile_check",
+    description: "Check a Glot file; returns diagnostics with GLT- codes (empty when it compiles).",
+    input_schema: { type: "object", properties: { path }, required: ["path"] },
+  },
+  {
+    name: "apply_edit",
+    description:
+      "Propose exact-text edits to a file. The user sees a diff and accepts or rejects each hunk; nothing is saved until they accept. Each `old` must occur exactly once.",
+    input_schema: {
+      type: "object",
+      properties: {
+        path,
+        summary: { type: "string", description: "one sentence on what the change does" },
+        edits: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: { old: { type: "string" }, new: { type: "string" } },
+            required: ["old", "new"],
+          },
+        },
+      },
+      required: ["path", "summary", "edits"],
+    },
+  },
+  {
+    name: "write_file",
+    description:
+      "Propose the whole new content of a project file (for a new strategy, or a full rewrite). The user sees it as a diff and accepts or rejects it; nothing is saved until they accept. The file must exist.",
+    input_schema: {
+      type: "object",
+      properties: {
+        path,
+        summary: { type: "string", description: "one sentence on what the file does" },
+        content: { type: "string", description: "the complete file text" },
+      },
+      required: ["path", "summary", "content"],
+    },
+  },
+  {
+    name: "start_backtest",
+    description:
+      'Backtest a Glot strategy on a CSV file of the project (70/30 in-sample/out-of-sample split). Costs are required: spread, slippage (price units) and commissionPct, or costs = "none". Returns a handle and the summary.',
+    input_schema: {
+      type: "object",
+      properties: {
+        path,
+        data_file: { type: "string", description: "CSV file in the project" },
+        symbol: { type: "string" },
+        costs: {
+          description: '"none" or {spread, slippage, commissionPct}',
+          anyOf: [
+            { type: "string", enum: ["none"] },
+            {
+              type: "object",
+              properties: {
+                spread: { type: "number" },
+                slippage: { type: "number" },
+                commissionPct: { type: "number" },
+              },
+              required: ["spread", "slippage", "commissionPct"],
+            },
+          ],
+        },
+      },
+      required: ["path", "data_file", "costs"],
+    },
+  },
+  {
+    name: "get_backtest",
+    description: "Fetch the summary and trades of an earlier backtest by its handle.",
+    input_schema: {
+      type: "object",
+      properties: { handle: { type: "string" } },
+      required: ["handle"],
+    },
+  },
+];
+
+export interface ProposedEdit {
+  path: string;
+  summary: string;
+  before: string;
+  after: string;
+}
+
+export interface ToolContext {
+  ws: Workspace;
+  engine: EngineClient | null;
+  /** Shows the change as a diff for Accept / Reject; never saves it. */
+  propose: (edit: ProposedEdit) => void;
+  onBacktest?: (entry: string, result: RunResult) => void;
+}
+
+export interface ToolOutcome {
+  content: string;
+  isError: boolean;
+}
+
+type Args = Record<string, unknown>;
+
+export class ToolRunner {
+  private runs = new Map<string, RunResult>();
+
+  constructor(private readonly ctx: ToolContext) {}
+
+  async run(name: string, args: Args): Promise<ToolOutcome> {
+    try {
+      return { content: JSON.stringify(await this.dispatch(name, args)), isError: false };
+    } catch (e) {
+      return { content: e instanceof Error ? e.message : String(e), isError: true };
+    }
+  }
+
+  private async dispatch(name: string, a: Args): Promise<unknown> {
+    const { ws } = this.ctx;
+    switch (name) {
+      case "list_files":
+        return { files: [...ws.files.keys()] };
+      case "read_file":
+        return { path: str(a, "path"), content: this.file(str(a, "path")) };
+      case "compile_check": {
+        const p = str(a, "path");
+        this.file(p);
+        const { diagnostics } = await this.engine().check([p]);
+        return { path: p, ok: !diagnostics.some((d) => d.severity === "error"), diagnostics };
+      }
+      case "apply_edit":
+        return this.applyEdit(a);
+      case "write_file": {
+        const p = str(a, "path");
+        const before = this.file(p);
+        const after = str(a, "content");
+        if (after === before) throw new Error("the content is unchanged");
+        this.ctx.propose({ path: p, summary: String(a.summary ?? ""), before, after });
+        return { path: p, status: "shown to the user as a diff; not saved until they accept" };
+      }
+      case "start_backtest":
+        return this.backtest(a);
+      case "get_backtest": {
+        const r = this.runs.get(str(a, "handle"));
+        if (!r) throw new Error("unknown handle: run start_backtest again");
+        return { ...summarize(r), trades: r.report.trades.slice(0, 50) };
+      }
+      default:
+        throw new Error(`unknown tool ${name}`);
+    }
+  }
+
+  private applyEdit(a: Args): unknown {
+    const p = str(a, "path");
+    const before = this.file(p);
+    const edits = Array.isArray(a.edits) ? (a.edits as Args[]) : [];
+    if (edits.length === 0) throw new Error("missing array argument `edits`");
+    let after = before;
+    edits.forEach((e, i) => {
+      const old = str(e, "old");
+      const count = old === "" ? 0 : after.split(old).length - 1;
+      if (count === 0) throw new Error(`edit ${i + 1}: \`old\` text not found`);
+      if (count > 1) throw new Error(`edit ${i + 1}: \`old\` occurs ${count} times; add context`);
+      after = after.replace(old, () => str(e, "new"));
+    });
+    this.ctx.propose({ path: p, summary: String(a.summary ?? ""), before, after });
+    return { path: p, status: "shown to the user as a diff; not saved until they accept" };
+  }
+
+  private async backtest(a: Args): Promise<unknown> {
+    const entry = str(a, "path");
+    const dataFile = str(a, "data_file");
+    this.file(entry);
+    this.file(dataFile);
+    const c = a.costs as Args | string | undefined;
+    if (c === undefined) throw new Error('GLT-E1201: costs are required (or costs = "none")');
+    const costs: BacktestConfig["costs"] =
+      c === "none"
+        ? { mode: "none" }
+        : {
+            mode: "stated",
+            spread: num(c as Args, "spread"),
+            slippage: num(c as Args, "slippage"),
+            commissionPct: num(c as Args, "commissionPct"),
+          };
+    const symbol = typeof a.symbol === "string" && a.symbol ? a.symbol : "TG:SAMPLE:DEMO";
+    const otherData = [...this.ctx.ws.files.keys()].filter(
+      (f) => f.endsWith(".csv") && f !== dataFile,
+    );
+    const cfg = { entry, dataFile, symbol, capital: 10000, currency: "USD", costs, otherData };
+    const result = await runBacktest(this.engine(), cfg);
+    this.runs.set(result.runId, result);
+    this.ctx.onBacktest?.(entry, result);
+    return summarize(result);
+  }
+
+  private file(p: string): string {
+    const content = this.ctx.ws.files.get(p);
+    if (content === undefined) throw new Error(`\`${p}\` is not in the project`);
+    return content;
+  }
+
+  private engine(): EngineClient {
+    if (!this.ctx.engine) throw new Error("the engine is not running");
+    return this.ctx.engine;
+  }
+}
+
+function summarize(r: RunResult): Record<string, unknown> {
+  const seg = (s: SegmentMetrics) => ({
+    trades: s.trades,
+    netProfit: `${s.netProfit.amount} ${s.netProfit.currency}`,
+    maxDrawdownPct: s.maxDrawdownPct,
+    profitFactor: s.profitFactor,
+    winRate: s.winRate,
+  });
+  const { inSample, outOfSample, full } = r.report.segments;
+  return {
+    handle: r.runId,
+    bars: r.bars,
+    inSample: seg(inSample),
+    outOfSample: seg(outOfSample),
+    full: seg(full),
+    note: "Past results do not guarantee future results. Report out-of-sample numbers and the costs used; never promise profit.",
+  };
+}
+
+function str(a: Args, key: string): string {
+  const v = a[key];
+  if (typeof v !== "string") throw new Error(`missing string argument \`${key}\``);
+  return v;
+}
+
+function num(a: Args, key: string): number {
+  const v = a[key];
+  if (typeof v !== "number" || !Number.isFinite(v) || v < 0)
+    throw new Error(`\`costs.${key}\` must be a number ≥ 0`);
+  return v;
+}

@@ -1,0 +1,129 @@
+/* Strategy check: dialog, steps, verdict and findings. Fail and caution use the sell/down
+   color (errors and warnings in sell orange); never gold or teal. */
+.check-dialog textarea {
+  width: 100%;
+  font: inherit;
+  resize: vertical;
+}
+.check-dialog {
+  max-width: 640px;
+}
+.strategy-check {
+  padding: 8px 12px;
+}
+.check-idea {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--tg-border);
+  color: var(--tg-muted);
+  white-space: pre-wrap;
+}
+.check-steps {
+  margin: 0;
+  padding-left: 20px;
+}
+.check-steps li {
+  margin: 4px 0;
+}
+.check-steps li::marker {
+  font-family: var(--tg-font-mono);
+}
+.check-step-name {
+  font-weight: 600;
+  margin-right: 8px;
+}
+.check-steps li[data-state="todo"] .check-step-name {
+  color: var(--tg-muted);
+  font-weight: 400;
+}
+.check-steps li[data-state="running"] .check-step-name::after {
+  content: " …";
+}
+.check-steps li[data-state="done"] .check-step-name::before {
+  content: "✓ ";
+}
+.check-steps li[data-state="failed"] .check-step-name {
+  color: var(--tg-market-down-text);
+}
+.check-steps li[data-state="failed"] .check-step-name::before {
+  content: "✗ ";
+}
+.check-stopped {
+  color: var(--tg-market-down-text);
+}
+.check-verdict {
+  margin: 12px 0 2px;
+  font-family: var(--tg-font-heading);
+}
+.check-verdict[data-verdict="notReady"],
+.check-verdict[data-verdict="needsWork"] {
+  color: var(--tg-market-down-text);
+}
+.check-findings {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+}
+.check-findings li {
+  margin: 4px 0;
+}
+.check-level {
+  display: inline-block;
+  min-width: 64px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0 6px;
+  border-radius: var(--tg-radius-small);
+  border: 1px solid var(--tg-border);
+  text-align: center;
+}
+.check-findings li[data-level="fail"] .check-level,
+.check-findings li[data-level="warn"] .check-level {
+  color: var(--tg-market-down-text);
+  border-color: currentColor;
+}
+.check-table {
+  border-collapse: collapse;
+  margin: 8px 0;
+  font-variant-numeric: tabular-nums;
+}
+.check-table th,
+.check-table td {
+  padding: 2px 12px 2px 0;
+  text-align: left;
+}
+.check-table td {
+  font-family: var(--tg-font-mono);
+}
+.check-actions {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+}
+.check-disclaimer {
+  font-size: 12px;
+}
+.ai-log .strategy-check {
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-card);
+  background: var(--tg-surface);
+  margin: 8px 0;
+}
+.check-head {
+  margin: 0 0 6px;
+  font-family: var(--tg-font-heading);
+  font-size: 14px;
+}
+.check-partner {
+  margin-top: 12px;
+  border-top: 1px solid var(--tg-border);
+  padding-top: 8px;
+}
+.check-partner h4 {
+  margin: 0 0 4px;
+  font-family: var(--tg-font-heading);
+}
+.check-partner-verdict[data-verdict="notReady"] strong,
+.check-partner-verdict[data-verdict="needsWork"] strong {
+  color: var(--tg-market-down-text);
+}

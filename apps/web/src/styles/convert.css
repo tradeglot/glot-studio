@@ -1,0 +1,144 @@
+/* Import code dialog, conversion review and Conversion panel. */
+.dialog-wide {
+  width: min(760px, calc(100vw - 32px));
+}
+.code-input {
+  width: 100%;
+  min-height: 240px;
+  font-family: var(--tg-font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 8px;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-bg);
+  color: var(--tg-text);
+  resize: vertical;
+}
+.dialog-actions .spacer {
+  flex: 1;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.convert {
+  padding: 8px 12px;
+}
+.import-prices {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 12px 8px;
+}
+.import-prices small {
+  font-size: 11px;
+}
+.explorer.drop-active {
+  outline: 2px dashed var(--tg-text-accent);
+  outline-offset: -4px;
+}
+.import-lang {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+.field-inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  margin: 0;
+}
+.field-inline select {
+  min-width: 180px;
+}
+.dialog-review {
+  width: min(1200px, calc(100vw - 32px));
+}
+.review-panes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 720px) {
+  .review-panes {
+    grid-template-columns: 1fr;
+  }
+}
+.review-pane h3 {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 0 4px;
+  color: var(--tg-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.review-code {
+  height: min(52vh, 520px);
+  overflow: auto;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-bg);
+}
+.code-lines {
+  margin: 0;
+  padding: 4px 0 4px 48px;
+  font-family: var(--tg-font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--tg-text);
+}
+.code-lines li {
+  white-space: pre;
+  padding: 0 8px;
+  cursor: pointer;
+}
+.code-lines li::marker {
+  color: var(--tg-muted);
+  font-size: 11px;
+}
+.code-lines li:hover {
+  background: var(--tg-surface2);
+}
+.code-lines li.line-warning,
+.code-lines li.line-error,
+.code-lines li.line-miss {
+  box-shadow: inset 3px 0 0 var(--tg-down);
+}
+.code-lines li.line-picked {
+  background: color-mix(in srgb, var(--tg-accent) 22%, transparent);
+}
+.review-items {
+  max-height: 140px;
+  overflow: auto;
+  margin-top: 12px;
+}
+.dialog-export {
+  width: min(900px, calc(100vw - 32px));
+}
+.export-verdict {
+  margin: 12px 0 8px;
+}
+.export-code {
+  height: min(46vh, 460px);
+  margin: 0;
+  padding: 8px 12px;
+  overflow: auto;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-bg);
+  color: var(--tg-text);
+  font-family: var(--tg-font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.export-risk {
+  margin: 12px 0 0;
+  font-size: 12px;
+}

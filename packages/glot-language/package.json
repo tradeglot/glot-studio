@@ -1,0 +1,19 @@
+{
+  "name": "@glot-studio/glot-language",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run --reporter=dot"
+  },
+  "peerDependencies": {
+    "monaco-editor": "*"
+  },
+  "devDependencies": {
+    "monaco-editor": "^0.58.0"
+  }
+}

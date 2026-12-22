@@ -1,0 +1,228 @@
+/* Watchlist (ui/watchlist.ts): Trader role only. A column right of the chart on wide windows,
+   a panel over the chart at 1279 px and below (opened from the toolbar), hidden on phones. */
+.watchlist,
+.watchlist-toggle {
+  display: none;
+}
+body[data-role="trader"] .watchlist-toggle {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  background: var(--tg-bg);
+  color: var(--tg-text);
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  padding: 2px 8px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+body[data-role="trader"] .watchlist-toggle[aria-expanded="true"] {
+  border-color: var(--tg-text-accent);
+  color: var(--tg-text-accent);
+}
+body[data-role="trader"] .chart-panel[data-watch="open"] > .watchlist {
+  display: flex;
+}
+.watchlist {
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  background: var(--tg-surface);
+  border-left: 1px solid var(--tg-border);
+  font-size: 13px;
+}
+@media (min-width: 1280px) {
+  body[data-role="trader"] .chart-panel[data-watch="open"] {
+    grid-template-columns: minmax(0, 1fr) var(--watch-col, 280px);
+  }
+  body[data-role="trader"] .chart-panel[data-watch="open"] > .chart-toolbar {
+    grid-column: 1 / -1;
+  }
+  body[data-role="trader"] .chart-panel[data-watch="open"] > .chart-body {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  body[data-role="trader"] .chart-panel[data-watch="open"] > .watchlist {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+@media (max-width: 1279px) {
+  .watchlist {
+    position: absolute;
+    top: 40px;
+    right: 0;
+    bottom: 0;
+    width: min(280px, 85%);
+    z-index: 15;
+    box-shadow: -8px 0 24px rgb(0 0 0 / 0.25);
+  }
+}
+@media (max-width: 700px) {
+  .watchlist,
+  .watchlist-toggle {
+    display: none !important;
+  }
+}
+.watch-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 4px 12px;
+}
+.watch-head h2 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--tg-muted);
+}
+.watch-count {
+  font-size: 12px;
+}
+.watch-close,
+.watch-tool {
+  border: 0;
+  background: transparent;
+  color: var(--tg-muted);
+  border-radius: var(--tg-radius-small);
+  cursor: pointer;
+  min-width: 24px;
+  min-height: 24px;
+  font: inherit;
+}
+.watch-close {
+  margin-left: auto;
+  font-size: 16px;
+}
+.watch-close:hover,
+.watch-tool:hover:not(:disabled),
+.watch-close:focus-visible,
+.watch-tool:focus-visible {
+  color: var(--tg-text);
+  background: var(--tg-surface2);
+}
+.watch-tool:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.watch-add {
+  padding: 0 8px 4px;
+}
+.watch-add .symbol-results {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  z-index: 16;
+}
+.watch-note:empty {
+  display: none;
+}
+.watch-note {
+  margin: 0 12px 4px;
+  font-size: 12px;
+  color: var(--tg-market-down-text);
+}
+.watch-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.watch-row {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--tg-border);
+}
+.watch-row.dragging {
+  opacity: 0.5;
+}
+.watch-open {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 48px;
+  column-gap: 8px;
+  align-items: center;
+  padding: 6px 4px 6px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--tg-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.watch-open:hover:not(:disabled),
+.watch-open:focus-visible {
+  background: var(--tg-surface2);
+}
+.watch-open[aria-current="true"] {
+  box-shadow: inset 2px 0 0 var(--tg-text-accent);
+}
+.watch-open:disabled {
+  cursor: default;
+}
+.watch-code {
+  font-family: var(--tg-font-mono);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.watch-name {
+  grid-row: 2;
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.watch-price {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  font-family: var(--tg-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.watch-pct {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--tg-muted);
+}
+.watch-spark {
+  grid-column: 3;
+  grid-row: 1 / 3;
+  width: 48px;
+  height: 16px;
+  color: var(--tg-muted);
+}
+.watch-spark polyline {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+}
+.watch-row[data-dir="up"] .watch-pct,
+.watch-row[data-dir="up"] .watch-spark {
+  color: var(--tg-market-up-text);
+}
+.watch-row[data-dir="down"] .watch-pct,
+.watch-row[data-dir="down"] .watch-spark {
+  color: var(--tg-market-down-text);
+}
+.watch-tools {
+  display: flex;
+  flex: none;
+  padding-right: 4px;
+}
+.watch-empty {
+  padding: 12px;
+  font-size: 12px;
+}
+.watch-foot {
+  margin: auto 0 0;
+  padding: 8px 12px;
+  font-size: 11px;
+}

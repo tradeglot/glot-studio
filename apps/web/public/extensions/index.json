@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "extensions": [
+    {
+      "manifest": {
+        "extension": {
+          "id": "tradeglot.range-stats",
+          "name": "Range statistics",
+          "version": "1.0.0",
+          "publisher": "tradeglot",
+          "description": "A bottom panel with the high, low, average bar range and close-to-close change of the candles on the chart.",
+          "license": "Apache-2.0",
+          "api": "^1.0",
+          "main": "index.js"
+        },
+        "permissions": {
+          "data": {
+            "read": [
+              "candles"
+            ]
+          }
+        },
+        "contributes": {
+          "panels": [
+            {
+              "id": "stats",
+              "title": "Range stats",
+              "location": "bottom"
+            }
+          ]
+        }
+      },
+      "base": "/extensions/tradeglot.range-stats/1.0.0/",
+      "files": {
+        "index.js": "879640b5c83c954f9a8aa76fbb40fa276510f3bf534e19c502d4645e2c6ed412"
+      }
+    },
+    {
+      "manifest": {
+        "extension": {
+          "id": "tradeglot.risk-template",
+          "name": "Risk block template",
+          "version": "1.0.0",
+          "publisher": "tradeglot",
+          "description": "A command that proposes a commented risk settings block at the top of the open strategy. You review the change before it applies.",
+          "license": "Apache-2.0",
+          "api": "^1.0",
+          "main": "index.js"
+        },
+        "permissions": {
+          "editor": {
+            "read": true,
+            "propose": true
+          }
+        },
+        "contributes": {
+          "commands": [
+            {
+              "id": "insert-risk-block",
+              "title": "Insert risk block"
+            }
+          ]
+        }
+      },
+      "base": "/extensions/tradeglot.risk-template/1.0.0/",
+      "files": {
+        "index.js": "e69593812b58dad81fc9a281cace11c11a8ec2a574b18a6c7e244e31ee2c8f20"
+      }
+    },
+    {
+      "manifest": {
+        "extension": {
+          "id": "tradeglot.session-shading",
+          "name": "Session shading",
+          "version": "1.0.0",
+          "publisher": "tradeglot",
+          "description": "Shades the Asia, London and New York trading sessions (UTC hours) behind the price chart.",
+          "license": "Apache-2.0",
+          "api": "^1.0",
+          "main": "index.js"
+        },
+        "permissions": {
+          "chart": {
+            "overlay": true
+          },
+          "data": {
+            "read": [
+              "candles"
+            ]
+          }
+        },
+        "contributes": {
+          "chartOverlays": [
+            {
+              "id": "sessions",
+              "title": "Trading sessions"
+            }
+          ]
+        }
+      },
+      "base": "/extensions/tradeglot.session-shading/1.0.0/",
+      "files": {
+        "index.js": "45487a4e380a0f502b49dd9f49c2172d0d6703e1dc5942514041c4fdd57783f6"
+      }
+    },
+    {
+      "manifest": {
+        "extension": {
+          "id": "tradeglot.slate-theme",
+          "name": "Slate theme",
+          "version": "1.0.0",
+          "publisher": "tradeglot",
+          "description": "A cooler blue-gray dark interface. Buy, sell, paper and real-money colors stay the same.",
+          "license": "Apache-2.0",
+          "api": "^1.0"
+        },
+        "contributes": {
+          "themes": [
+            {
+              "id": "slate",
+              "title": "Slate",
+              "kind": "dark",
+              "path": "themes/slate.json"
+            }
+          ]
+        }
+      },
+      "base": "/extensions/tradeglot.slate-theme/1.0.0/",
+      "files": {
+        "themes/slate.json": "737d76f74c1a8cd854835f7280f9b2fdfae03b36a5603cf6f91f61176c1ba5d8"
+      }
+    },
+    {
+      "manifest": {
+        "extension": {
+          "id": "tradeglot.trade-streaks",
+          "name": "Win and loss streaks",
+          "version": "1.0.0",
+          "publisher": "tradeglot",
+          "description": "Adds the longest winning and losing streaks and the share of winning trades to the backtest report.",
+          "license": "Apache-2.0",
+          "api": "^1.0",
+          "main": "index.js"
+        },
+        "permissions": {
+          "data": {
+            "read": [
+              "report"
+            ]
+          }
+        },
+        "contributes": {
+          "reportSections": [
+            {
+              "id": "streaks",
+              "title": "Win and loss streaks"
+            }
+          ]
+        }
+      },
+      "base": "/extensions/tradeglot.trade-streaks/1.0.0/",
+      "files": {
+        "index.js": "cc3a42889846d745a889ef8c19a088e405648d1ba5128fd7d9ada51add09091b"
+      }
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+@import "./ticket.css";
+@import "./positions.css";
+@import "./market.css";
+@import "./market-table.css";
+@import "./calendar.css";
+@import "./assistant.css";
+@import "./assistant-composer.css";
+@import "./report-chart.css";
+@import "./report-bi.css";
+@import "./inbox.css";
+@import "./portfolio.css";
+@import "./pnl-calendar.css";
+@import "./account.css";
+@import "./auto.css";
+@import "./approve.css";
+@import "./tablet.css";
+/* Trader shell (ui/trader-rail.ts, ui/trader-sections.ts, ui/account-chip.ts). */
+
+/* Rail: replaces the activity bar in the Trader role; the Developer role keeps the activity bar. */
+.trader-rail {
+  display: none;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 8px 4px;
+  background: var(--tg-surface);
+  border-right: 1px solid var(--tg-border);
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+body[data-role="trader"] {
+  --rail-col: 72px;
+}
+body[data-role="trader"] .studio:not(.phone) .workbench > .trader-rail {
+  display: flex;
+}
+body[data-role="trader"] .workbench > .activity {
+  display: none;
+}
+.trader-rail-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 64px;
+  min-height: 56px;
+  padding: 6px 0;
+  border: 0;
+  border-radius: var(--tg-radius-small);
+  background: transparent;
+  color: var(--tg-muted);
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.trader-rail-item:hover,
+.trader-rail-item:focus-visible {
+  color: var(--tg-text);
+}
+.trader-rail-item[aria-current="page"] {
+  color: var(--tg-text);
+  background: var(--tg-surface2);
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--tg-accent);
+}
+.trader-rail-item[aria-current="page"] svg {
+  color: var(--tg-text-accent);
+}
+.trader-rail-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A section other than Market covers the workbench right of the rail; the workbench keeps its
+   layout underneath, hidden, so coming back to Market shows it as it was. */
+body[data-role="trader"] .studio:not(.phone) .workbench {
+  position: relative;
+}
+.trader-section-view {
+  position: absolute;
+  inset: 0 0 0 var(--rail-col, 48px);
+  overflow: auto;
+  background: var(--tg-bg);
+}
+.studio.phone .trader-section-view,
+.studio.phone .trader-rail {
+  display: none;
+}
+body[data-role="trader"]
+  .studio:not(.phone)
+  .workbench:not([data-section="market"])
+  > :is(.explorer, .center, .chart-panel) {
+  visibility: hidden;
+}
+.trader-section {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+}
+.trader-empty {
+  max-width: 480px;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.trader-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: var(--tg-surface2);
+  color: var(--tg-text-accent);
+}
+.trader-empty-title {
+  margin: 4px 0 0;
+  font-size: 20px;
+  color: var(--tg-text);
+}
+.trader-empty-text {
+  margin: 0;
+  color: var(--tg-text);
+  line-height: 1.5;
+}
+.trader-empty-note {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+
+/* Account chip: paper is teal; the PAPER label gives way to it in the Trader role. */
+.account-chip-wrap {
+  position: relative;
+  display: none;
+  flex: none;
+}
+body[data-role="trader"] .account-chip-wrap {
+  display: block;
+}
+body[data-role="trader"] .header-roles .mode-paper {
+  display: none;
+}
+.account-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 2px 12px;
+  border: 1px solid var(--tg-paper);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tg-mode-paper-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.account-chip:hover,
+.account-chip[aria-expanded="true"] {
+  background: var(--tg-surface2);
+}
+.account-chip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--tg-paper);
+}
+.account-menu-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  min-width: 320px;
+  padding: 4px;
+  display: grid;
+  gap: 2px;
+  background: var(--tg-surface);
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+}
+.account-menu-pop[hidden] {
+  display: none;
+}
+.chip-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: baseline;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--tg-radius-small);
+  background: transparent;
+  color: var(--tg-text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.chip-row:hover:not([aria-disabled="true"]),
+.chip-row:focus-visible {
+  background: var(--tg-surface2);
+}
+.chip-row-main {
+  white-space: nowrap;
+}
+.chip-row-note {
+  text-align: right;
+  color: var(--tg-muted);
+  font-size: 12px;
+}
+.chip-paper .chip-row-main {
+  color: var(--tg-mode-paper-text);
+  font-weight: 600;
+}
+.chip-row[aria-disabled="true"] {
+  cursor: default;
+}
+.chip-venue .chip-row-main {
+  color: var(--tg-muted);
+}
+.chip-real .chip-row-main,
+.chip-real .chip-row-note {
+  color: var(--tg-mode-real-text);
+}
+@media (max-width: 1023px) {
+  body[data-role="trader"] .studio:not(.phone) .workbench > .trader-rail {
+    grid-row: 1 / 3;
+  }
+}

@@ -1,0 +1,519 @@
+/* Assistant section (ui/assistant/*): chat with draft cards, dictionary, "Just learned" card;
+   and the mic button and command rows of the Ctrl/Cmd+K box. Paper teal, buy blue, sell orange,
+   problems in sell orange. */
+
+.trader-section.assistant-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 400px);
+  align-items: stretch;
+  place-items: stretch;
+  gap: 12px;
+  padding: 12px;
+  height: 100%;
+  min-height: 0;
+}
+@media (max-width: 1100px) {
+  .trader-section.assistant-section {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+}
+.assistant-card {
+  background: var(--tg-surface);
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-card);
+  min-width: 0;
+}
+.assistant-main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.assistant-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.assistant-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--tg-border);
+}
+.assistant-card-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.assistant-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 6px 10px 0;
+  border-bottom: 1px solid var(--tg-border);
+}
+.assistant-tab {
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--tg-muted);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.assistant-tab[aria-selected="true"] {
+  color: var(--tg-text);
+  border-bottom-color: var(--tg-accent);
+  font-weight: 600;
+}
+.assistant-pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.assistant-pane[hidden] {
+  display: none;
+}
+
+/* Chat */
+.chat-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.chat-log {
+  flex: 1;
+  min-height: 240px;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.chat-welcome {
+  margin: auto 0;
+  text-align: center;
+  font-size: 13px;
+}
+.chat-msg {
+  max-width: min(640px, 85%);
+  padding: 8px 12px;
+  border-radius: var(--tg-radius-card);
+  background: var(--tg-surface2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-self: flex-start;
+}
+.chat-msg[data-who="me"] {
+  align-self: flex-end;
+  background: var(--tg-bg);
+  border: 1px solid var(--tg-border);
+}
+.chat-text {
+  margin: 0;
+  line-height: 1.5;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.chat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chat-chip {
+  min-height: 32px;
+  padding: 4px 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tg-text);
+  background: var(--tg-surface);
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  cursor: pointer;
+}
+.chat-chip[data-kind="symbol"] {
+  font-family: var(--tg-font-mono);
+}
+.chat-chart {
+  align-self: flex-start;
+}
+.chat-form {
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px 4px;
+  border-top: 1px solid var(--tg-border);
+}
+.chat-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 4px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--tg-text);
+  background: var(--tg-bg);
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+}
+.chat-send {
+  min-height: 40px;
+}
+.chat-note {
+  margin: 0;
+  padding: 4px 14px 10px;
+  font-size: 12px;
+}
+
+/* Mic button, in the chat and the Ctrl/Cmd+K box. */
+.mic-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--tg-text);
+  background: var(--tg-surface2);
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  cursor: pointer;
+}
+.mic-button[hidden] {
+  display: none;
+}
+.mic-button svg {
+  width: 20px;
+  height: 20px;
+}
+.mic-button[aria-pressed="true"] {
+  color: var(--tg-text-accent);
+  border-color: var(--tg-accent);
+}
+.symbol-palette {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 8px;
+}
+.symbol-palette .mic-button {
+  width: 36px;
+  height: 36px;
+}
+.symbol-palette .symbol-results {
+  grid-column: 1 / -1;
+}
+.symbol-option.symbol-command {
+  grid-template-columns: 1fr auto;
+}
+.symbol-command .symbol-key {
+  font-family: var(--tg-font-mono);
+  font-size: 11px;
+}
+
+/* Draft card */
+.draft-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--tg-surface);
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+}
+.draft-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.draft-card-title {
+  font-size: 14px;
+}
+.draft-card-line,
+.draft-card-done {
+  margin: 0;
+  font-size: 13px;
+  color: var(--tg-muted);
+  font-variant-numeric: tabular-nums;
+}
+.draft-card-line[data-ok="false"] {
+  color: var(--tg-market-down-text);
+}
+.draft-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.draft-card-actions .hold-button {
+  min-height: 34px;
+  width: auto;
+  padding: 4px 14px;
+}
+
+/* Dictionary */
+.dict-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.dict-note {
+  margin: 8px 14px 0;
+  font-size: 13px;
+}
+.dict-editor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--tg-border);
+}
+.dict-editor[hidden] {
+  display: none;
+}
+.dict-input {
+  min-height: 32px;
+  padding: 2px 8px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--tg-text);
+  background: var(--tg-bg);
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+}
+.dict-input[hidden] {
+  display: none;
+}
+.dict-error {
+  color: var(--tg-market-down-text);
+  font-size: 13px;
+}
+.dict-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 14px;
+}
+.dict-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.dict-table th {
+  text-align: left;
+  padding: 8px 6px;
+  color: var(--tg-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.dict-table td {
+  padding: 6px;
+  border-top: 1px solid var(--tg-border);
+}
+.dict-own {
+  display: flex;
+  gap: 6px;
+}
+.layer-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  font-size: 12px;
+  color: var(--tg-muted);
+}
+.layer-badge[data-layer="yours"] {
+  border-color: var(--tg-accent);
+  color: var(--tg-text-accent);
+}
+.layer-badge[data-layer="vi"] {
+  color: var(--tg-text);
+}
+.dict-footer {
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Just learned */
+.learned-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px 14px 10px;
+}
+.learned-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 13px;
+}
+
+/* Small live chart inside the chat. */
+.chat-chart-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: var(--tg-surface);
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+}
+.chat-chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.chat-chart-sym {
+  font-family: var(--tg-font-mono);
+  font-weight: 600;
+  font-size: 13px;
+}
+.chat-tfs {
+  display: flex;
+  gap: 2px;
+}
+.chat-tf {
+  min-height: 28px;
+  padding: 2px 8px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--tg-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--tg-radius-small);
+  cursor: pointer;
+}
+.chat-tf[aria-pressed="true"] {
+  color: var(--tg-text);
+  border-color: var(--tg-border);
+  background: var(--tg-bg);
+}
+.chat-mini-chart {
+  position: relative;
+  height: 180px;
+}
+.chat-thinking {
+  margin: 0;
+  font-size: 13px;
+  font-style: italic;
+}
+
+/* The answer as it is written (live progress): plain text with a blinking caret. */
+.chat-thinking.chat-live {
+  font-style: normal;
+  color: var(--tg-text);
+  white-space: pre-wrap;
+}
+
+.chat-thinking.chat-live::after {
+  content: "▍";
+  margin-left: 2px;
+  color: var(--tg-muted);
+  animation: chat-caret 1s steps(1) infinite;
+}
+
+@keyframes chat-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-thinking.chat-live::after {
+    animation: none;
+  }
+}
+
+/* Assistant allowance: ring button beside the note, panel above it on click. */
+.chat-foot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-right: 10px;
+}
+.usage {
+  flex: none;
+}
+.usage-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px 2px 4px;
+  border: 1px solid var(--tg-border);
+  border-radius: 999px;
+  background: var(--tg-surface);
+  color: var(--tg-muted);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.usage-btn.warn {
+  color: var(--tg-market-down-text);
+}
+.usage-ring {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: conic-gradient(var(--tg-accent) var(--deg), var(--tg-border) 0);
+  mask: radial-gradient(circle, transparent 3.5px, #000 4.5px);
+}
+.usage-btn.warn .usage-ring {
+  background: conic-gradient(var(--tg-market-down-text) var(--deg), var(--tg-border) 0);
+}
+.usage-panel {
+  position: absolute;
+  right: 10px;
+  bottom: calc(100% + 6px);
+  z-index: 5;
+  width: 260px;
+  padding: 10px 12px;
+  border: 1px solid var(--tg-border);
+  border-radius: 10px;
+  background: var(--tg-surface);
+  font-size: 12px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
+}
+.usage-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--tg-border);
+}
+.usage-bar {
+  height: 6px;
+  margin: 8px 0;
+  border-radius: 3px;
+  background: var(--tg-border);
+}
+.usage-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--tg-accent);
+}
+
+/* Price watch card: the drafted side in buy blue or sell orange. */
+.draft-card-line.is-buy {
+  color: var(--tg-up);
+}
+
+.draft-card-line.is-sell {
+  color: var(--tg-down);
+}

@@ -1,0 +1,77 @@
+# Glot Studio public beta at studio-preview.tradeglot.com (opened to everyone 2026-12-03; it was
+# behind Cloudflare Access before). Conversions are rate limited per visitor (CONVERT_LIMIT).
+# Cloudflare Workers Builds, connected to tradeglot/glot-studio:
+#   build command:  bash deploy/preview/build.sh
+#   deploy command: npx wrangler deploy --config deploy/preview/wrangler.toml
+# Needs the glot-studio-service Worker (TradeGlot's conversion and engine service) deployed first.
+name = "glot-studio-preview"
+main = "worker.mjs"
+compatibility_date = "2026-11-01"
+workers_dev = false
+preview_urls = false
+routes = [
+  { pattern = "studio-preview.tradeglot.com", custom_domain = true }
+]
+services = [
+  { binding = "GLOT_SERVICE", service = "glot-studio-service" },
+  # TradeGlot reference price, MT5 feeds, admin screen and candle archive (TradeGlot's
+  # feed relay, deployed 2026-12-04); this deploy fails if that Worker is removed.
+  { binding = "FEED", service = "glot-feed-relay" },
+  # TradeGlot ID: sign-in and AI quota per account.
+  { binding = "TRADEGLOT_ID", service = "tradeglot-id" },
+]
+
+[assets]
+directory = "../../apps/web/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/engine/*"]
+
+# Conversions (/api/engine) per visitor address: 20 a minute.
+[[ratelimits]]
+name = "CONVERT_LIMIT"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }
+
+# Error reports (/api/report, filed as GitHub issues by the service Worker): 3 a minute per visitor.
+[[ratelimits]]
+name = "REPORT_LIMIT"
+namespace_id = "1002"
+simple = { limit = 3, period = 60 }
+
+[[ratelimits]]
+name = "AI_LIMIT"
+namespace_id = "1003"
+simple = { limit = 30, period = 60 }
+
+# Public glot-mcp (/api/mcp, served by glot-studio-service): 30 requests a minute per visitor.
+[[ratelimits]]
+name = "MCP_LIMIT"
+namespace_id = "1004"
+simple = { limit = 30, period = 60 }
+
+# Free AI tier (/api/ai/free) on Workers AI: 6 requests a minute per visitor. The hard daily caps
+# (10 requests per visitor, a 9,000-neuron site budget under the 10,000 free neurons a day) are in
+# the FREE_QUOTA Durable Object below.
+[[ratelimits]]
+name = "FREE_AI_LIMIT"
+namespace_id = "1005"
+simple = { limit = 6, period = 60 }
+
+[ai]
+binding = "AI"
+
+# Daily counts for the free AI tier (free-quota.mjs): one SQLite-backed Durable Object.
+[[durable_objects.bindings]]
+name = "FREE_QUOTA"
+class_name = "FreeQuota"
+
+[[migrations]]
+tag = "free-quota-v1"
+new_sqlite_classes = ["FreeQuota"]
+
+# Reference-price history requests (/api/feed/v1/bars) per visitor: 60 a minute.
+[[ratelimits]]
+name = "FEED_LIMIT"
+namespace_id = "1006"
+simple = { limit = 60, period = 60 }

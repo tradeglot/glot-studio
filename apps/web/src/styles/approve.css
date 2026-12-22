@@ -1,0 +1,156 @@
+/* A3 mandate dialog (ui/auto/mandate-dialog.ts) and A2 proposal cards (ui/auto/proposal-cards.ts).
+   Buy blue, sell orange, paper teal; problems in sell orange; tokens only. */
+.mandate-dialog {
+  width: min(620px, calc(100vw - 32px));
+}
+.mandate-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mandate-head h2 {
+  margin: 0;
+}
+.mandate-intro {
+  margin: 8px 0 12px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.mandate-terms {
+  margin: 0;
+}
+.mandate-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--tg-border);
+}
+.mandate-row dt {
+  color: var(--tg-muted);
+}
+.mandate-row dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.mandate-ends-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.mandate-days {
+  width: auto;
+}
+.mandate-box {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-surface2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.mandate-check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 14px;
+}
+.mandate-check input {
+  margin-top: 3px;
+  accent-color: var(--tg-action-primary-fill);
+}
+.mandate-nokey {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  font-size: 13px;
+}
+.mandate-nokey p {
+  margin: 0 0 8px;
+}
+.mandate-id-link {
+  color: var(--tg-text-accent);
+}
+.mandate-problem:empty {
+  display: none;
+}
+.mandate-actions {
+  justify-content: space-between;
+}
+.mandate-foot {
+  margin: 12px 0 0;
+  font-size: 12px;
+}
+
+.prop-list {
+  display: grid;
+  gap: 8px;
+}
+.prop-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--tg-border);
+}
+.prop-item:last-child {
+  border-bottom: 0;
+}
+.prop-item p {
+  margin: 0 0 4px;
+}
+.prop-line {
+  font-weight: 600;
+}
+.prop-side[data-side="buy"] {
+  color: var(--tg-market-up-text);
+}
+.prop-side[data-side="sell"] {
+  color: var(--tg-market-down-text);
+}
+.prop-details,
+.prop-reason,
+.prop-left {
+  font-size: 13px;
+}
+.prop-details {
+  font-variant-numeric: tabular-nums;
+}
+.prop-gate {
+  font-size: 13px;
+}
+.prop-gate[data-ok="false"],
+.prop-item[data-expired="true"] .prop-left {
+  color: var(--tg-market-down-text);
+}
+.prop-problem:empty {
+  display: none;
+}
+.prop-buttons {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.prop-buttons .hold-button {
+  width: auto;
+  min-width: 160px;
+}
+@media (max-width: 800px) {
+  .prop-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.inbox-view > .prop-card-box {
+  margin: 8px 0;
+}
+.auto-limit-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}

@@ -1,0 +1,119 @@
+/* P/L calendar card of the Portfolio overview (ui/portfolio/calendar.ts). */
+.pf-cal-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.pf-cal-step {
+  min-width: 28px;
+  min-height: 28px;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-surface2);
+  color: var(--tg-text);
+  cursor: pointer;
+}
+.pf-cal-step:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.pf-cal-month {
+  min-width: 64px;
+  text-align: center;
+}
+.pf-cal {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 4px;
+}
+.pf-cal th {
+  color: var(--tg-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.pf-cal-cell {
+  height: 52px;
+  padding: 4px;
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-surface2);
+  text-align: center;
+  vertical-align: middle;
+}
+.pf-cal-cell[data-empty="true"],
+.pf-cal-cell[data-future="true"] {
+  background: transparent;
+}
+.pf-cal-cell[data-future="true"] .pf-cal-date {
+  color: var(--tg-muted);
+}
+.pf-cal-cell[aria-current="date"] {
+  outline: 1px solid var(--tg-accent);
+}
+.pf-cal-date,
+.pf-cal-value {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pf-cal-date {
+  font-size: 13px;
+}
+.pf-cal-value {
+  font-family: var(--tg-font-mono);
+  font-size: 12px;
+  color: var(--tg-muted);
+}
+.pf-cal-cell[data-dir="up"] {
+  background: color-mix(in srgb, var(--tg-market-up-text) 9%, transparent);
+}
+.pf-cal-cell[data-dir="down"] {
+  background: color-mix(in srgb, var(--tg-market-down-text) 9%, transparent);
+}
+.pf-cal-cell[data-dir="up"] .pf-cal-value,
+.pf-cal-sum dd[data-dir="up"] {
+  color: var(--tg-market-up-text);
+}
+.pf-cal-cell[data-dir="down"] .pf-cal-value,
+.pf-cal-sum dd[data-dir="down"] {
+  color: var(--tg-market-down-text);
+}
+.pf-cal-sums {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px 12px;
+  margin: 12px 0 0;
+}
+.pf-cal-sum dt {
+  color: var(--tg-muted);
+  font-size: 12px;
+}
+.pf-cal-sum dd {
+  margin: 2px 0 0;
+  font-family: var(--tg-font-mono);
+}
+@media (max-width: 700px) {
+  .pf-cal-cell {
+    height: 44px;
+    padding: 2px;
+  }
+  .pf-cal-value {
+    font-size: 10px;
+  }
+}
+
+/* P/L of one read-only venue (ui/account/venue-pnl.ts). */
+.ac-action-cell .ac-actions {
+  justify-content: flex-end;
+}
+.ac-pnl-dialog {
+  width: min(760px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+}
+.ac-pnl {
+  display: grid;
+  gap: 12px;
+}

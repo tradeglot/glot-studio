@@ -1,0 +1,27 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: node scripts/build-extensions.mjs --check
+      - run: pnpm --filter @glot-studio/web exec playwright install --with-deps chromium
+      # End-to-end against the mock engine: the real engine is closed and is
+      # tested with this Studio in the engine's CI and locally (E2E_ENGINE=wasm).
+      - run: pnpm e2e
+      - run: node scripts/check-budgets.mjs apps/web/dist
+      - run: node deploy/preview/worker-test.mjs

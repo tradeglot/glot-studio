@@ -1,0 +1,352 @@
+/* Chat composer like Claude's (ui/assistant/composer.ts): "+" left, text box, mic and round send
+   right; attachment chips and the listening bar above; "+" menu pops up over the chat. */
+.chat-composer {
+  position: relative;
+  border-top: 1px solid var(--tg-border);
+}
+.chat-composer .chat-form {
+  align-items: center;
+  gap: 6px;
+  border-top: 0;
+}
+.chat-composer .chat-input {
+  border-radius: 20px;
+  padding: 4px 14px;
+}
+.chat-plus,
+.chat-composer .mic-button,
+.chat-composer .chat-send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.chat-plus {
+  color: var(--tg-text);
+  background: var(--tg-surface2);
+  border: 1px solid var(--tg-border);
+}
+.chat-plus svg,
+.chat-composer .chat-send svg {
+  width: 20px;
+  height: 20px;
+}
+.chat-composer .chat-send {
+  color: var(--tg-action-primary-on);
+  background: var(--tg-action-primary-fill);
+  border: 0;
+}
+.chat-composer .mic-button[aria-pressed="true"] {
+  color: var(--tg-market-sell-on);
+  background: var(--tg-market-sell-fill);
+  border-color: var(--tg-market-sell-fill);
+  animation: mic-pulse 1.2s ease-out infinite;
+}
+@keyframes mic-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--tg-market-sell-fill) 60%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 12px color-mix(in srgb, var(--tg-market-sell-fill) 0%, transparent);
+  }
+}
+.chat-menu {
+  position: absolute;
+  left: 14px;
+  bottom: calc(100% - 4px);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 280px;
+  padding: 6px;
+  background: var(--tg-surface);
+  border: 1px solid var(--tg-border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 30%);
+}
+.chat-menu[hidden] {
+  display: none;
+}
+.chat-menu-item {
+  min-height: 36px;
+  padding: 0 10px;
+  text-align: left;
+  color: var(--tg-text);
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+.chat-menu-item:hover,
+.chat-menu-item:focus-visible {
+  background: var(--tg-surface2);
+}
+.chat-menu-link {
+  display: flex;
+  gap: 6px;
+  padding: 2px 4px;
+}
+.chat-menu-url {
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  padding: 2px 8px;
+  font: inherit;
+  color: var(--tg-text);
+  background: var(--tg-bg);
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+}
+.chat-menu-link .btn {
+  white-space: nowrap;
+}
+.attach-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 14px 0;
+}
+.attach-list[hidden] {
+  display: none;
+}
+.attach-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 240px;
+  padding: 3px 3px 3px 6px;
+  font-size: 12px;
+  background: var(--tg-surface2);
+  border: 1px solid var(--tg-border);
+  border-radius: 10px;
+}
+.attach-chip > span:not(.attach-kind) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.attach-chip img {
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.attach-drop {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: var(--tg-muted);
+  background: none;
+  border: 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+.mic-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 14px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--tg-market-sell-fill);
+  border-radius: 12px;
+  background: var(--tg-surface);
+}
+.mic-status[hidden] {
+  display: none;
+}
+.mic-dot {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--tg-market-sell-fill);
+  animation: mic-pulse 1.2s ease-out infinite;
+}
+.mic-wave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+}
+.mic-wave i {
+  width: 3px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--tg-market-sell-fill);
+  animation: mic-wave 0.9s ease-in-out infinite alternate;
+}
+.mic-wave i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.mic-wave i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.mic-wave i:nth-child(4) {
+  animation-delay: 0.45s;
+}
+.mic-wave i:nth-child(5) {
+  animation-delay: 0.6s;
+}
+@keyframes mic-wave {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.mic-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+}
+.mic-text > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--tg-muted);
+}
+.mic-time {
+  margin-left: 4px;
+  font-family: var(--tg-font-mono);
+  color: var(--tg-market-down-text);
+}
+.usage-win {
+  margin-top: 8px;
+}
+.usage-win .usage-row {
+  border: 0;
+}
+.usage-bar.warn i {
+  background: var(--tg-market-down-text);
+}
+.usage-new {
+  width: 100%;
+  margin-top: 6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-composer .mic-button[aria-pressed="true"],
+  .mic-dot,
+  .mic-wave i {
+    animation: none;
+  }
+}
+/* Report card under a chat reply (ui/assistant/report-card.ts). */
+.areport-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 12px;
+  border: 1px solid var(--tg-border);
+  border-radius: 12px;
+  background: var(--tg-surface);
+}
+.areport-head {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.areport-head strong,
+.areport-head small {
+  display: block;
+}
+.areport-head small {
+  font-size: 11px;
+}
+.areport-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 8px;
+  background: var(--tg-surface2);
+  color: var(--tg-text-accent);
+}
+.areport-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 6px;
+}
+.areport-stat {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--tg-surface2);
+}
+.areport-stat small {
+  display: block;
+  font-size: 11px;
+  color: var(--tg-muted);
+}
+.areport-stat strong {
+  font-family: var(--tg-font-mono);
+}
+.areport-stat strong[data-tone="up"] {
+  color: var(--tg-market-up-text);
+}
+.areport-stat strong[data-tone="down"] {
+  color: var(--tg-market-down-text);
+}
+.areport-more[hidden] {
+  display: none;
+}
+.areport-sec h4 {
+  margin: 8px 0 4px;
+  font-size: 12px;
+  color: var(--tg-muted);
+}
+.areport-table-wrap {
+  overflow-x: auto;
+}
+.areport-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.areport-table th {
+  text-align: left;
+  color: var(--tg-muted);
+  font-weight: 600;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--tg-border);
+}
+.areport-table td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--tg-border);
+  white-space: nowrap;
+}
+.areport-table td:first-child {
+  font-family: var(--tg-font-mono);
+}
+.areport-text p,
+.areport-text ul {
+  margin: 0 0 6px;
+}
+.areport-text h5 {
+  margin: 8px 0 4px;
+  font-size: 13px;
+}
+.areport-link {
+  display: block;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--tg-border);
+  color: var(--tg-text);
+  text-decoration: none;
+}
+.areport-link small {
+  display: block;
+  font-size: 11px;
+  color: var(--tg-muted);
+}
+.areport-toggle {
+  align-self: stretch;
+}

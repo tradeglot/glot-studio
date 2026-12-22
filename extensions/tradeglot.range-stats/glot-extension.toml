@@ -1,0 +1,17 @@
+[extension]
+id = "tradeglot.range-stats"
+name = "Range statistics"
+version = "1.0.0"
+publisher = "tradeglot"
+description = "A bottom panel with the high, low, average bar range and close-to-close change of the candles on the chart."
+license = "Apache-2.0"
+api = "^1.0"
+main = "index.js"
+
+[permissions]
+data.read = ["candles"]
+
+[[contributes.panels]]
+id = "stats"
+title = "Range stats"
+location = "bottom"

@@ -1,0 +1,197 @@
+/* Trader workspace on tablets, 701–1199 px wide, portrait and landscape (tradeglotC01, TB01). The rail stays; the header takes two
+   rows (account and bell on the first, symbol and timeframes on the second); controls are at
+   least 44 px for touch. Below 1024 px the ticket has no column: the quick bar under the chart
+   opens it as a sheet (ui/ticket/ticket-sheet.ts). Phones (700 px and below) and the Developer
+   role are untouched. */
+
+.ticket-quick,
+.ticket-close {
+  display: none;
+}
+
+@media (min-width: 701px) and (max-width: 1199px) {
+  /* Header: two rows. The role area's children join the header row: brand, status badge, role
+     menu, account chip and bell first; symbol, timeframes and the header actions (scrolling
+     sideways) on the second row. */
+  body[data-role="trader"] .studio:not(.phone) > .header {
+    height: auto;
+    min-height: 48px;
+    flex-wrap: wrap;
+    row-gap: 4px;
+    padding-block: 4px;
+  }
+  body[data-role="trader"] .studio:not(.phone) > .header::after {
+    content: "";
+    order: 6;
+    flex-basis: 100%;
+  }
+  body[data-role="trader"] .studio:not(.phone) .header .wordmark {
+    display: none;
+  }
+  body[data-role="trader"] .studio:not(.phone) .header > .brand {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+  body[data-role="trader"] .studio:not(.phone) .header-roles {
+    display: contents;
+  }
+  body[data-role="trader"] .studio:not(.phone) .header-roles > .account-chip-wrap {
+    order: 4;
+    margin-left: auto;
+  }
+  body[data-role="trader"] .studio:not(.phone) .header-roles > .trader-bell {
+    order: 5;
+  }
+  body[data-role="trader"] .studio:not(.phone) .header-roles > .trader-bar {
+    order: 7;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  body[data-role="trader"] .studio:not(.phone) .header > .header-actions {
+    order: 8;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  body[data-role="trader"] .studio:not(.phone) .header > .header-actions > * {
+    min-height: 44px;
+  }
+  body[data-role="trader"] .studio:not(.phone) .trader-tfs {
+    padding: 0;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  /* Touch targets: 44 px in the header, the rail, the chart toolbar, the ticket, the positions
+     panel and every Trader section. */
+  body[data-role="trader"] .studio:not(.phone) :is(.role-select, .trader-kbd, .account-chip) {
+    min-height: 44px;
+  }
+  body[data-role="trader"] .studio:not(.phone) :is(.trader-tf, .trader-bell) {
+    min-width: 44px;
+    min-height: 44px;
+    flex: none;
+  }
+  body[data-role="trader"] .studio:not(.phone) .chart-panel {
+    grid-template-rows: 52px minmax(0, 1fr) var(--positions-size, 220px);
+  }
+  body[data-role="trader"] .studio:not(.phone) .chart-toolbar :is(select, button) {
+    min-height: 44px;
+  }
+  body[data-role="trader"] .studio:not(.phone) .chart-toolbar button {
+    min-width: 44px;
+  }
+  body[data-role="trader"] .studio:not(.phone) .watchlist {
+    top: 52px;
+  }
+  body[data-role="trader"] .studio:not(.phone) .chart-body.has-draw-rail {
+    padding-left: 48px;
+  }
+  body[data-role="trader"] .studio:not(.phone) .chart-body.has-draw-rail > .chart-studies {
+    left: 56px;
+  }
+  body[data-role="trader"] .studio:not(.phone) .chart-body > .draw-rail {
+    width: 48px;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  body[data-role="trader"] .studio:not(.phone) .draw-btn {
+    flex: none;
+    width: 44px;
+    height: 44px;
+  }
+  body[data-role="trader"]
+    .studio:not(.phone)
+    :is(.trader-ticket, .positions-panel, .watchlist, .market-table-view, .trader-section-view)
+    :is(button, select, input:not([type="checkbox"], [type="radio"]), a.btn) {
+    min-height: 44px;
+  }
+  body[data-role="trader"]
+    .studio:not(.phone)
+    :is(.trader-ticket, .positions-panel, .trader-section-view)
+    :is(button, a.btn) {
+    min-width: 44px;
+  }
+  body[data-role="trader"] .studio:not(.phone) .positions-bar {
+    min-height: 48px;
+  }
+  body[data-role="trader"] .studio:not(.phone) :is(.ticket-type, .positions-tab) {
+    padding-block: 0;
+  }
+}
+
+/* Below 1024 px: quick bar under the chart, ticket as a sheet over the right of the workbench. */
+@media (min-width: 701px) and (max-width: 1023px) {
+  body[data-role="trader"] .studio:not(.phone) .chart-panel {
+    grid-template-rows: 52px minmax(0, 1fr) auto var(--positions-size, 220px);
+  }
+  body[data-role="trader"] .studio:not(.phone) .chart-panel > .positions-panel {
+    grid-row: 4;
+  }
+  body[data-role="trader"] .studio:not(.phone) .chart-panel > .ticket-quick {
+    display: grid;
+    grid-row: 3;
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 8px 12px;
+    border-top: 1px solid var(--tg-border);
+    background: var(--tg-surface);
+  }
+  .ticket-quick-side {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    border: 0;
+    border-radius: var(--tg-radius-small);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .ticket-quick-side[data-side="SELL"] {
+    background: var(--tg-market-sell-fill);
+    color: var(--tg-market-sell-on);
+  }
+  .ticket-quick-side[data-side="BUY"] {
+    background: var(--tg-market-buy-fill);
+    color: var(--tg-market-buy-on);
+  }
+  .ticket-quick-side:focus-visible {
+    outline: 2px solid var(--tg-text);
+    outline-offset: 2px;
+  }
+  .ticket-quick-price {
+    font-family: var(--tg-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  body[data-role="trader"] .studio:not(.phone) .workbench[data-ticket="open"] > .trader-ticket {
+    display: flex;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    width: min(400px, calc(100% - var(--rail-col, 48px)));
+    box-shadow: -8px 0 24px rgb(0 0 0 / 0.25);
+  }
+  body[data-role="trader"] .studio:not(.phone) .trader-ticket .ticket-close {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-left: 8px;
+    border: 1px solid var(--tg-border);
+    border-radius: var(--tg-radius-small);
+    background: transparent;
+    color: var(--tg-text);
+    font: inherit;
+    font-size: 20px;
+    cursor: pointer;
+  }
+  body[data-role="trader"] .studio:not(.phone) .trader-ticket .ticket-head > .ticket-title {
+    margin-right: auto;
+  }
+}

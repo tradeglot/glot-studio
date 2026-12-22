@@ -1,0 +1,220 @@
+/* Backtest analyses: toolbar, walk-forward table, Monte Carlo histograms, heatmap, repaint. */
+.analysis {
+  margin-top: 16px;
+  border-top: 1px solid var(--tg-border);
+  padding-top: 8px;
+}
+.analysis-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.analysis-label {
+  font-weight: 600;
+  margin-right: 4px;
+}
+.analysis-actions .btn.active {
+  border-color: var(--tg-accent);
+}
+.analysis-method {
+  font: inherit;
+  font-size: 12px;
+  background: var(--tg-surface);
+  color: var(--tg-text);
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  padding: 2px 4px;
+}
+.analysis-result h4 {
+  margin: 12px 0 4px;
+  font-family: var(--tg-font-heading);
+}
+.analysis-result p {
+  margin: 4px 0;
+}
+.analysis-stat strong {
+  font-family: var(--tg-font-mono);
+}
+.analysis-warning {
+  color: var(--tg-market-down-text);
+}
+.mc-table td,
+.heatmap td {
+  font-family: var(--tg-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.mc-histograms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.mc-histograms figure {
+  margin: 8px 0;
+  width: min(300px, 100%);
+}
+.mc-histogram rect {
+  fill: var(--tg-accent);
+}
+.report .heatmap td.heat {
+  text-align: right;
+  padding: 4px 8px;
+  color: var(--tg-text);
+}
+.heatmap td.best {
+  outline: 2px solid var(--tg-text);
+  outline-offset: -2px;
+  font-weight: 600;
+}
+.repaint-status {
+  font-weight: 600;
+}
+.repaint-status.pass {
+  color: var(--tg-market-up-text);
+}
+.repaint-status.fail {
+  color: var(--tg-market-down-text);
+}
+
+/* Tests view */
+.tests-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.test-list,
+.test-failures {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.test-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+.test-icon {
+  width: 16px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--tg-muted);
+}
+.test-row.pass .test-icon {
+  color: var(--tg-market-up-text);
+}
+.test-row.fail .test-icon,
+.test-row.error .test-icon {
+  color: var(--tg-market-down-text);
+}
+.test-name,
+.test-failure {
+  background: none;
+  border: 0;
+  color: var(--tg-text);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  padding: 0;
+}
+.test-name:hover,
+.test-failure:hover {
+  text-decoration: underline;
+}
+.test-failures {
+  margin-left: 24px;
+  font-size: 13px;
+}
+.test-failure {
+  color: var(--tg-market-down-text);
+}
+
+/* Profiler view */
+.profiler-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.profiler-data {
+  font: inherit;
+  font-size: 12px;
+  background: var(--tg-surface);
+  color: var(--tg-text);
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+}
+.prof-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.prof-tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 120px;
+  padding: 6px 10px;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+}
+.prof-tile strong {
+  font-family: var(--tg-font-mono);
+  font-size: 16px;
+}
+.prof-limit {
+  margin: 10px 0 4px;
+  font-size: 13px;
+}
+.prof-meter {
+  height: 6px;
+  max-width: 600px;
+  margin-top: 4px;
+  background: var(--tg-surface2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.prof-meter-fill {
+  height: 100%;
+  background: var(--tg-accent);
+}
+.prof-spark {
+  width: min(600px, 100%);
+  height: 60px;
+  display: block;
+  margin: 8px 0;
+}
+.prof-spark path {
+  fill: none;
+  stroke: var(--tg-accent);
+  stroke-width: 1.2;
+}
+.prof-table td {
+  font-family: var(--tg-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.prof-table code {
+  font-size: 12px;
+  color: var(--tg-muted);
+}
+.prof-line {
+  background: none;
+  border: 0;
+  color: var(--tg-text-accent);
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+.prof-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 120px;
+}
+.prof-share-bar {
+  display: inline-block;
+  height: 6px;
+  max-width: 60px;
+  background: var(--tg-accent);
+  border-radius: 3px;
+}

@@ -1,0 +1,751 @@
+/* Glot Studio layout. Colors come only from the --tg-* tokens (brand/tokens.css). */
+[hidden] {
+  display: none !important;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--tg-bg);
+  color: var(--tg-text);
+  font-family: var(--tg-font-ui);
+  font-size: 14px;
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+.muted {
+  color: var(--tg-muted);
+}
+
+.studio {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.studio > .header {
+  height: 48px;
+  flex: none;
+}
+.studio > .workbench {
+  flex: 1;
+}
+.studio > .statusbar {
+  height: 24px;
+  flex: none;
+}
+
+/* Header */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  background: var(--tg-surface);
+  border-bottom: 1px solid var(--tg-border);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--tg-text);
+}
+.wordmark {
+  font-family: var(--tg-font-heading);
+  font-size: 20px;
+  font-weight: 500;
+}
+.wordmark b {
+  font-weight: 700;
+  color: var(--tg-text-accent);
+}
+.badge {
+  border: 1px solid var(--tg-border);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tg-muted);
+}
+.header-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+.btn {
+  border: 1px solid var(--tg-border);
+  background: var(--tg-surface2);
+  border-radius: var(--tg-radius-small);
+  padding: 4px 12px;
+  cursor: pointer;
+  min-height: 32px;
+}
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  color: var(--tg-text);
+  text-decoration: none;
+}
+.btn:hover {
+  border-color: var(--tg-text-accent);
+}
+.btn-ghost {
+  background: transparent;
+}
+.btn-small {
+  min-height: 28px;
+  padding: 2px 8px;
+  font-size: 13px;
+}
+.btn-primary {
+  background: var(--tg-action-primary-fill);
+  color: var(--tg-action-primary-on);
+  border-color: var(--tg-action-primary-fill);
+}
+.banner[hidden] {
+  display: none;
+}
+.banner {
+  padding: 8px 16px;
+  background: var(--tg-surface2);
+  border-bottom: 1px solid var(--tg-market-down-text);
+  color: var(--tg-text);
+}
+
+/* Workbench */
+.workbench {
+  display: grid;
+  grid-template-columns:
+    var(--rail-col, 48px) var(--explorer-col, 240px) var(--center-col, minmax(0, 1fr))
+    var(--chart-col, var(--chart-size, minmax(320px, 38%)));
+  min-height: 0;
+}
+.activity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 8px;
+  gap: 4px;
+  background: var(--tg-surface);
+  border-right: 1px solid var(--tg-border);
+}
+.activity-item {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--tg-muted);
+  border-radius: var(--tg-radius-small);
+  cursor: pointer;
+}
+.activity-item.active {
+  color: var(--tg-text-accent);
+  background: var(--tg-surface2);
+}
+
+.explorer {
+  background: var(--tg-surface);
+  border-right: 1px solid var(--tg-border);
+  overflow: auto;
+}
+.explorer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+}
+.explorer-head h2 {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--tg-muted);
+  margin: 0;
+}
+.file-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 4px;
+}
+.file {
+  display: flex;
+  align-items: center;
+  border-radius: var(--tg-radius-small);
+}
+.file.active {
+  background: var(--tg-surface2);
+}
+.file-open {
+  flex: 1;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 4px 8px;
+  font-size: 13px;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file-delete {
+  border: 0;
+  background: transparent;
+  color: var(--tg-muted);
+  cursor: pointer;
+  visibility: hidden;
+  padding: 0 8px;
+}
+.file:hover .file-delete,
+.file-delete:focus {
+  visibility: visible;
+}
+
+.center {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) var(--panel-row, var(--panel-size, minmax(200px, 38%)));
+  min-width: 0;
+  min-height: 0;
+}
+.editor-area {
+  display: grid;
+  grid-template-rows: 32px 1fr;
+  min-height: 0;
+  position: relative;
+}
+.tabs {
+  display: flex;
+  background: var(--tg-surface);
+  border-bottom: 1px solid var(--tg-border);
+  overflow-x: auto;
+}
+.tab {
+  border: 0;
+  border-right: 1px solid var(--tg-border);
+  background: transparent;
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--tg-muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tab.active {
+  color: var(--tg-text);
+  background: var(--tg-bg);
+  box-shadow: inset 0 -2px 0 var(--tg-action-primary-fill);
+}
+.editor-host {
+  min-height: 0;
+}
+.editor-empty {
+  position: absolute;
+  inset: 32px 0 0 0;
+  display: grid;
+  place-items: center;
+  color: var(--tg-muted);
+}
+
+/* Bottom panel */
+.panel {
+  display: grid;
+  grid-template-rows: 32px 1fr;
+  border-top: 1px solid var(--tg-border);
+  background: var(--tg-surface);
+  min-height: 0;
+}
+.panel-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--tg-border);
+}
+.panel-tab {
+  border: 0;
+  background: transparent;
+  color: var(--tg-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: 0 8px;
+  cursor: pointer;
+}
+.panel-tab.active {
+  color: var(--tg-text);
+  box-shadow: inset 0 -2px 0 var(--tg-action-primary-fill);
+}
+.panel-tab .count {
+  margin-left: 4px;
+  border-radius: 999px;
+  padding: 0 6px;
+  background: var(--tg-surface2);
+  color: var(--tg-market-down-text);
+}
+.panel-body {
+  overflow: auto;
+  min-height: 0;
+  padding: 4px 8px;
+}
+.problem-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.problem {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 2px 4px;
+  font-size: 13px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.problem:hover {
+  background: var(--tg-surface2);
+}
+.problem-icon,
+.problem-code {
+  color: var(--tg-market-down-text);
+}
+.problem-code {
+  font-family: var(--tg-font-mono);
+}
+.problem-where {
+  color: var(--tg-muted);
+  margin-left: auto;
+  font-family: var(--tg-font-mono);
+}
+.alert-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.alert-row {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--tg-text);
+  text-align: left;
+  padding: 2px 4px;
+  font-size: 13px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.alert-row:hover {
+  background: var(--tg-surface2);
+}
+.alert-time {
+  font-family: var(--tg-font-mono);
+  color: var(--tg-muted);
+  white-space: nowrap;
+}
+.alert-title {
+  white-space: nowrap;
+}
+.alert-message {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.alerts-note {
+  font-size: 12px;
+  margin: 0 0 6px;
+}
+.output {
+  margin: 0;
+  font-family: var(--tg-font-mono);
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+
+/* Status bar */
+.statusbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 12px;
+  font-size: 12px;
+  background: var(--tg-surface);
+  border-top: 1px solid var(--tg-border);
+  color: var(--tg-muted);
+}
+.statusbar .spacer {
+  flex: 1;
+}
+.status-item.warn {
+  color: var(--tg-market-down-text);
+}
+
+/* Diagnostics: errors solid, warnings dotted, both sell orange (brand skill §4.6). */
+.monaco-editor .squiggly-error {
+  background: none !important;
+  border-bottom: 2px solid var(--tg-market-down-text);
+}
+.monaco-editor .squiggly-warning {
+  background: none !important;
+  border-bottom: 2px dotted var(--tg-market-down-text);
+}
+
+/* Narrow screens: the full IDE needs 1024 px (design §4.6); below that the explorer folds. */
+@media (max-width: 1023px) {
+  .workbench {
+    grid-template-columns: var(--rail-col, 48px) 1fr;
+  }
+  .explorer {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* Editor bar: tabs plus actions (Run backtest) */
+.editor-bar {
+  display: flex;
+  align-items: stretch;
+  background: var(--tg-surface);
+  border-bottom: 1px solid var(--tg-border);
+  min-width: 0;
+}
+.editor-bar .tabs {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 0;
+}
+.editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Dialog */
+.dialog {
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-card);
+  background: var(--tg-surface);
+  color: var(--tg-text);
+  padding: 24px;
+  width: min(560px, calc(100vw - 32px));
+}
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+.dialog h2 {
+  font-family: var(--tg-font-heading);
+  font-size: 20px;
+  margin: 0 0 8px;
+}
+.dialog fieldset {
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  margin: 12px 0;
+  padding: 8px 12px 12px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0;
+  flex: 1;
+}
+.field input,
+.field select {
+  background: var(--tg-bg);
+  color: var(--tg-text);
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  padding: 6px 8px;
+  font: inherit;
+  min-height: 32px;
+}
+.field input:disabled {
+  opacity: 0.5;
+}
+.row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* Report */
+.report-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 8px;
+}
+.report-head h3 {
+  font-family: var(--tg-font-heading);
+  font-size: 16px;
+  margin: 0;
+}
+.report-head .spacer {
+  flex: 1;
+}
+.report table {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.report th,
+.report td {
+  padding: 4px 12px 4px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--tg-border);
+  white-space: nowrap;
+}
+.report thead th {
+  color: var(--tg-muted);
+  font-weight: 600;
+}
+.report-summary td,
+.report td.num {
+  font-family: var(--tg-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.report td.num {
+  text-align: right;
+}
+.pnl.up,
+.side.buy {
+  color: var(--tg-market-up-text);
+}
+.pnl.down,
+.side.sell {
+  color: var(--tg-market-down-text);
+}
+.table-scroll {
+  overflow-x: auto;
+  margin-top: 12px;
+}
+.report-warnings {
+  margin: 8px 0;
+  padding-left: 16px;
+}
+.report-footer {
+  margin-top: 12px;
+  font-size: 13px;
+}
+.report-footer p {
+  margin: 2px 0;
+}
+.report-footer .risk {
+  font-weight: 600;
+}
+.mono {
+  font-family: var(--tg-font-mono);
+  overflow-wrap: anywhere;
+}
+.backtest-error .problem-code {
+  color: var(--tg-market-down-text);
+}
+
+/* Equity and drawdown chart */
+.equity {
+  margin: 12px 0;
+  max-width: 760px;
+}
+.equity h4 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.equity-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: var(--tg-bg);
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+}
+.equity-oos {
+  fill: var(--tg-surface2);
+}
+.equity-zero {
+  stroke: var(--tg-border);
+  stroke-dasharray: 3 3;
+}
+.equity-line {
+  fill: none;
+  stroke: var(--tg-accent);
+  stroke-width: 1.5;
+}
+.equity-dd {
+  fill: var(--tg-down);
+  fill-opacity: 0.35;
+  stroke: var(--tg-down);
+  stroke-width: 1;
+}
+.equity figcaption {
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+/* Errors tab */
+.errors {
+  padding: 4px 12px 8px;
+}
+.errors-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.errors-bar .spacer {
+  flex: 1;
+}
+.errors-bar .check {
+  margin-top: 0;
+}
+.error-entry {
+  border-bottom: 1px solid var(--tg-border);
+  padding: 4px 0;
+}
+.error-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.error-entry .problem-icon {
+  color: var(--tg-down);
+}
+.error-entry[data-status="fixed"] {
+  opacity: 0.6;
+}
+.error-entry[data-status="fixed"] .problem-icon {
+  color: var(--tg-muted);
+}
+.error-source {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-surface2);
+  color: var(--tg-muted);
+}
+.error-actions {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 2px 0 0 20px;
+}
+.report-preview {
+  max-height: 240px;
+  overflow: auto;
+  font-family: var(--tg-font-mono);
+  font-size: 12px;
+  background: var(--tg-bg);
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  padding: 8px;
+  white-space: pre-wrap;
+}
+
+/* TradeGlot ID header control and dialogs (ui/account-menu.ts). */
+.account-slot {
+  display: inline-flex;
+  align-items: center;
+}
+.account-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  flex: none;
+}
+.account-providers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+a.btn.account-provider {
+  color: var(--tg-action-primary-on);
+}
+
+/* Account dialog (account-page.ts) */
+.account-page {
+  max-width: min(640px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+.account-block {
+  border-top: 1px solid var(--tg-border);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+.account-block h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+.account-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+.account-row > span:first-child {
+  flex: 1 1 160px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.account-email {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.account-email input,
+.account-row input {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.account-token {
+  display: block;
+  padding: 8px;
+  background: var(--tg-surface2);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}

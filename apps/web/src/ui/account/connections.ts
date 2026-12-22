@@ -1,0 +1,302 @@
+// Connections list (C22, DT05) and the sharing switches with the partner. Every venue is read only
+// (A0): there is no order button anywhere here. Removing a venue and resetting paper need a 1 s
+// hold. Sharing switches are all off until the person turns one on (TradeGlot ID, K8).
+import { accountApi } from "../../account/api";
+import { t, type MessageKey } from "../../i18n";
+import type { AccountData } from "../../trader/account-data";
+import type { PaperSession } from "../../trader/paper-session";
+import { CATALOG, SHARE_NAMES, type IdVenue, type ShareName } from "../../trader/venues";
+import { h } from "../dom";
+import { HoldButton } from "../hold-button";
+import { card } from "../portfolio/parts";
+import { openVenuePnl } from "./venue-pnl";
+import { toast } from "../toast";
+import { getPartner, partnerId, partnerName } from "../../partner";
+
+export interface ConnectionsDeps {
+  session: PaperSession;
+  data: AccountData | null;
+  /** Opens Add connection, optionally with one entry picked. */
+  add: (id?: string) => void;
+  reload: () => void;
+}
+
+type State = "paper" | "linked" | "muted" | "coming" | "external";
+
+function badge(state: State, key: MessageKey): HTMLElement {
+  return h("span", { class: "ac-badge", "data-state": state }, t(key));
+}
+
+function row(
+  id: string,
+  name: string,
+  what: string,
+  state: HTMLElement,
+  level: string,
+  note: string,
+  action: Node | null,
+): HTMLElement {
+  return h(
+    "tr",
+    { "data-conn": id },
+    h("th", { scope: "row" }, name),
+    h("td", {}, what),
+    h("td", {}, state),
+    h("td", { class: "num" }, level),
+    h("td", { class: "muted" }, note),
+    h("td", { class: "ac-action-cell" }, action),
+  );
+}
+
+const shareList = (d: AccountData) => {
+  const on = SHARE_NAMES.filter((n) => d.shares[n]);
+  if (!on.length) return t("acct.conn.shareNone");
+  const key = (n: ShareName) => `acct.share.list${n[0]!.toUpperCase()}${n.slice(1)}` as MessageKey;
+  return t("acct.conn.shareNote", { list: on.map((n) => t(key(n))).join(", ") });
+};
+
+function venueRow(v: IdVenue, deps: ConnectionsDeps): HTMLElement {
+  const remove = new HoldButton({
+    label: t("acct.conn.remove"),
+    ms: 1000,
+    className: "btn ac-remove",
+    onFire: () => {
+      const path = v.kind === "key" ? `account/venue-keys/${v.id}` : `account/connections/${v.id}`;
+      accountApi(path, { method: "DELETE" }).then(
+        () => {
+          toast(t("acct.conn.removed", { name: v.name }));
+          deps.reload();
+        },
+        () => toast(t("acct.conn.removeFailed", { name: v.name }), "problem"),
+      );
+    },
+  });
+  return row(
+    v.id,
+    v.name,
+    `${t("acct.kind.crypto")} · ${t(v.kind === "key" ? "acct.how.key" : "acct.how.oauth")}`,
+    badge("muted", "acct.state.readOnly"),
+    v.level,
+    t("acct.conn.venueNote"),
+    h(
+      "span",
+      { class: "ac-actions" },
+      h(
+        "button",
+        {
+          type: "button",
+          class: "btn ac-pnl-open",
+          "aria-label": t("acct.conn.pnlFor", { name: v.name }),
+          onclick: () => openVenuePnl(v.id, v.name),
+        },
+        t("acct.conn.pnl"),
+      ),
+      remove.el,
+    ),
+  );
+}
+
+function paperRow(deps: ConnectionsDeps): HTMLElement {
+  const reset = new HoldButton({
+    label: t("acct.conn.reset"),
+    ms: 1000,
+    className: "btn ac-reset",
+    onFire: () => {
+      deps.session.account.reset();
+      toast(t("acct.conn.resetDone"));
+    },
+  });
+  return row(
+    "paper",
+    t("acct.conn.paper"),
+    t("acct.conn.paperWhat"),
+    badge("paper", "acct.state.running"),
+    deps.data?.mandate ? "A3" : "A1",
+    t("acct.conn.paperNote"),
+    reset.el,
+  );
+}
+
+function partnerRow(d: AccountData, deps: ConnectionsDeps): HTMLElement {
+  const linked = d.partners.includes(partnerId());
+  const action = linked
+    ? h(
+        "button",
+        { type: "button", class: "btn ac-share-open", onclick: focusSharing },
+        t("acct.conn.share"),
+      )
+    : h(
+        "button",
+        { type: "button", class: "btn", onclick: () => deps.add(partnerId()) },
+        t("acct.conn.link"),
+      );
+  return row(
+    partnerId(),
+    partnerName(),
+    t("acct.kind.partner"),
+    linked ? badge("linked", "acct.state.linked") : badge("muted", "acct.state.notLinked"),
+    "–",
+    linked ? shareList(d) : "",
+    action,
+  );
+}
+
+function alertsRow(deps: ConnectionsDeps): HTMLElement {
+  return row(
+    "tradingview",
+    "TradingView alerts",
+    t("acct.kind.alerts"),
+    badge("linked", "acct.state.linked"),
+    "A1",
+    t("acct.conn.alertsNote"),
+    h(
+      "button",
+      { type: "button", class: "btn", onclick: () => deps.add("tradingview") },
+      t("acct.conn.manage"),
+    ),
+  );
+}
+
+function rows(deps: ConnectionsDeps): HTMLElement[] {
+  const d = deps.data;
+  const out = [paperRow(deps)];
+  if (d?.signedIn) {
+    out.push(
+      ...(getPartner() ? [partnerRow(d, deps)] : []),
+      ...d.venues.filter((v) => v.connected).map((v) => venueRow(v, deps)),
+      ...(d.alerts ? [alertsRow(deps)] : []),
+      row(
+        "mt5",
+        "MT5 · GlotLink",
+        t("acct.kind.mt5"),
+        badge("coming", "acct.state.coming"),
+        "–",
+        t("acct.conn.mt5Note"),
+        null,
+      ),
+      row(
+        "ibkr",
+        "Interactive Brokers",
+        t("acct.kind.broker"),
+        badge("muted", "acct.state.country"),
+        "–",
+        t("acct.conn.brokerNote"),
+        null,
+      ),
+    );
+  }
+  const fx = CATALOG.find((c) => c.id === "fxbookcopy")!;
+  out.push(
+    row(
+      "fxbookcopy",
+      fx.name,
+      t("acct.kind.copy"),
+      badge("external", "acct.state.external"),
+      "–",
+      t("acct.conn.copyNote"),
+      h(
+        "a",
+        { class: "btn", href: fx.url!, target: "_blank", rel: "noopener noreferrer" },
+        t("acct.conn.open"),
+      ),
+    ),
+  );
+  return out;
+}
+
+function focusSharing(): void {
+  const first = document.querySelector<HTMLElement>(".ac-share .ac-switch");
+  first?.scrollIntoView({ block: "center" });
+  first?.focus();
+}
+
+export function connectionsCard(deps: ConnectionsDeps): HTMLElement {
+  const signedIn = deps.data?.signedIn === true;
+  const add = signedIn
+    ? h(
+        "button",
+        { type: "button", class: "btn btn-primary ac-add", onclick: () => deps.add() },
+        t("acct.conn.add"),
+      )
+    : null;
+  const c = card("ac-conn", t("acct.conn.title"), add);
+  const cols: MessageKey[] = ["name", "what", "state", "level", "note", "action"].map(
+    (k) => `acct.conn.col.${k}` as MessageKey,
+  );
+  c.body.append(
+    h(
+      "table",
+      { class: "ac-table" },
+      h("thead", {}, h("tr", {}, ...cols.map((k) => h("th", { scope: "col" }, t(k))))),
+      h("tbody", {}, ...rows(deps)),
+    ),
+  );
+  if (deps.data && !signedIn)
+    c.body.append(h("p", { class: "pf-note muted" }, t("acct.conn.signedOutNote")));
+  return c.el;
+}
+
+/** The four switches; disabled until the partner is linked. */
+export function sharingCard(data: AccountData): HTMLElement {
+  const c = card("ac-share", t("acct.share.title"));
+  const linked = data.partners.includes(partnerId());
+  const status = h("p", { class: "ac-share-status", role: "status" });
+  const items = SHARE_NAMES.map((name) => {
+    const id = `ac-share-${name}`;
+    const input = h("input", {
+      type: "checkbox",
+      role: "switch",
+      class: "ac-switch",
+      id,
+      "data-share": name,
+      "aria-describedby": `${id}-note`,
+      disabled: !linked,
+    });
+    input.checked = data.shares[name];
+    input.addEventListener("change", () => {
+      const want = input.checked;
+      input.disabled = true;
+      status.textContent = "";
+      accountApi<{ shares?: unknown }>(`account/partners/${partnerId()}/shares`, {
+        method: "PUT",
+        body: { [name]: want },
+      })
+        .then(
+          (r) => {
+            const s = (r.shares ?? {}) as Record<string, unknown>;
+            data.shares[name] = s[name] === true;
+          },
+          () => {
+            status.textContent = t("acct.share.failed");
+          },
+        )
+        .finally(() => {
+          input.checked = data.shares[name];
+          input.disabled = false;
+        });
+    });
+    const label = `acct.share.${name}` as MessageKey;
+    return h(
+      "div",
+      { class: "ac-share-row" },
+      input,
+      h(
+        "div",
+        {},
+        h("label", { for: id, class: "ac-share-name" }, t(label)),
+        h(
+          "div",
+          { id: `${id}-note`, class: "ac-share-note muted" },
+          t(`${label}Note` as MessageKey),
+        ),
+      ),
+    );
+  });
+  c.body.append(
+    ...(linked ? [] : [h("p", { class: "pf-note" }, t("acct.share.needsLink"))]),
+    ...items,
+    status,
+    h("p", { class: "pf-note muted" }, t("acct.share.foot")),
+  );
+  return c.el;
+}

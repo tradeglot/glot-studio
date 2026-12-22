@@ -1,0 +1,6 @@
+# ADR-0014: generated output is collapsed in diffs and excluded from language stats.
+**/generated/** linguist-generated=true -diff
+Cargo.lock linguist-generated=true -diff
+pnpm-lock.yaml linguist-generated=true -diff
+package-lock.json linguist-generated=true -diff
+corpus/** linguist-vendored=true

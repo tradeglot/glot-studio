@@ -1,0 +1,101 @@
+/* Technical chart of a report card (ui/assistant/tech-chart.ts). */
+.tchart {
+  margin: 0;
+}
+.tchart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background: var(--tg-surface2);
+}
+.tchart-up line,
+.tchart-up rect {
+  stroke: var(--tg-chart-candle-up);
+  fill: var(--tg-chart-candle-up);
+}
+.tchart-down line,
+.tchart-down rect {
+  stroke: var(--tg-chart-candle-down);
+  fill: var(--tg-chart-candle-down);
+}
+.tchart-ma {
+  fill: none;
+  stroke-width: 1.4;
+}
+.tchart-ma0 {
+  stroke: var(--tg-accent);
+  color: var(--tg-accent);
+}
+.tchart-ma1 {
+  stroke: var(--tg-muted);
+  color: var(--tg-muted);
+}
+.tchart-sup line,
+.tchart-res line,
+.tchart-other line,
+.tchart-last line {
+  stroke-dasharray: 4 3;
+  stroke-width: 1;
+}
+.tchart-sup line {
+  stroke: var(--tg-market-buy-fill);
+}
+.tchart-res line {
+  stroke: var(--tg-market-sell-fill);
+}
+.tchart-other line {
+  stroke: var(--tg-muted);
+}
+.tchart-last line {
+  stroke: var(--tg-text);
+  opacity: 0.5;
+}
+.tchart text {
+  font-size: 10px;
+  fill: var(--tg-muted);
+  font-family: var(--tg-font-mono);
+}
+.tchart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--tg-muted);
+}
+.tchart-key::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 2px;
+  margin-right: 4px;
+  vertical-align: middle;
+  background: currentColor;
+}
+.tchart-key.tchart-sup {
+  color: var(--tg-market-buy-fill);
+}
+.tchart-key.tchart-res {
+  color: var(--tg-market-sell-fill);
+}
+.areport-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 3px;
+}
+.areport-tag {
+  font-style: normal;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--tg-surface2);
+  color: var(--tg-muted);
+}
+.areport-tag[data-tone="up"] {
+  color: var(--tg-market-up-text);
+}
+.areport-tag[data-tone="down"] {
+  color: var(--tg-market-down-text);
+}

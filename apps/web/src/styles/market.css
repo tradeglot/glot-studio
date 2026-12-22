@@ -1,0 +1,86 @@
+/* Market section additions in the Trader role: the session strip under the chart (C06,
+   ui/session-strip.ts) and the signed-out banner (C25, ui/trader-signed-out.ts). */
+.session-strip {
+  display: none;
+}
+body[data-role="trader"] .studio:not(.phone) .chart-body[data-sessions] > .glot-chart {
+  height: calc(100% - 32px) !important;
+}
+body[data-role="trader"] .studio:not(.phone) .chart-body > .session-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-top: 1px solid var(--tg-border);
+  background: var(--tg-bg);
+  font-size: 12px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+body[data-role="trader"] .studio:not(.phone) .chart-body.has-draw-rail > .session-strip {
+  left: 36px;
+}
+.session-badges {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+.session-badge {
+  padding: 2px 8px;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  color: var(--tg-text);
+  font-variant-numeric: tabular-nums;
+}
+.session-hint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.trader-signed-out {
+  display: none;
+}
+body[data-role="trader"]
+  .studio:not(.phone):has(> .workbench[data-section="market"])
+  > .trader-signed-out {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 16px;
+  margin: 8px 8px 0 calc(var(--rail-col, 72px) + 8px);
+  padding: 8px 12px 8px 16px;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-card);
+  background: var(--tg-surface);
+  font-size: 13px;
+}
+.trader-signed-out-text {
+  flex: 1;
+  margin: 0;
+  min-width: 0;
+}
+.trader-signed-out-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.trader-signed-out-close {
+  min-width: 32px;
+  font-size: 16px;
+  line-height: 1;
+}
+.watch-score-note,
+.watch-score-status {
+  margin: 0;
+  padding: 6px 12px;
+  border-top: 1px solid var(--tg-border);
+  font-size: 12px;
+}

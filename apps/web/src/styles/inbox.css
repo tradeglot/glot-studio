@@ -1,0 +1,298 @@
+/* Bell, inbox, price alerts and morning report (ui/trader-bell.ts, ui/assistant/inbox.ts,
+   ui/alerts-tab.ts, ui/assistant/report.ts). Badges: approve and alert accent, blocked and
+   connection in sell orange (problems), done teal (paper). */
+
+/* Bell: right of the account chip, Trader role only. */
+.trader-bell {
+  position: relative;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-surface2);
+  color: var(--tg-text);
+  cursor: pointer;
+}
+body[data-role="trader"] .trader-bell {
+  display: inline-flex;
+}
+.trader-bell svg {
+  width: 18px;
+  height: 18px;
+}
+.trader-bell:hover {
+  border-color: var(--tg-accent);
+}
+.trader-bell-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--tg-accent);
+  color: var(--tg-action-primary-on);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.trader-bell-count[hidden] {
+  display: none;
+}
+
+/* Inbox page and card */
+.inbox-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.inbox-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--tg-border);
+}
+.inbox-tabs,
+.inbox-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.inbox-tab {
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--tg-muted);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.inbox-tab[aria-selected="true"] {
+  color: var(--tg-text);
+  border-bottom-color: var(--tg-accent);
+  font-weight: 600;
+}
+.inbox-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 14px;
+  overflow-y: auto;
+  min-height: 0;
+}
+.inbox-row {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--tg-border);
+  font-size: 13px;
+}
+.inbox-row-compact {
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: 4px 8px;
+}
+.inbox-row-compact .inbox-badge {
+  grid-column: 1;
+  justify-self: start;
+}
+.inbox-row-compact .inbox-text {
+  grid-column: 1;
+}
+.inbox-row-compact .inbox-act {
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+.inbox-row[data-needs="false"] .inbox-text {
+  color: var(--tg-muted);
+}
+.inbox-text {
+  cursor: default;
+  overflow-wrap: anywhere;
+}
+.inbox-time {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.inbox-badge {
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: var(--tg-radius-small);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--tg-text-accent);
+}
+.inbox-badge[data-kind="blocked"],
+.inbox-badge[data-kind="connection"] {
+  color: var(--tg-market-down-text);
+}
+.inbox-badge[data-kind="done"] {
+  color: var(--tg-mode-paper-text);
+}
+.inbox-empty {
+  padding: 14px 0;
+  font-size: 13px;
+}
+
+/* Price alerts */
+.alerts-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  overflow-y: auto;
+  min-height: 0;
+}
+.alerts-limit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+}
+.alerts-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  align-items: end;
+  gap: 10px;
+}
+.alerts-field {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+.alerts-label {
+  color: var(--tg-muted);
+}
+.alerts-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-bg);
+  color: var(--tg-text);
+  font: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.alerts-repeat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  font-size: 13px;
+}
+.alerts-now,
+.alerts-problem {
+  margin: 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.alerts-problem {
+  color: var(--tg-market-down-text);
+}
+.alerts-problem:empty {
+  display: none;
+}
+.alerts-group {
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.alerts-ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.alerts-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--tg-border);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.alerts-facts {
+  flex: 1;
+}
+.alerts-row[data-active="false"] .alerts-sym,
+.alerts-row[data-active="false"] .alerts-facts {
+  color: var(--tg-muted);
+}
+.alerts-empty {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* Morning report */
+.report-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 10px 14px 0;
+}
+.report-tile {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-surface2);
+  min-width: 0;
+}
+.report-label {
+  font-size: 12px;
+}
+.report-value {
+  font-family: var(--tg-font-mono);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.report-value[data-dir="up"] {
+  color: var(--tg-market-up-text);
+}
+.report-value[data-dir="down"] {
+  color: var(--tg-market-down-text);
+}
+.report-text {
+  margin: 0;
+  padding: 10px 14px 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.report-note {
+  margin: 0;
+  padding: 6px 14px 10px;
+  font-size: 12px;
+}
+.inbox-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.alerts-repeat input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--tg-accent);
+}

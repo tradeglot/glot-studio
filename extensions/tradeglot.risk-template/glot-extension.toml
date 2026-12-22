@@ -1,0 +1,17 @@
+[extension]
+id = "tradeglot.risk-template"
+name = "Risk block template"
+version = "1.0.0"
+publisher = "tradeglot"
+description = "A command that proposes a commented risk settings block at the top of the open strategy. You review the change before it applies."
+license = "Apache-2.0"
+api = "^1.0"
+main = "index.js"
+
+[permissions]
+editor.read = true
+editor.propose = true
+
+[[contributes.commands]]
+id = "insert-risk-block"
+title = "Insert risk block"

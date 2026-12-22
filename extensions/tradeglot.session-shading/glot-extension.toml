@@ -1,0 +1,17 @@
+[extension]
+id = "tradeglot.session-shading"
+name = "Session shading"
+version = "1.0.0"
+publisher = "tradeglot"
+description = "Shades the Asia, London and New York trading sessions (UTC hours) behind the price chart."
+license = "Apache-2.0"
+api = "^1.0"
+main = "index.js"
+
+[permissions]
+chart.overlay = true
+data.read = ["candles"]
+
+[[contributes.chartOverlays]]
+id = "sessions"
+title = "Trading sessions"

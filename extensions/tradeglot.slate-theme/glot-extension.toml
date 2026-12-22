@@ -1,0 +1,14 @@
+[extension]
+id = "tradeglot.slate-theme"
+name = "Slate theme"
+version = "1.0.0"
+publisher = "tradeglot"
+description = "A cooler blue-gray dark interface. Buy, sell, paper and real-money colors stay the same."
+license = "Apache-2.0"
+api = "^1.0"
+
+[[contributes.themes]]
+id = "slate"
+title = "Slate"
+kind = "dark"
+path = "themes/slate.json"

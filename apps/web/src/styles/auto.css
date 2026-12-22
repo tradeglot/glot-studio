@@ -1,0 +1,359 @@
+/* Automation section (ui/auto/*) and the push notifications switch (ui/push-switch.ts). Paper
+   teal, up blue, down orange; problems and stop in sell orange; tokens only. */
+.auto-banner {
+  padding: 10px 14px;
+  border: 1px solid var(--tg-market-down-text);
+  border-radius: var(--tg-radius-card);
+  background: var(--tg-surface);
+  color: var(--tg-text);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.auto-banner strong {
+  color: var(--tg-market-down-text);
+}
+.auto-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 12px;
+  align-items: start;
+}
+@media (max-width: 1100px) {
+  .auto-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.auto-main > div:not(:empty),
+.auto-side {
+  display: grid;
+  gap: 12px;
+}
+.auto-main {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.auto-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 12px;
+  align-items: center;
+}
+@media (max-width: 800px) {
+  .auto-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.auto-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: var(--tg-radius-small);
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--tg-muted);
+}
+.auto-badge[data-kind="paper"],
+.auto-badge[data-kind="filled"] {
+  color: var(--tg-mode-paper-text);
+}
+.auto-badge[data-kind="decider"],
+.auto-badge[data-kind="proposed"],
+.auto-badge[data-kind="running"] {
+  color: var(--tg-text-accent);
+}
+.auto-badge[data-kind="blocked"],
+.auto-badge[data-kind="paused"] {
+  color: var(--tg-market-down-text);
+}
+.auto-pnl[data-dir="up"] {
+  color: var(--tg-market-up-text);
+}
+.auto-pnl[data-dir="down"] {
+  color: var(--tg-market-down-text);
+}
+.auto-error,
+.auto-last-error {
+  color: var(--tg-market-down-text);
+  font-size: 12px;
+  max-width: 260px;
+}
+.auto-row-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.auto-row-actions .hold-wrap {
+  display: inline-block;
+}
+.auto-stop {
+  width: auto;
+  min-height: 32px;
+  background: var(--tg-market-sell-fill);
+  color: var(--tg-market-sell-on);
+}
+.auto-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tg-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.auto-link:hover,
+.auto-link:focus-visible {
+  text-decoration: underline;
+}
+.auto-empty {
+  margin: 8px 0;
+}
+.auto-level-list,
+.auto-checks-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.auto-level {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--tg-border);
+  font-size: 12px;
+}
+.auto-level-name {
+  color: var(--tg-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.auto-level-badge {
+  padding: 1px 6px;
+  border: 1px solid var(--tg-text-accent);
+  border-radius: var(--tg-radius-small);
+  color: var(--tg-text-accent);
+  font-family: var(--tg-font-mono);
+  font-size: 12px;
+}
+.auto-checks-list li {
+  display: flex;
+  gap: 10px;
+  padding: 8px 0;
+  font-size: 12px;
+}
+.auto-check-n {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--tg-surface2);
+  font-size: 12px;
+}
+.auto-limit {
+  margin: 4px 0 8px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.auto-sign {
+  display: block;
+  text-align: center;
+}
+.auto-view-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 0;
+}
+.auto-view-head .auto-pnl {
+  font-family: var(--tg-font-mono);
+  font-size: 26px;
+  font-weight: 700;
+}
+.auto-view-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: flex-start;
+}
+.auto-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 8px 0;
+  font-size: 12px;
+}
+.auto-facts dt {
+  color: var(--tg-muted);
+}
+.auto-facts dd {
+  margin: 0;
+}
+.auto-form {
+  display: grid;
+  gap: 10px;
+  max-width: 560px;
+}
+.auto-form-label {
+  margin: 4px 0 0;
+  color: var(--tg-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.auto-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.auto-grid[hidden] {
+  display: none;
+}
+.auto-choice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.auto-choice-item {
+  display: flex;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  font-size: 12px;
+  cursor: pointer;
+}
+.auto-choice-item:has(input:checked) {
+  border-color: var(--tg-accent);
+}
+.auto-choice-item > span {
+  display: grid;
+  gap: 2px;
+}
+.auto-choice-item input {
+  accent-color: var(--tg-accent);
+}
+.auto-source {
+  font-family: var(--tg-font-mono);
+  resize: vertical;
+}
+.auto-hint {
+  font-size: 11px;
+}
+.auto-mandate {
+  margin: 0;
+  font-size: 12px;
+}
+.auto-mandate[data-state="missing"] {
+  color: var(--tg-market-down-text);
+}
+.auto-mandate a {
+  color: var(--tg-text-accent);
+}
+.auto-compile {
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--tg-market-down-text);
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-surface2);
+  color: var(--tg-text);
+  font-family: var(--tg-font-mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+.auto-form-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Push notifications switch (Price alerts tab). */
+.push-switch {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 8px;
+}
+.push-switch[hidden] {
+  display: none;
+}
+.push-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  min-height: 32px;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid var(--tg-border);
+  border-radius: 999px;
+  background: var(--tg-surface);
+  color: var(--tg-text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.push-switch-btn:disabled {
+  cursor: not-allowed;
+  color: var(--tg-muted);
+}
+.push-switch-knob {
+  width: 30px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--tg-surface2);
+  border: 1px solid var(--tg-border);
+  position: relative;
+}
+.push-switch-knob::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--tg-muted);
+}
+.push-switch-btn[aria-checked="true"] .push-switch-knob {
+  background: var(--tg-accent);
+}
+.push-switch-btn[aria-checked="true"] .push-switch-knob::after {
+  left: 14px;
+  background: var(--tg-action-primary-on);
+}
+.push-switch-note {
+  margin: 0;
+  font-size: 12px;
+}
+.push-switch[data-state="push_off"] .push-switch-note,
+.push-switch[data-state="blocked"] .push-switch-note,
+.push-switch[data-state="error"] .push-switch-note {
+  color: var(--tg-market-down-text);
+}
+.auto-partner {
+  display: grid;
+  gap: 6px;
+}
+.auto-partner-status {
+  margin: 0;
+  font-size: 12px;
+  color: var(--tg-muted);
+}
+.auto-partner-status[data-state="notLinked"],
+.auto-partner-status[data-state="sharingOff"],
+.auto-partner-status[data-state="rulesOff"],
+.auto-partner-status[data-state="error"] {
+  color: var(--tg-market-down-text);
+}
+.auto-partner-link {
+  color: var(--tg-text-accent);
+}
+.auto-partner-retry {
+  margin-left: 8px;
+}

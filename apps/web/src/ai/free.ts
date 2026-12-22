@@ -1,0 +1,85 @@
+// The free AI tier: no key, an open model on Cloudflare Workers AI behind the Studio's own
+// `/api/ai/free` (preview Worker, deploy/preview/workers-ai.mjs). The request is Chat Completions
+// shaped, so it reuses the DeepSeek message mapping. The daily allowance is small and shared by
+// everyone; when it runs out the drawer says so and the user can switch to their own key.
+import { chatMessages, chatTurn, type ChatOutput } from "./openai";
+import { AiError, type AiProvider, type Msg } from "./provider";
+import type { ToolDef } from "./tools";
+
+export const FREE_MODEL = "qwen3.8-27b";
+export const FREE_URL = "/api/ai/free";
+
+/** Today's free requests for this visitor, as the server counts them (hard daily cap per address). */
+export interface FreeQuota {
+  left: number;
+  limit: number;
+  /** ISO time of the next reset (00:00 UTC). */
+  resetsAt: string;
+  /** False when the site-wide daily allowance is used up. */
+  siteOpen: boolean;
+}
+
+type FreeAnswer = ChatOutput & { error?: { message?: string }; quota?: unknown };
+
+type Listener = (q: FreeQuota) => void;
+const listeners = new Set<Listener>();
+
+/** Calls `fn` whenever the server reports the quota; returns the unsubscribe function. */
+export function onFreeQuota(fn: Listener): () => void {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+function report(q: unknown): void {
+  if (q && typeof q === "object" && typeof (q as FreeQuota).left === "number")
+    for (const fn of listeners) fn(q as FreeQuota);
+}
+
+/** Asks the server what is left today (shown when the free tier is picked). */
+export async function loadFreeQuota(): Promise<void> {
+  try {
+    const r = await fetch(`${FREE_URL}/quota`);
+    if (r.ok) report(((await r.json()) as { quota?: unknown }).quota);
+  } catch {
+    // offline or no server: the count appears with the first answer
+  }
+}
+
+export class FreeProvider implements AiProvider {
+  readonly label = "TradeGlot free";
+  readonly model = FREE_MODEL;
+
+  async send(system: string, messages: Msg[], tools: ToolDef[], signal: AbortSignal) {
+    let res: Response;
+    try {
+      res = await fetch(FREE_URL, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        signal,
+        body: JSON.stringify({
+          messages: chatMessages(system, messages),
+          tools: tools.map((t) => ({
+            type: "function",
+            function: { name: t.name, description: t.description, parameters: t.input_schema },
+          })),
+        }),
+      });
+    } catch (e) {
+      if (signal.aborted) throw new AiError("aborted", "stopped");
+      throw new AiError("network", e instanceof Error ? e.message : String(e));
+    }
+    const text = await res.text();
+    let body: FreeAnswer | null = null;
+    try {
+      body = JSON.parse(text) as FreeAnswer;
+    } catch {
+      // not JSON: handled below
+    }
+    report(body?.quota);
+    if (!res.ok || !body?.choices) {
+      const message = body?.error?.message ?? (text.slice(0, 300) || `HTTP ${res.status}`);
+      throw new AiError(res.status === 429 ? "rate" : "api", message);
+    }
+    return chatTurn(body);
+  }
+}

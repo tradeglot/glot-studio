@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+**/dist/**
+**/node_modules/**
+**/public/engine/**
+**/test-results/**
+**/playwright-report/**
+apps/web/public/extensions/
+apps/web/e2e/fixtures/

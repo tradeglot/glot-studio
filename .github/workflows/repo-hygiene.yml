@@ -1,0 +1,23 @@
+name: repo-hygiene
+on:
+  pull_request:
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Repository checks (file size, generated files, context files)
+        run: python3 scripts/check_repo_hygiene.py --base "origin/${{ github.base_ref }}"
+      - name: Public repository rules (no partner names or internal references; scripts/check_public.py)
+        run: python3 scripts/check_public.py
+      - name: Architecture (module map, dependency direction, imports; scripts/check_architecture.py)
+        run: python3 scripts/check_architecture.py
+      - name: Check out public contract repositories
+        uses: actions/checkout@v4
+        with:
+          repository: tradeglot/glot-engine-protocol
+          path: .contracts/glot-engine-protocol
+      - name: Contracts (names match the public contract repos; scripts/check_contracts.py)
+        run: python3 scripts/check_contracts.py --contracts .contracts

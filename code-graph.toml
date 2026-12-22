@@ -1,0 +1,9 @@
+# Settings for scripts/code_graph.py, check_architecture.py and check_contracts.py (template: tradeglot/templates/code-repo).
+# Units come from pnpm-workspace.yaml; the module map is the table in CLAUDE.md.
+
+[[contracts]]
+name = "Engine Protocol methods"
+repo = "tradeglot/glot-engine-protocol"
+spec = "spec/engine-protocol-1.0.md"
+kind = "protocol-methods"
+code = ["packages/engine-client/src/client.ts", "packages/engine-client/src/convert.ts"]

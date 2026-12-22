@@ -1,0 +1,234 @@
+/* AI drawer (design §4.6.4): docked as the rightmost column; the chart stays and shrinks.
+   The drawer's left edge resizes it (`--ai-col`, `ui/ai-dock.ts`). */
+.workbench.ai-open {
+  grid-template-columns:
+    48px var(--explorer-col, 240px) var(--center-col, minmax(0, 1fr))
+    var(--chart-col, var(--chart-size, minmax(280px, 34%))) var(--ai-col, 360px);
+}
+/* Mid-size windows: the explorer folds while the drawer is open, so editor and chart keep room. */
+@media (max-width: 1400px) and (min-width: 1024px) {
+  .workbench.ai-open {
+    grid-template-columns:
+      48px var(--center-col, minmax(0, 1fr))
+      var(--chart-col, var(--chart-size, minmax(260px, 38%))) var(--ai-col, 340px);
+  }
+  .workbench.ai-open .explorer {
+    display: none;
+  }
+}
+.ai-drawer {
+  position: relative;
+}
+/* Narrow windows: the drawer floats over the right side; the chart stays underneath. */
+@media (max-width: 1023px) {
+  .workbench.ai-open {
+    grid-template-columns: 48px 1fr;
+  }
+  .ai-drawer {
+    position: fixed;
+    top: 48px;
+    right: 0;
+    bottom: 24px;
+    width: min(var(--ai-col, 360px), calc(100vw - 48px));
+    z-index: 20;
+    box-shadow: -8px 0 24px rgb(0 0 0 / 0.25);
+  }
+}
+.ai-head-actions {
+  display: flex;
+  gap: 2px;
+}
+.ai-pill {
+  position: fixed;
+  right: 16px;
+  bottom: 40px;
+  z-index: 30;
+  border-radius: 999px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
+}
+.ai-drawer select,
+.ai-drawer input {
+  background: var(--tg-bg);
+  color: var(--tg-text);
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  padding: 6px 8px;
+  font: inherit;
+  min-height: 32px;
+}
+.ai-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  padding: 8px 12px 12px;
+  border-left: 1px solid var(--tg-border);
+  background: var(--tg-surface);
+}
+.ai-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ai-head h2 {
+  margin: 0;
+  font-family: var(--tg-font-heading);
+  font-size: 15px;
+}
+.ai-setup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ai-key {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+}
+.ai-key input {
+  flex: 1;
+  min-width: 0;
+}
+.ai-model-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.ai-model {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--tg-font-mono);
+}
+.ai-setup small a {
+  color: var(--tg-text-accent);
+}
+.ai-limits {
+  margin: 0;
+  font-size: 12px;
+}
+.ai-log {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+.ai-msg {
+  padding: 8px 10px;
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-bg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ai-user {
+  background: var(--tg-surface2);
+  align-self: flex-end;
+  max-width: 90%;
+}
+.ai-tool,
+.ai-pending {
+  background: none;
+  padding: 0 2px;
+  color: var(--tg-muted);
+  font-size: 12px;
+}
+.ai-error {
+  color: var(--tg-market-down-text);
+}
+.ai-meta {
+  margin-top: 4px;
+  font-size: 11px;
+}
+.ai-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  padding: 2px 8px;
+  border: 1px solid var(--tg-border);
+  border-radius: 999px;
+  background: none;
+  color: var(--tg-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.chip[aria-pressed="true"] {
+  color: var(--tg-text);
+  border-color: var(--tg-text-accent);
+}
+.ai-compose {
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+}
+.ai-input {
+  flex: 1;
+  resize: vertical;
+  padding: 6px 8px;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-bg);
+  color: var(--tg-text);
+  font: inherit;
+}
+.ai-diff {
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  padding: 8px;
+  background: var(--tg-bg);
+}
+.ai-diff-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 6px;
+}
+.ai-hunk {
+  border-top: 1px solid var(--tg-border);
+  padding: 6px 0;
+}
+.ai-hunk[data-decision="rejected"] .ai-hunk-lines {
+  opacity: 0.5;
+}
+.ai-hunk-lines {
+  margin: 0 0 6px;
+  font-family: var(--tg-font-mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ai-hunk-lines .add {
+  color: var(--tg-text-accent);
+}
+.ai-hunk-lines .del {
+  color: var(--tg-market-down-text);
+  text-decoration: line-through;
+}
+.ai-hunk-actions {
+  display: flex;
+  gap: 6px;
+}
+.ai-diff-status {
+  margin: 6px 0 0;
+  font-size: 12px;
+}
+.ai-quota {
+  font-size: 12px;
+  font-weight: 600;
+}
+.ai-quota:empty {
+  display: none;
+}
+.ai-quota[data-ai-quota="0"] {
+  color: var(--tg-market-down-text);
+}
+/* Shown only on a phone (`styles/phone.css`), where Accept is hidden. */
+.ai-diff-phone {
+  display: none;
+}

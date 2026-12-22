@@ -1,0 +1,221 @@
+/* Positions panel (ui/positions/*): under the chart in the Trader role's Market section. */
+.positions-panel {
+  display: none;
+}
+body[data-role="trader"] .studio:not(.phone) .chart-panel {
+  grid-template-rows: 40px minmax(0, 1fr) var(--positions-size, 220px);
+}
+body[data-role="trader"] .studio:not(.phone) .chart-panel > .positions-panel {
+  display: flex;
+  grid-row: 3;
+  grid-column: 1 / -1;
+}
+@media (min-width: 1280px) {
+  body[data-role="trader"] .studio:not(.phone) .chart-panel[data-watch="open"] > .positions-panel {
+    grid-column: 1;
+  }
+  body[data-role="trader"] .studio:not(.phone) .chart-panel[data-watch="open"] > .watchlist {
+    grid-row: 2 / 4;
+  }
+}
+.positions-panel {
+  position: relative;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-top: 1px solid var(--tg-border);
+  background: var(--tg-surface);
+  font-size: 13px;
+}
+.positions-handle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -3px;
+  height: 6px;
+  z-index: 5;
+  cursor: row-resize;
+  touch-action: none;
+}
+.positions-handle:hover {
+  background: var(--tg-action-primary-fill);
+  opacity: 0.6;
+}
+.positions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--tg-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.positions-tabs {
+  display: flex;
+  gap: 16px;
+  flex: none;
+}
+.positions-tab {
+  padding: 10px 0 8px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--tg-muted);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.positions-tab[aria-selected="true"] {
+  color: var(--tg-text);
+  font-weight: 600;
+  border-bottom-color: var(--tg-text-accent);
+}
+.positions-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+}
+.positions-days {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--tg-muted);
+  white-space: nowrap;
+}
+.positions-days[hidden] {
+  display: none;
+}
+.positions-total {
+  color: var(--tg-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.positions-total[data-dir="up"] {
+  color: var(--tg-market-up-text);
+}
+.positions-total[data-dir="down"] {
+  color: var(--tg-market-down-text);
+}
+.positions-right .hold-wrap {
+  flex: none;
+}
+.positions-close-all {
+  width: auto;
+  min-height: 30px;
+  padding: 2px 12px;
+  background: var(--tg-surface2);
+  color: var(--tg-text);
+  border: 1px solid var(--tg-border);
+  white-space: nowrap;
+}
+.positions-close-all:disabled {
+  color: var(--tg-muted);
+  background: transparent;
+}
+.positions-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 12px 8px;
+}
+.positions-empty {
+  margin: 16px 0;
+}
+.positions-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.positions-table th {
+  position: sticky;
+  top: 0;
+  padding: 8px 6px;
+  background: var(--tg-surface);
+  color: var(--tg-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.positions-table td {
+  padding: 6px;
+  border-top: 1px solid var(--tg-border);
+  white-space: nowrap;
+}
+.positions-table td.num {
+  font-family: var(--tg-font-mono);
+}
+.positions-table td.journal-text {
+  white-space: normal;
+  min-width: 240px;
+}
+.pick-row {
+  cursor: pointer;
+}
+.pick-row:hover {
+  background: var(--tg-surface2);
+}
+.cell-pnl[data-dir="up"] {
+  color: var(--tg-market-up-text);
+}
+.cell-pnl[data-dir="down"] {
+  color: var(--tg-market-down-text);
+}
+.cell-edit {
+  padding: 2px 4px;
+  border: 1px dashed transparent;
+  border-radius: var(--tg-radius-small);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: text;
+}
+.cell-edit:hover,
+.cell-edit:focus-visible {
+  border-color: var(--tg-border);
+}
+.cell-input {
+  width: 96px;
+  padding: 2px 4px;
+  border: 1px solid var(--tg-text-accent);
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-bg);
+  color: var(--tg-text);
+  font: inherit;
+}
+.side-badge,
+.source-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: var(--tg-radius-small);
+  font-size: 12px;
+  font-family: var(--tg-font-ui);
+  white-space: nowrap;
+}
+.side-badge[data-side="BUY"] {
+  background: var(--tg-market-buy-fill);
+  color: var(--tg-market-buy-on);
+}
+.side-badge[data-side="SELL"] {
+  background: var(--tg-market-sell-fill);
+  color: var(--tg-market-sell-on);
+}
+.source-badge {
+  border: 1px solid var(--tg-border);
+  color: var(--tg-text);
+}
+.source-badge[data-source="partner"],
+.source-badge[data-source="bot"],
+.source-badge[data-source="assistant"] {
+  border-color: var(--tg-text-accent);
+  color: var(--tg-text-accent);
+}
+.row-action {
+  min-height: 26px;
+  padding: 2px 10px;
+}

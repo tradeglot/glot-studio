@@ -1,0 +1,9 @@
+{
+  "comment": "The closed Glot engine (WebAssembly) this Studio is tested with. scripts/fetch-engine.mjs downloads it and checks the SHA-256.",
+  "version": "0.1.0",
+  "build": "71d4420",
+  "file": "glot_wasm.wasm",
+  "url": "https://github.com/tradeglot/glot-studio/releases/download/engine-0.1.0-71d4420/glot_wasm.wasm",
+  "sha256": "93ce02fea2039957c6e55c9e75b9152a8f09cc302e7d543bcd4b7bd7e1aa9644",
+  "license": "engine/ENGINE-LICENSE.md"
+}

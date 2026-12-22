@@ -1,0 +1,369 @@
+/* Chart panel (right column). Colors only from --tg-* tokens. */
+.chart-panel {
+  position: relative;
+  display: grid;
+  grid-template-rows: 40px 1fr;
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid var(--tg-border);
+  background: var(--tg-bg);
+}
+.chart-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  background: var(--tg-surface);
+  border-bottom: 1px solid var(--tg-border);
+  font-size: 13px;
+  min-width: 0;
+  overflow: hidden;
+}
+.chart-toolbar select {
+  flex: 0 1 auto;
+  min-width: 64px;
+  background: var(--tg-bg);
+  color: var(--tg-text);
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  padding: 2px 6px;
+  font: inherit;
+  max-width: 240px;
+  text-overflow: ellipsis;
+}
+.chart-status {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chart-body {
+  position: relative;
+  min-height: 0;
+}
+.glot-chart-legend {
+  position: absolute;
+  left: 8px;
+  top: 6px;
+  right: 80px;
+  font-family: var(--tg-font-mono);
+  font-size: 12px;
+  color: var(--tg-text);
+  pointer-events: none;
+  white-space: pre-wrap;
+  font-variant-numeric: tabular-nums;
+}
+/* A program table at the top right or center: the legend wraps in the left half. */
+.glot-chart:has(.glot-chart-table[data-position="top_right"]) .glot-chart-legend,
+.glot-chart:has(.glot-chart-table[data-position="top_center"]) .glot-chart-legend {
+  right: calc(50% + 16px);
+}
+.glot-chart-label {
+  position: absolute;
+  right: 80px;
+  bottom: 30px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tg-muted);
+  border: 1px solid var(--tg-border);
+  border-radius: 999px;
+  padding: 0 8px;
+  background: var(--tg-surface);
+  pointer-events: none;
+}
+@media (max-width: 1279px) {
+  .workbench {
+    grid-template-columns:
+      var(--rail-col, 48px) var(--explorer-col, 200px) var(--center-col, minmax(0, 1fr))
+      var(--chart-col, var(--chart-size, minmax(280px, 34%)));
+  }
+}
+/* Narrow windows: the chart moves under the editor instead of disappearing. */
+@media (max-width: 1023px) {
+  .workbench {
+    grid-template-columns: var(--rail-col, 48px) minmax(0, 1fr);
+    grid-template-rows: var(--center-row, minmax(0, 1fr)) var(
+        --chart-row,
+        var(--chart-height, minmax(220px, 40%))
+      );
+  }
+  .workbench > .center {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .activity {
+    grid-row: 1 / 3;
+  }
+  .chart-panel {
+    grid-column: 2;
+    grid-row: 2;
+    border-left: none;
+    border-top: 1px solid var(--tg-border);
+  }
+}
+.report-head {
+  flex-wrap: wrap;
+}
+.btn,
+.badge {
+  white-space: nowrap;
+}
+
+/* Debug view */
+.debug-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0 8px;
+}
+.debug-goto-form {
+  display: flex;
+  gap: 4px;
+}
+.debug-goto,
+.debug-watch-input {
+  width: 96px;
+  background: var(--tg-bg);
+  color: var(--tg-text);
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  padding: 2px 6px;
+  font: inherit;
+}
+.debug-watch-input {
+  width: 140px;
+  margin-right: 4px;
+}
+.debug-where {
+  font-family: var(--tg-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.debug-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+.debug-section h4 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  text-transform: uppercase;
+  color: var(--tg-muted);
+}
+.debug-table {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.debug-table th,
+.debug-table td {
+  text-align: left;
+  padding: 2px 12px 2px 0;
+  font-weight: 400;
+}
+.debug-watches {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px;
+}
+.debug-error {
+  color: var(--tg-market-down-text);
+}
+.link {
+  border: 0;
+  background: none;
+  color: var(--tg-text-accent);
+  cursor: pointer;
+  padding: 0;
+  font-size: 12px;
+}
+
+/* Candle presets (ui/candles.ts): a viewer's own choice; the default stays blue up, orange down. */
+.chart-panel[data-candles="standard"] {
+  --tg-chart-candle-up: #5dc887;
+  --tg-chart-candle-down: #e35561;
+}
+.chart-panel[data-candles="classic"] {
+  --tg-chart-candle-up: #26a69a;
+  --tg-chart-candle-down: #ef5350;
+}
+.chart-candles {
+  max-width: 180px;
+}
+
+/* Indicators on the chart (ui/studies-view.ts): rows under the OHLC legend. */
+.chart-studies {
+  position: absolute;
+  left: 8px;
+  top: 26px;
+  max-width: calc(100% - 96px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  z-index: 3;
+}
+.study-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 0 4px 0 6px;
+  max-width: 100%;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: 12px;
+  color: var(--tg-text);
+  background: color-mix(in srgb, var(--tg-bg) 70%, transparent);
+}
+.study-row:hover,
+.study-row:focus-within {
+  border-color: var(--tg-action-primary-fill);
+  background: var(--tg-surface);
+}
+.study-row[data-hidden="true"] .study-title {
+  color: var(--tg-muted);
+}
+.study-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.study-live {
+  color: var(--tg-text-accent);
+  font-size: 8px;
+}
+.study-values {
+  font-family: var(--tg-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--tg-muted);
+  white-space: nowrap;
+}
+.study-actions {
+  display: none;
+  align-items: center;
+}
+.study-row:hover .study-actions,
+.study-row:focus-within .study-actions,
+.study-row[data-hidden="true"] .study-actions {
+  display: inline-flex;
+}
+.study-btn {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--tg-muted);
+  cursor: pointer;
+}
+.study-btn:hover,
+.study-btn:focus-visible {
+  color: var(--tg-text);
+  background: var(--tg-border);
+}
+.study-error {
+  color: var(--tg-market-down-text);
+  font-weight: 700;
+}
+@media (hover: none) {
+  .study-actions {
+    display: inline-flex;
+  }
+}
+.chart-add {
+  max-width: 150px;
+}
+
+/* Code view beside the chart (ui/code-peek.ts). */
+.code-peek {
+  position: absolute;
+  top: 40px;
+  right: 0;
+  bottom: 0;
+  width: min(460px, 75%);
+  display: flex;
+  flex-direction: column;
+  background: var(--tg-surface);
+  border-left: 1px solid var(--tg-border);
+  box-shadow: -8px 0 24px color-mix(in srgb, var(--tg-bg) 60%, transparent);
+  z-index: 6;
+}
+.code-peek[hidden] {
+  display: none;
+}
+.code-peek-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  border-bottom: 1px solid var(--tg-border);
+}
+.code-peek-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.code-peek-close {
+  font-size: 18px;
+}
+.code-peek-body {
+  flex: 1;
+  margin: 0;
+  padding: 8px 12px;
+  overflow: auto;
+  font-family: var(--tg-font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre;
+  tab-size: 4;
+}
+/* Live feed state. Gold and teal stay reserved for real money and paper trading. */
+.live-badge {
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--tg-muted);
+}
+.live-badge[data-state="live"] {
+  color: var(--tg-text-accent);
+}
+.live-badge[data-state="stale"],
+.live-badge[data-state="offline"] {
+  color: var(--tg-market-down-text);
+}
+.chart-save {
+  background: var(--tg-bg);
+  color: var(--tg-text);
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  padding: 2px 8px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* Narrow chart column: the candle preset stays in Settings, the title gives way to the selects. */
+.chart-panel {
+  container-type: inline-size;
+}
+.chart-toolbar > * {
+  flex-shrink: 0;
+}
+.chart-toolbar > select,
+.chart-toolbar > .chart-status {
+  flex-shrink: 1;
+}
+@container (max-width: 440px) {
+  .chart-toolbar > .chart-candles,
+  .chart-toolbar > strong {
+    display: none;
+  }
+}
+.live-badge[data-state="live"][data-quality="degraded"],
+.live-badge[data-state="live"][data-quality="single"] {
+  color: var(--tg-market-down-text);
+}
