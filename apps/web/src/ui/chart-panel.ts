@@ -8,12 +8,21 @@ import { GlotChart, barsFromCsv, type Bar, type ChartData } from "@glot-studio/c
 import type { GlotReport } from "../backtest/report";
 import { t } from "../i18n";
 import { formatDecimal } from "../backtest/format";
-import { alertEvents, chartObjects, type AlertEvent } from "../run/objects";
-export { classify, drawing } from "../run/drawing";
-import { drawing, tradeMarks } from "../run/drawing";
+import {
+  alertEvents,
+  chartObjects,
+  type AlertEvent,
+  drawing,
+  type Recording,
+  type RunSession,
+  mergeStudies,
+  studySeriesNames,
+  studyTitle,
+  type StudyDrawing,
+} from "@glot-studio/run";
+export { classify, drawing } from "@glot-studio/run";
+import { tradeMarks } from "../run/trade-marks";
 import { HostedStudies, isHosted } from "../run/hosted";
-import type { Recording, RunSession } from "../run/session";
-import { mergeStudies, studySeriesNames, studyTitle, type StudyDrawing } from "../run/studies";
 import { SAMPLE_SYMBOL, isSampleData } from "../workspace/sample-data";
 import { TIMEFRAMES, type StatusEvent, type Timeframe } from "@glot-studio/data-feed";
 import {

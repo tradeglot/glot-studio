@@ -2,8 +2,12 @@
 // (`debug/dap` launch records every bar; Engine Protocol §4). The chart reads plotted values
 // per bar with `inspectAtBar`; the debugger panel (part 4) steps the same session.
 import type { EngineClient } from "@glot-studio/engine-client";
-import { datasetName } from "../backtest/config";
 import { importSymbols } from "./symbols";
+
+/** Engine dataset name of a data file. */
+export function datasetName(file: string): string {
+  return file.replace(/[^\w.-]+/g, "_");
+}
 
 export interface DapMessage {
   type: "response" | "event";

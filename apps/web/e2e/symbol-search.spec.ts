@@ -265,3 +265,22 @@ for (const theme of ["dark", "light"] as const) {
     expect(await axe("dialog[open]")).toEqual([]);
   });
 }
+
+test("a link opens one market once, and an unknown one changes nothing", async ({ page }) => {
+  const engine = process.env.E2E_ENGINE ?? "mock";
+  const link = (market: string, tf: string) =>
+    `?engine=${engine}&feed=mock&market=${encodeURIComponent(market)}&tf=${tf}`;
+  await page.goto(link("binance:ETHUSDT", "H4"));
+  await expect(page.locator(".chart-data")).toHaveValue("live:binance:ETHUSDT", {
+    timeout: 20_000,
+  });
+  await expect(page.locator(".trader-tf[data-tf=H4]")).toHaveAttribute("aria-pressed", "true");
+  await expect(page).not.toHaveURL(/market=/);
+  await expect(page).toHaveURL(/feed=mock/);
+
+  await page.goto(link("binance:NOPE", "M5"));
+  await expect(page.locator(".chart-data")).toHaveValue("live:binance:ETHUSDT", {
+    timeout: 20_000,
+  });
+  await expect(page.locator(".trader-tf[data-tf=H4]")).toHaveAttribute("aria-pressed", "true");
+});

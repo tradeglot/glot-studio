@@ -5,11 +5,8 @@ import type { Bar } from "@glot-studio/chart";
 import type { EngineClient } from "@glot-studio/engine-client";
 import { startEngine } from "../engine";
 import type { Workspace } from "../workspace/workspace";
-import { drawing } from "./drawing";
+import { drawing, chartObjects, RunSession, studyTitle, type StudyDrawing } from "@glot-studio/run";
 import { barsCsv } from "./grid-data";
-import { chartObjects } from "./objects";
-import { RunSession } from "./session";
-import { studyTitle, type StudyDrawing } from "./studies";
 
 export interface GridRun {
   /** Engine-side name of the bars, one per cell. */

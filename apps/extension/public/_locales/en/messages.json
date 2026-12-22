@@ -1,0 +1,7 @@
+{
+  "name": { "message": "TradeGlot Lens" },
+  "description": {
+    "message": "A side panel for traders: chart, Glot indicators, position size and alerts for the pair you are viewing. Never places orders."
+  },
+  "open": { "message": "Open TradeGlot Lens" }
+}

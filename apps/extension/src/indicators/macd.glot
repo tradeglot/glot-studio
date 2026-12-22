@@ -1,0 +1,18 @@
+glot 0.3
+
+/// MACD line, signal line and histogram.
+///
+/// Category: Momentum
+/// Level: Beginner
+/// Features: a struct result (line, signal, hist), per-bar colors
+indicator "MACD"
+
+input fastLen = 12 (min = 1)
+input slowLen = 26 (min = 2)
+input signalLen = 9 (min = 1)
+
+let m = ta.macd(close, fastLen, slowLen, signalLen)
+
+plot(m.line, "macd")
+plot(m.signal, "signal")
+plot(m.hist, "histogram", color = m.hist >= 0 ? color.up : color.down)

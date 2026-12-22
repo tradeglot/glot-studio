@@ -1,0 +1,19 @@
+glot 0.3
+
+/// Bollinger Bands: a moving average with bands two standard deviations away.
+///
+/// Category: Volatility
+/// Level: Beginner
+/// Features: ta.sma, ta.stdev, fill between two plots
+indicator "Bollinger Bands" (overlay = true)
+
+input len = 20 (title = "Length", min = 2)
+input mult = 2.0 (title = "Width in standard deviations", min = 0.5, max = 5)
+
+let basis = ta.sma(close, len)
+let dev = ta.stdev(close, len) * mult
+
+let up = plot(basis + dev, "upper")
+let lo = plot(basis - dev, "lower")
+plot(basis, "basis")
+fill(up, lo, color = color.with_alpha(#3D8BFF, 0.1))

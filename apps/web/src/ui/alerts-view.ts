@@ -3,7 +3,7 @@
 // an alert never places an order (§10.4). Click a row to go to that bar.
 import { formatTime } from "../backtest/format";
 import { t } from "../i18n";
-import type { AlertEvent } from "../run/objects";
+import type { AlertEvent } from "@glot-studio/run";
 import { clear, h } from "./dom";
 import type { PanelView } from "./panel";
 

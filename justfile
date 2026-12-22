@@ -20,6 +20,9 @@ test-changed:
     pkgs=$(echo "$changed" | sed -n 's#^\(packages\|apps\)/\([^/]*\)/.*#\2#p' | sort -u); \
     for p in $pkgs; do \
       if [ "$p" = web ]; then echo "e2e web"; pnpm -s e2e 2>&1 | tail -n 30; \
+      elif [ "$p" = extension ]; then echo "test, e2e extension"; \
+        pnpm -s --filter @glot-studio/extension test 2>&1 | tail -n 30; \
+        pnpm -s --filter @glot-studio/extension e2e 2>&1 | tail -n 30; \
       else echo "test $p"; pnpm -s --filter "@glot-studio/$p" test 2>&1 | tail -n 30; fi; \
     done; \
     if [ -z "$pkgs" ]; then echo "no package changed"; fi

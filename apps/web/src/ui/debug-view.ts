@@ -3,7 +3,7 @@
 // stops on the next bar where a watched value changes). The chart highlights the current bar.
 import { formatTime } from "../backtest/format";
 import { t } from "../i18n";
-import type { BarInspection, DapMessage, RunSession } from "../run/session";
+import type { BarInspection, DapMessage, RunSession } from "@glot-studio/run";
 import { clear, h } from "./dom";
 import type { PanelView } from "./panel";
 

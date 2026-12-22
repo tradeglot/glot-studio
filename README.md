@@ -29,6 +29,10 @@ The assistant's edits always arrive as a diff you accept or reject per hunk; it 
 
 Import Pine sends `convert/pine` to the TradeGlot conversion service (the converter never runs in the browser). With a `glot` command line tool you can stand in for it locally: `pnpm build`, then `python3 scripts/serve-local.py --root apps/web/dist --glot path/to/glot`.
 
+## Browser extension
+
+[TradeGlot Lens](apps/extension/README.md) is a Chrome side panel that shows Glot indicators, a position size calculator and alerts beside a chart on another site. It is in development too.
+
 ## Check
 
 ```bash

@@ -1,0 +1,19 @@
+glot 0.3
+
+/// Two exponential moving averages and the bars where the fast one crosses the slow one.
+///
+/// Category: Trend
+/// Level: Beginner
+/// Features: inputs, ta.ema, crosses_over, plotshape
+indicator "EMA cross" (overlay = true)
+
+input fastLen = 9 (title = "Fast length", min = 1)
+input slowLen = 21 (title = "Slow length", min = 2)
+
+let fast = ta.ema(close, fastLen)
+let slow = ta.ema(close, slowLen)
+
+plot(fast, "fast", color = color.up)
+plot(slow, "slow", color = color.down)
+plotshape(fast crosses_over slow, title = "cross up", shape = triangle_up, at = below_bar)
+plotshape(fast crosses_under slow, title = "cross down", shape = triangle_down, at = above_bar)

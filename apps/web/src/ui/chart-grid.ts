@@ -10,7 +10,7 @@ import type { GridCount } from "../run/chart-commands";
 import { aggregateBars, barAtTime, loadGrid, saveGrid } from "../run/grid-data";
 import { GridEngine } from "../run/grid-engine";
 import { LiveData, isLiveValue, liveMarket, toChartBar } from "../run/live";
-import { mergeStudies, type StudyDrawing } from "../run/studies";
+import { mergeStudies, type StudyDrawing } from "@glot-studio/run";
 import { SAMPLE_SYMBOL } from "../workspace/sample-data";
 import type { Workspace } from "../workspace/workspace";
 import type { ChartPanel } from "./chart-panel";

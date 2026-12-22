@@ -1,7 +1,7 @@
 // Publishing a Glot file: the public name once, then title, description, who can use it, license
 // and the author's statement of rights. The same fields edit a published script.
 import { t } from "../i18n";
-import { studyTitle } from "../run/studies";
+import { studyTitle } from "@glot-studio/run";
 import { h } from "../ui/dom";
 import type { Workspace } from "../workspace/workspace";
 import {

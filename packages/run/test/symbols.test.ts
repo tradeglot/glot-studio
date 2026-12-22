@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { symbolFromFile } from "../src/run/symbols";
+import { symbolFromFile } from "../src";
 
 describe("symbolFromFile", () => {
   it("reads exchange and ticker from TradingView export names", () => {
