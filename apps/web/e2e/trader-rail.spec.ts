@@ -66,7 +66,7 @@ test("the rail has five sections; switching changes the address and the content"
   const empty = page.locator("[data-empty=auto]");
   await expect(empty).toBeVisible();
   // Signed out, Automation says what it needs (server-run paper sessions need TradeGlot ID).
-  await expect(empty).toContainText("Sign in to run paper sessions");
+  await expect(empty).toContainText("Sign in to turn on a paper bot");
   await expect(page.locator(".chart-panel")).toBeHidden();
 
   // The section survives a reload, from the address and from storage.

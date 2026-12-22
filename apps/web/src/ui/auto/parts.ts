@@ -1,6 +1,6 @@
 // Small builders shared by the Automation views: badges, event rows and number formats.
 import { t, type MessageKey } from "../../i18n";
-import { eventKind, type JournalRow } from "../../trader/auto-sessions";
+import { eventKind, type JournalRow, type ServerSession } from "../../trader/auto-sessions";
 import { fmtMoney } from "../../trader/paper-math";
 import { h } from "../dom";
 
@@ -11,9 +11,6 @@ export const timeOf = (at: number): string =>
     second: "2-digit",
     hourCycle: "h23",
   });
-
-export const dateOf = (at: number): string =>
-  new Date(at).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" });
 
 /** A small outlined badge; `kind` picks the color in `styles/auto.css`. */
 export const badge = (kind: string, text: string): HTMLElement =>
@@ -71,3 +68,14 @@ export function eventsTable(rows: JournalRow[], names?: Map<string, string>): HT
     ),
   );
 }
+
+/** Who decides in a session. */
+export const deciderOf = (s: ServerSession): MessageKey =>
+  s.kind === "partner"
+    ? "auto.decider.partner"
+    : typeof s.config.source === "string"
+      ? "auto.decider.glot"
+      : "auto.decider.rule";
+
+/** A round amount in dollars: 300 USD, 287.50 USD. */
+export const usd = (x: number): string => `${fmtMoney(x).replace(/\.00$/, "")} USD`;

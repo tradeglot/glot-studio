@@ -1,16 +1,20 @@
 // Shared steps for the Automation and push alert specs: TradeGlot ID mocked with page.route (the
-// automation switch, sessions with made-up journal lines, mandates, alerts, push subscribe and the
+// automation switch, sessions with made-up journal lines, limits, connected apps, alerts, push subscribe and the
 // push public key), and the Automation section opened in the Trader role. No live host is asked.
 import { expect, type Page, type Route } from "@playwright/test";
 import { home } from "./paper-helpers";
 
 export const section = (page: Page) => page.locator(".trader-section.auto-section");
-export const row = (page: Page, id: string) => section(page).locator(`tr[data-session="${id}"]`);
+export const row = (page: Page, id: string) => section(page).locator(`li[data-session="${id}"]`);
 export const json = (r: Route, body: unknown, status = 200) => r.fulfill({ status, json: body });
 
 export interface Opts {
   stopped?: boolean;
   mandates?: unknown[];
+  /** Outside apps connected to the account. */
+  apps?: unknown[];
+  /** No bots at all. */
+  none?: boolean;
   start?: [number, Record<string, unknown>];
   pushKey?: boolean;
   /** More sessions after the two made-up ones. */
@@ -21,6 +25,19 @@ export interface Calls {
   posts: { path: string; body: unknown }[];
   deletes: { path: string; body: unknown }[];
 }
+
+/** Limits of the self-running bot `pss_a`; `days` from now until they end. */
+export const limits = (days: number, over: Record<string, unknown> = {}) => ({
+  id: "m1",
+  decider: "bot:Gold cross",
+  symbols: ["XAUUSD"],
+  maxRiskPct: 0.5,
+  maxOpen: 2,
+  dailyLossPct: 2,
+  pauseDrawdownPct: 6,
+  endsAt: Date.now() + days * 86_400_000,
+  ...over,
+});
 
 const SESSIONS = [
   {
@@ -88,7 +105,12 @@ const JOURNAL = [
 
 export async function mockId(page: Page, o: Opts = {}): Promise<Calls> {
   const calls: Calls = { posts: [], deletes: [] };
-  const sessions = [...structuredClone(SESSIONS), ...(o.sessions ?? [])] as typeof SESSIONS;
+  const sessions = [
+    ...(o.none ? [] : structuredClone(SESSIONS)),
+    ...(o.sessions ?? []),
+  ] as typeof SESSIONS;
+  let active = o.mandates ?? [limits(6)];
+  let apps = o.apps ?? [];
   await page.route("**/api/account/**", (r) => json(r, { error: "not_found" }, 404));
   await page.route("**/api/me", (r) =>
     json(r, {
@@ -111,9 +133,22 @@ export async function mockId(page: Page, o: Opts = {}): Promise<Calls> {
         : { stopped: false, since: null, reason: null },
     ),
   );
-  await page.route("**/api/account/mandates", (r) =>
-    json(r, { active: o.mandates ?? [], past: [] }),
-  );
+  await page.route("**/api/account/mandates**", (r) => {
+    if (r.request().method() === "DELETE") {
+      const path = new URL(r.request().url()).pathname.replace("/api/", "");
+      calls.deletes.push({ path, body: null });
+      active = active.filter((m) => !path.endsWith((m as { id: string }).id));
+    }
+    return json(r, { active, past: [] });
+  });
+  await page.route("**/api/account/apps**", (r) => {
+    if (r.request().method() === "DELETE") {
+      const path = new URL(r.request().url()).pathname.replace("/api/", "");
+      calls.deletes.push({ path, body: null });
+      apps = apps.filter((a) => !path.endsWith((a as { id: string }).id));
+    }
+    return json(r, { apps });
+  });
   await page.route("**/api/account/paper/sessions**", (r) => {
     const req = r.request();
     const path = new URL(req.url()).pathname.replace("/api/", "");
@@ -128,7 +163,8 @@ export async function mockId(page: Page, o: Opts = {}): Promise<Calls> {
       }
       const [, , , id, action] = path.split("/");
       const s = sessions.find((x) => x.id === id)!;
-      s.state = action === "pause" ? "paused" : action === "resume" ? "running" : "stopped";
+      s.state = action === "pause" ? "paused" : action === "stop" ? "stopped" : "running";
+      if (action === "renew") active = [limits(7)];
       return json(r, { session: s });
     }
     if (path === "account/paper/sessions") return json(r, { sessions, maxRunning: 5 });
@@ -177,5 +213,5 @@ export async function gotoAuto(page: Page): Promise<void> {
   await expect(page.locator("body[data-ready=true]")).toBeAttached({ timeout: 20_000 });
   await page.locator('.trader-rail-item[data-section="auto"]').click();
   await expect(page).toHaveURL(/#trade\/auto$/);
-  await expect(row(page, "pss_a")).toBeVisible();
+  await expect(section(page).locator(".auto-bots-card, .auto-quick").first()).toBeAttached();
 }

@@ -1,11 +1,18 @@
 // One server-run session (C16 running view, without the mini chart): its P/L from the journal,
-// badges, what it runs, the last error and its newest 50 journal lines.
+// what it may still do, what it runs, the last error, "Hold to stop for good" (final on the server)
+// and its newest 50 journal lines.
 import { t } from "../../i18n";
-import { pnlOf, type JournalRow, type ServerSession } from "../../trader/auto-sessions";
+import {
+  pnlOf,
+  type JournalRow,
+  type Mandate,
+  type ServerSession,
+} from "../../trader/auto-sessions";
 import { h } from "../dom";
+import { HoldButton } from "../hold-button";
 import { card } from "../portfolio/parts";
-import { badge, eventsTable, paperBadge, pct, pnlCell } from "./parts";
-import { deciderOf } from "./sessions-table";
+import { mayDo, type SessionAction } from "./ai-list";
+import { badge, deciderOf, eventsTable, paperBadge, pct, pnlCell } from "./parts";
 
 function strategyText(s: ServerSession): string {
   if (s.kind === "partner")
@@ -15,9 +22,23 @@ function strategyText(s: ServerSession): string {
   return t("auto.view.rule", { fast: r.fast ?? "–", slow: r.slow ?? "–" });
 }
 
+function stopRow(s: ServerSession, act: (id: string, action: SessionAction) => void): HTMLElement {
+  const stop = new HoldButton({
+    label: t("auto.stop"),
+    ms: 1000,
+    className: "auto-stop",
+    onFire: () => act(s.id, "stop"),
+  });
+  stop.button.dataset.action = "stop";
+  stop.button.setAttribute("aria-label", t("auto.stopOne", { name: s.name }));
+  return h("div", { class: "auto-row-actions" }, stop.el);
+}
+
 export function sessionView(
   s: ServerSession,
   journal: JournalRow[],
+  mandates: Mandate[],
+  act: (id: string, action: SessionAction) => void,
   close: () => void,
 ): HTMLElement {
   const c = card(
@@ -30,6 +51,9 @@ export function sessionView(
     ),
   );
   const facts: [string, string][] = [
+    ...(s.state === "stopped"
+      ? []
+      : ([[t("auto.view.may"), mayDo(s, mandates, Date.now())]] as [string, string][])),
     [t("auto.view.runs"), strategyText(s)],
     [t("auto.form.symbol"), `${s.symbol} · ${s.timeframe}`],
     [t("auto.form.risk"), pct(s.config.riskPct)],
@@ -45,7 +69,7 @@ export function sessionView(
       h(
         "div",
         { class: "auto-view-badges" },
-        badge("decider", `${t(deciderOf(s))} · ${s.level}`),
+        badge("decider", t(deciderOf(s))),
         paperBadge(),
         badge(s.state, t(`auto.state.${s.state}`)),
       ),
@@ -62,6 +86,7 @@ export function sessionView(
           t("auto.view.lastError", { text: s.lastError }),
         )
       : "",
+    s.state === "stopped" ? "" : stopRow(s, act),
     eventsTable(journal),
   );
   return c.el;

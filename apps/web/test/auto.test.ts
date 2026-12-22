@@ -2,9 +2,7 @@ import { describe, expect, it } from "vitest";
 import { AccountError } from "../src/account/api";
 import {
   eventKind,
-  mandateFor,
   parseJournal,
-  parseMandates,
   parseSessions,
   pnlOf,
   refusal,
@@ -30,7 +28,6 @@ const FORM: FormValues = {
   stopPct: "1",
   targetPct: "",
   level: "A2",
-  mandateId: null,
 };
 
 describe("session form body", () => {
@@ -51,18 +48,30 @@ describe("session form body", () => {
       },
     });
   });
-  it("sends Glot source and an A3 mandate", () => {
+  it("sends Glot source, and at A3 the limits with the start", () => {
     const r = sessionBody({
       ...FORM,
       strategy: "source",
       source: "strategy x",
       level: "A3",
-      mandateId: "m1",
+      dailyLossPct: "2",
+      pauseDrawdownPct: "6",
+      days: 7,
       targetPct: "2",
     });
     expect(r).toMatchObject({
-      body: { level: "A3", mandateId: "m1", config: { source: "strategy x", targetPct: 2 } },
+      body: {
+        level: "A3",
+        grant: { dailyLossPct: 2, pauseDrawdownPct: 6, days: 7 },
+        config: { source: "strategy x", targetPct: 2 },
+      },
     });
+    expect((r as { body: { config: object } }).body.config).not.toHaveProperty("dailyLossPct");
+  });
+  it("keeps the loss limits in the bot's own numbers when it asks first", () => {
+    const r = sessionBody({ ...FORM, dailyLossPct: "1", pauseDrawdownPct: "3", days: 7 });
+    expect(r).toMatchObject({ body: { config: { dailyLossPct: 1, pauseDrawdownPct: 3 } } });
+    expect((r as { body: object }).body).not.toHaveProperty("grant");
   });
   it("names the first wrong field", () => {
     expect(sessionBody({ ...FORM, name: "" })).toEqual({ problem: "name" });
@@ -71,7 +80,12 @@ describe("session form body", () => {
     expect(sessionBody({ ...FORM, riskPct: "6" })).toEqual({ problem: "riskPct" });
     expect(sessionBody({ ...FORM, maxPositions: "1.5" })).toEqual({ problem: "maxPositions" });
     expect(sessionBody({ ...FORM, strategy: "source" })).toEqual({ problem: "source" });
-    expect(sessionBody({ ...FORM, level: "A3" })).toEqual({ problem: "mandate" });
+    expect(sessionBody({ ...FORM, level: "A3" })).toEqual({ problem: "dailyLossPct" });
+    expect(sessionBody({ ...FORM, pauseDrawdownPct: "60" })).toEqual({
+      problem: "pauseDrawdownPct",
+    });
+    const self = { ...FORM, level: "A3" as const, dailyLossPct: "1", pauseDrawdownPct: "3" };
+    expect(sessionBody({ ...self, days: 31 })).toEqual({ problem: "days" });
   });
 });
 
@@ -113,21 +127,16 @@ describe("answers", () => {
     expect(eventKind("fill")).toBe("filled");
     expect(eventKind("proposal")).toBe("proposed");
   });
-  it("finds a bot mandate for a symbol", () => {
-    const m = parseMandates({
-      active: [
-        { id: "m1", decider: "acme", symbols: ["XAUUSD"], maxRiskPct: 1, maxOpen: 3, endsAt: 9 },
-        { id: "m2", decider: "bot:ema", symbols: ["XAUUSD"], maxRiskPct: 1, maxOpen: 3, endsAt: 9 },
-      ],
-    });
-    expect(mandateFor(m, "xauusd")?.id).toBe("m2");
-    expect(mandateFor(m, "EURUSD")).toBeNull();
-  });
   it("puts refusals in words", () => {
     const compile = new AccountError("glot_compile", 422, { message: "3:5 E001 unknown name" });
     expect(refusal(compile)).toEqual({ key: "auto.err.compile", detail: "3:5 E001 unknown name" });
     expect(refusal(new AccountError("engine_unavailable", 503)).key).toBe("auto.err.engine");
     expect(refusal(new AccountError("automation_stopped", 423)).key).toBe("auto.err.stopped");
+    expect(refusal(new AccountError("above_money_rules", 400)).key).toBe("auto.err.moneyRules");
+    expect(refusal(new AccountError("too_many_mandates", 409, { max: 10 }))).toEqual({
+      key: "auto.err.tooManyLimits",
+      vars: { n: 10 },
+    });
     expect(refusal(new TypeError("offline")).key).toBe("auto.err.network");
   });
 });
