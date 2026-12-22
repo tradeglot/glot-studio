@@ -87,9 +87,9 @@ export const viAccount: Record<keyof typeof enAccount, string> = {
   "acct.share.lexicon": "Từ điển của trợ lý",
   "acct.share.lexiconNote": "chỉ đọc, để hiểu từ của bạn",
   "acct.share.history90d": "Lịch sử 90 ngày",
-  "acct.share.history90dNote": "để đánh giá chiến lược",
+  "acct.share.history90dNote": "để xem lại cách bạn giao dịch",
   "acct.share.foot":
-    "Mọi mục đều tắt cho tới khi bạn bật. {partner} không bao giờ nhận khóa sàn hay mật khẩu. Tắt bất cứ lúc nào; tắt là {partner} ngừng ngay.",
+    "Mọi mục đều tắt cho tới khi bạn bật. Mỗi lần bạn nhờ {partner} xem tài khoản, TradeGlot gửi bản chụp của đúng một tài khoản, là tài khoản giấy trừ khi bạn hỏi về tài khoản thật. {partner} không bao giờ nhận tên, số tài khoản, khóa sàn hay mật khẩu của bạn. Tắt bất cứ lúc nào; tắt là {partner} ngừng ngay.",
   "acct.share.needsLink": "Hãy liên kết {partner} trước để chọn {partner} được đọc gì.",
   "acct.share.failed": "Chưa lưu được. Thử lại sau một phút.",
   "acct.share.listBalance": "số dư",
