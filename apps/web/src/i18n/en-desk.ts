@@ -1,0 +1,37 @@
+// English strings for the trading desk: the account numbers and menu in the top bar, the ticket's
+// one-press levels, the draft on the chart and the quick actions on a position; spread into `en`.
+export const enDesk = {
+  "header.menu": "Menu: library, share, settings and more",
+  "symbol.command": "Find a symbol or type an order",
+  "trader.section.scan": "Markets",
+  "trader.section.inbox": "Alerts",
+  "trader.empty.scan": "The market table and the economic calendar will be here.",
+  "trader.empty.inbox": "What needs your attention and your price alerts will be here.",
+  "trader.acct.title": "Paper account today",
+  "trader.acct.open": "Open P/L",
+  "trader.acct.open.hint": "Profit or loss of your open paper positions at the current price",
+  "trader.acct.today": "Today",
+  "trader.acct.today.hint": "Change of your paper equity since 00:00 UTC, open positions included",
+  "trader.acct.left": "Can still lose",
+  "trader.acct.left.hint":
+    "What your daily loss limit still allows today. At 0.00 new orders pause",
+  "trader.ticket.lotsCapped":
+    "Lots held at your limit of {lots}. The risk shown is what this order risks.",
+  "trader.ticket.riskRow": "Quick risk",
+  "trader.ticket.quickRisk": "Set the lots by risk",
+  "trader.ticket.quickStop": "Set the stop",
+  "trader.ticket.quickTarget": "Set the target",
+  "trader.ticket.stopAtr": "Stop {n} ATR from the entry (average range of the last 14 candles)",
+  "trader.ticket.targetR": "{n}R: target {n} times the distance to the stop",
+  "trader.ticket.riskPct": "Risk {n}% of equity",
+  "trader.ticket.noAtr": "Not enough candles on the chart yet to set a stop. Type one instead.",
+  "trader.ticket.ratio": "1 : {r}",
+  "trader.lines.draft.price": "{price} draft order",
+  "trader.lines.draft.sl": "{price} draft SL",
+  "trader.lines.draft.tp": "{price} draft TP",
+  "trader.positions.half": "Half",
+  "trader.positions.halfOne": "Close half of {symbol}",
+  "trader.positions.even": "To entry",
+  "trader.positions.evenOne": "Move the stop of {symbol} to its entry (when in profit)",
+  "trader.positions.evenDone": "Stop moved to the entry, {price}",
+} as const;

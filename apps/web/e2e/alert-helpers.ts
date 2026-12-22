@@ -13,7 +13,7 @@ export function mockClose(t: number): number {
   return Number((100 + Math.sin(i / 7) * 3 + (i % 5) * 0.1).toFixed(2));
 }
 
-export const alertsPane = (page: Page) => page.locator("#assistant-pane-alerts");
+export const alertsPane = (page: Page) => page.locator("#inbox-pane-alerts");
 
 /** Fixes the page clock; call before `page.goto`. */
 export async function fixClock(page: Page): Promise<void> {

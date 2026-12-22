@@ -1,5 +1,6 @@
-// Trader top bar: the
-// current symbol, a type-to-search symbol box and timeframe buttons, shown in the Trader role.
+// Trader bar at the start of the chart's own toolbar: the current symbol, a type-to-search symbol
+// box and timeframe buttons, shown in the Trader role in place of the chart's data menus. The top
+// bar gets one wide button for the search and command dialog.
 // Ctrl/Cmd+K opens the same search as a centered dialog from anywhere, in every role. The last
 // symbol and timeframe are remembered in localStorage and shown again on the next visit.
 import type { Timeframe } from "@glot-studio/data-feed";
@@ -66,7 +67,7 @@ const shortcutLabel = (): string =>
   /Mac|iPhone|iPad/.test(navigator.platform) ? "\u2318K" : "Ctrl K";
 
 export function mountTraderBar(
-  host: HTMLElement,
+  hosts: { toolbar: HTMLElement; header: HTMLElement },
   chart: TraderChart,
   ws: Workspace,
 ): { setActions: (a: TraderActions) => void; setCommand: (c: CommandBox) => void } {
@@ -132,16 +133,17 @@ export function mountTraderBar(
       "aria-label": t("symbol.dialog"),
       onclick: () => dialog.open(),
     },
+    h("span", { class: "trader-kbd-text" }, t("symbol.command")),
     h("kbd", {}, shortcutLabel()),
   );
-  host.append(
+  hosts.header.append(opener);
+  hosts.toolbar.prepend(
     h(
       "div",
       { class: "trader-bar", role: "search", "aria-label": t("symbol.bar") },
       current,
       inline.el,
       tfGroup,
-      opener,
     ),
   );
 

@@ -125,7 +125,7 @@ test("a project file is view only; the chip shows the paper equity live", async 
   await expect(chip).not.toHaveText(first ?? "", { timeout: 10_000 });
   await expect(chip).toHaveText(/^Paper · \d{1,2},\d{3}\.\d{2}$/);
 
-  await page.locator(".chart-data").selectOption({ index: 0 });
+  await page.locator(".chart-data").selectOption({ index: 0 }, { force: true });
   await expect(ticket(page).locator(".ticket-view-only")).toHaveText(
     "View only: pick a live market on the chart to trade it on paper.",
   );
@@ -143,7 +143,7 @@ test("the ticket and positions survive a reload and have no WCAG AA violations",
   await expect(openRows(page)).toHaveCount(1);
   await page.goto(home);
   await expect(page.locator("body[data-ready=true]")).toBeAttached({ timeout: 20_000 });
-  await page.locator(".chart-data").selectOption("live:binance:BTCUSDT");
+  await page.locator(".chart-data").selectOption("live:binance:BTCUSDT", { force: true });
   await field(page, "sl").fill("80");
   const results = await new AxeBuilder({ page })
     .include("aside.trader-ticket")

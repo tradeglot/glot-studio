@@ -4,6 +4,7 @@ import { enAiServers } from "./en-ai-servers";
 import { enDrawings } from "./en-drawings";
 import { enChartTools } from "./en-chart-tools";
 import { enTrader } from "./en-trader";
+import { enDesk } from "./en-desk";
 import { enPortfolio } from "./en-portfolio";
 import { enAccount } from "./en-account";
 import { enMarket } from "./en-market";
@@ -24,6 +25,7 @@ export const en = {
   ...enAiServers,
   ...enChartTools,
   ...enTrader,
+  ...enDesk,
   ...enPortfolio,
   ...enAccount,
   ...enMarket,

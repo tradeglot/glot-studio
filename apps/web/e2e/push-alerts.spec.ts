@@ -48,7 +48,7 @@ async function openAlertsSignedIn(page: Page, o: Opts = {}): Promise<Calls> {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(home);
   await expect(page.locator("body[data-ready=true]")).toBeAttached({ timeout: 20_000 });
-  await page.locator(".chart-data").selectOption(MARKET);
+  await page.locator(".chart-data").selectOption(MARKET, { force: true });
   await page.keyboard.press("ControlOrMeta+k");
   await page.locator("dialog[open] input").fill("alert");
   await page.locator('dialog[open] [data-action="alert"]').first().click();

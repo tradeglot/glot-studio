@@ -1,12 +1,14 @@
-// Trader sections: the five places of
-// the Trader rail. Market is the workbench itself (watchlist, chart, drawing tools); the other
-// four mount their own view over the workbench. Until their slices land they show an honest empty
-// state: what will be there, no dates.
+// Trader sections: the places of the Trader rail, in the order of a trading day. Trade (`market`)
+// is the workbench itself (watchlist, chart, positions, ticket); then where to look for a symbol
+// (`scan`), what the orders made (`portfolio`), what needs attention (`inbox`), and the helpers
+// (`auto`, `assistant`); the account sits at the foot. Every section but Trade mounts its own view
+// over the workbench, and shows an honest empty state until its view is provided.
 import { t, type MessageKey } from "../i18n";
 import { h } from "./dom";
 import { icon } from "./layout";
 
-export type SectionId = "market" | "assistant" | "auto" | "portfolio" | "account";
+export type SectionId =
+  "market" | "scan" | "portfolio" | "inbox" | "auto" | "assistant" | "account";
 
 export interface TraderSection {
   id: SectionId;
@@ -14,14 +16,16 @@ export interface TraderSection {
   label: MessageKey;
   /** 24 px outline icon path (brand skill §1.2). */
   icon: string;
+  /** Starts a new group on the rail; `foot` also moves it to the bottom. */
+  group?: "line" | "foot";
   /**
    * Builds the section's view inside `host`, once, the first time the section is opened.
-   * Absent for Market, which is the workbench.
+   * Absent for Trade, which is the workbench.
    */
   mount?: (host: HTMLElement, go: (id: SectionId) => void) => void;
 }
 
-/** An empty section: title, one sentence of what will be there, a way back to Market. */
+/** An empty section: title, one sentence of what will be there, a way back to Trade. */
 function emptyState(id: SectionId, text: MessageKey, path: string): TraderSection["mount"] {
   return (host, go) => {
     const title = `trader.section.${id}` as MessageKey;
@@ -72,6 +76,10 @@ function viewOr(id: SectionId, empty: TraderSection["mount"]): TraderSection["mo
 const ICON = {
   // A candlestick pair.
   market: "M8 4v16M16 4v16M6 8h4v7H6zM14 6h4v9h-4z",
+  // A list with a magnifier.
+  scan: "M4 6h16M4 11h7M4 16h6M15.5 18a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM18 17l3 3",
+  // A bell.
+  inbox: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0",
   // A speech bubble.
   assistant: "M5 5h14v10H10l-4 4v-4H5z",
   // A robot head.
@@ -82,38 +90,37 @@ const ICON = {
   account: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5",
 } as const;
 
+/** A section with its own view; the empty state shows until `provideSection` gives the view. */
+function withView(id: Exclude<SectionId, "market">, group?: TraderSection["group"]): TraderSection {
+  const label = `trader.section.${id}` as MessageKey;
+  const empty = emptyState(id, `trader.empty.${id}` as MessageKey, ICON[id]);
+  return { id, label, icon: ICON[id], group, mount: viewOr(id, empty) };
+}
+
 export const SECTIONS: readonly TraderSection[] = [
   { id: "market", label: "trader.section.market", icon: ICON.market },
-  {
-    id: "assistant",
-    label: "trader.section.assistant",
-    icon: ICON.assistant,
-    mount: viewOr("assistant", emptyState("assistant", "trader.empty.assistant", ICON.assistant)),
-  },
-  {
-    id: "auto",
-    label: "trader.section.auto",
-    icon: ICON.auto,
-    mount: viewOr("auto", emptyState("auto", "trader.empty.auto", ICON.auto)),
-  },
-  {
-    id: "portfolio",
-    label: "trader.section.portfolio",
-    icon: ICON.portfolio,
-    mount: viewOr("portfolio", emptyState("portfolio", "trader.empty.portfolio", ICON.portfolio)),
-  },
-  {
-    id: "account",
-    label: "trader.section.account",
-    icon: ICON.account,
-    mount: viewOr("account", emptyState("account", "trader.empty.account", ICON.account)),
-  },
+  withView("scan"),
+  withView("portfolio"),
+  withView("inbox"),
+  withView("auto", "line"),
+  withView("assistant"),
+  withView("account", "foot"),
 ];
 
 export const HASH_PREFIX = "#trade/";
 
+/** Addresses from before Alerts was its own section (sent notifications still carry them). */
+const MOVED: Record<string, string> = {
+  "#trade/assistant/inbox": "#trade/inbox",
+  "#trade/assistant/alerts": "#trade/inbox/alerts",
+};
+
+/** The address in use today for `hash`. */
+export const currentHash = (hash: string): string => MOVED[hash] ?? hash;
+
 /** The section named by a `#trade/<id>` or `#trade/<id>/<tab>` address, else null. */
-export function sectionFromHash(hash: string): SectionId | null {
+export function sectionFromHash(address: string): SectionId | null {
+  const hash = currentHash(address);
   if (!hash.startsWith(HASH_PREFIX)) return null;
   const id = hash.slice(HASH_PREFIX.length).split("/")[0];
   return SECTIONS.find((s) => s.id === id)?.id ?? null;

@@ -1,0 +1,303 @@
+/* The trading desk on computers (Trader role, not phones): what the top bar, the chart's toolbar
+   and the rail show, the account numbers, the tabbed sections and the ticket's one-press levels.
+   Code tools give way to the chart and the ticket; they stay one press away in the Menu. */
+
+/* Rail: helpers after a line, the account at the foot. */
+.trader-rail-item[data-group="line"] {
+  margin-top: 13px;
+}
+.trader-rail-item[data-group="line"]::before {
+  content: "";
+  position: absolute;
+  inset: -9px 12px auto;
+  border-top: 1px solid var(--tg-border);
+}
+.trader-rail-item {
+  position: relative;
+  flex: none;
+}
+.trader-rail-item[data-group="foot"] {
+  margin-top: auto;
+}
+
+/* Top bar */
+.header-account {
+  margin-left: auto;
+  flex: none;
+}
+.header-account + .header-menu + .header-actions {
+  margin-left: 0;
+}
+.header-menu,
+.acct-strip,
+.trader-kbd {
+  display: none;
+}
+body[data-role="trader"] .studio:not(.phone) > .header {
+  position: relative;
+  gap: 10px;
+}
+body[data-role="trader"] .studio:not(.phone) .header-roles {
+  flex: 1;
+  min-width: 0;
+}
+body[data-role="trader"] .studio:not(.phone) .role-option:disabled {
+  display: none;
+}
+body[data-role="trader"] .studio:not(.phone) .trader-kbd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 1 1 160px;
+  min-width: 0;
+  max-width: 320px;
+  min-height: 32px;
+  padding: 2px 6px 2px 10px;
+  border: 1px solid var(--tg-border);
+  background: var(--tg-bg);
+  font-size: 13px;
+}
+.trader-kbd-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body[data-role="trader"] .studio:not(.phone) .acct-strip {
+  display: flex;
+  gap: 16px;
+  margin-left: auto;
+  flex: none;
+}
+.acct-item {
+  display: grid;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.acct-label {
+  color: var(--tg-muted);
+  font-size: 11px;
+}
+.acct-value {
+  font-family: var(--tg-font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.acct-value[data-dir="up"] {
+  color: var(--tg-market-up-text);
+}
+.acct-value[data-dir="down"] {
+  color: var(--tg-market-down-text);
+}
+body[data-role="trader"] .studio:not(.phone) .header-menu {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-surface2);
+  color: var(--tg-text);
+  cursor: pointer;
+}
+.header-menu svg {
+  width: 18px;
+  height: 18px;
+}
+body[data-role="trader"] .studio:not(.phone) .header-actions {
+  display: none;
+}
+body[data-role="trader"] .studio:not(.phone) .header-actions[data-open="true"] {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 12px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 220px;
+  max-height: calc(100vh - 72px);
+  padding: 8px;
+  overflow: auto;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-card);
+  background: var(--tg-surface);
+}
+body[data-role="trader"] .studio:not(.phone) .header-actions > .btn {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: var(--tg-text);
+}
+body[data-role="trader"] .studio:not(.phone) .header-actions > .btn:is(:hover, :focus-visible) {
+  background: var(--tg-surface2);
+}
+@media (max-width: 1439px) {
+  body[data-role="trader"] .studio:not(.phone) > .header > .badge {
+    display: none;
+  }
+}
+@media (max-width: 1359px) {
+  .acct-item:has([data-item="left"]) {
+    display: none;
+  }
+}
+
+/* Engine, problems and cursor position belong to code; the chart gets their line. */
+body[data-role="trader"] .studio:not(.phone) > .statusbar {
+  display: none;
+}
+
+/* Chart toolbar: the trader bar replaces the data menus; candle colors are in Settings. */
+body[data-role="trader"]
+  .studio:not(.phone)
+  .chart-toolbar
+  > :is(strong, .chart-data, .chart-tf, .chart-save, .chart-candles, [data-toggle="chart"]) {
+  display: none;
+}
+body[data-role="trader"] .studio:not(.phone) .chart-toolbar > .trader-bar {
+  flex-shrink: 1;
+  min-width: 0;
+}
+body[data-role="trader"] .studio:not(.phone) .chart-toolbar {
+  overflow: visible;
+}
+.watchlist-toggle svg {
+  width: 16px;
+  height: 16px;
+}
+.watchlist-toggle-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* The symbol box needs a wide chart; Ctrl K and the watchlist's own box find symbols below that. */
+@media (max-width: 1599px) {
+  body[data-role="trader"] .symbol-inline {
+    display: none;
+  }
+}
+
+/* Sections with tabs in their head (Markets, Alerts). */
+.trader-section.tabbed-section {
+  display: flex;
+  flex-direction: column;
+  place-items: stretch;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+  padding: 12px;
+}
+.trader-section[hidden],
+.section-pane[hidden] {
+  display: none !important;
+}
+.section-pane {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.trader-section[data-section="inbox"] > .section-pane {
+  width: 100%;
+  max-width: 1080px;
+  background: var(--tg-surface);
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-card);
+}
+
+/* Ticket: one-press stop, target and risk. */
+.ticket-grid {
+  gap: 10px 8px;
+}
+.ticket-col {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  align-content: start;
+}
+.ticket-quick-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ticket-chip {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 26px;
+  padding: 0 2px;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  background: transparent;
+  color: var(--tg-text);
+  font: inherit;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ticket-chip:hover,
+.ticket-chip:focus-visible {
+  border-color: var(--tg-text-accent);
+  background: var(--tg-surface2);
+}
+.ticket-quick-row > .ticket-label {
+  flex: none;
+  min-width: 52px;
+}
+.ticket-outcome {
+  min-height: 18px;
+}
+
+/* Positions: the row's buttons stay in reach when the panel is narrow; the source column goes first. */
+.positions-panel > .positions-body {
+  container-type: inline-size;
+}
+.positions-table td.act {
+  position: sticky;
+  right: 0;
+  background: var(--tg-surface);
+}
+@container (max-width: 700px) {
+  .positions-table:has(td.act > [data-act="half"]) :is(th, td):nth-child(9) {
+    display: none;
+  }
+}
+
+/* Watchlist head on one line. */
+.watch-head h2 {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.watch-head :is(.watch-count, .watch-expand) {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* The section's own tab already names the table. */
+.trader-section .mk-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Messages show over the chart, clear of the ticket's send button. */
+body[data-role="trader"] .studio:not(.phone) ~ .toast-region,
+body[data-role="trader"] > .toast-region {
+  top: 96px;
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none; /* a level under a message can still be dragged */
+}

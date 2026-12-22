@@ -53,7 +53,7 @@ async function showFired() {
     return self.registration.showNotification("TradeGlot price alert", {
       body: "A price alert fired. Open Glot Studio to see it.",
       tag: "glot-alert",
-      data: { url: "/#trade/assistant/alerts" },
+      data: { url: "/#trade/inbox/alerts" },
     });
   }
   await writeSince(Math.max(now, ...alerts.map((a) => Number(a.firedAt) || 0)));
@@ -62,7 +62,7 @@ async function showFired() {
       self.registration.showNotification(`${a.name} ${a.op} ${group(a.price)}`, {
         body: `Price ${group(a.firedPrice ?? a.price)}${a.note ? ` · ${a.note}` : ""}. Alerts only notify; nothing was traded.`,
         tag: `glot-alert-${a.id}`,
-        data: { url: "/#trade/assistant/alerts" },
+        data: { url: "/#trade/inbox/alerts" },
       }),
     ),
   );
@@ -88,7 +88,7 @@ const TEXT = {
   },
 };
 const AUTO_URL = "/#trade/auto";
-const INBOX_URL = "/#trade/assistant/inbox";
+const INBOX_URL = "/#trade/inbox";
 
 const text = () =>
   TEXT[

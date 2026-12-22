@@ -51,7 +51,7 @@ test("signed out: banner, score footer, Sign in opens the sign-in dialog, paper 
   await expect(page.locator("dialog.account-dialog")).toBeVisible();
   await page.locator("dialog.account-dialog").getByRole("button", { name: "Close" }).click();
 
-  await page.locator(".chart-data").selectOption(MARKET);
+  await page.locator(".chart-data").selectOption(MARKET, { force: true });
   await expect(ticket(page).locator(".ticket-side[data-side=BUY] .ticket-side-price")).toHaveText(
     /^\d{2,3}\.\d{2}$/,
     { timeout: 15_000 },

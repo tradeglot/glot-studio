@@ -83,7 +83,7 @@ describe("service worker push", () => {
       await sw.fire("push");
       expect(sw.shown).toHaveLength(1);
       expect(sw.shown[0]!.body).toBe("Something needs your attention. Open Glot Studio to see it.");
-      expect(sw.shown[0]!.data.url).toBe("/#trade/assistant/inbox");
+      expect(sw.shown[0]!.data.url).toBe("/#trade/inbox");
     }
   });
 

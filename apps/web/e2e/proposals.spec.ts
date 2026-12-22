@@ -107,7 +107,7 @@ test("the countdown runs out and turns the buttons off", async ({ page }) => {
 test("the inbox lists new pending proposals with their cards", async ({ page }) => {
   await open(page, [proposal("p1")]);
   await page.locator('.trader-rail-item[data-section="assistant"]').click();
-  await page.goto(`${page.url().split("#")[0]}#trade/assistant/inbox`);
+  await page.goto(`${page.url().split("#")[0]}#trade/inbox`);
   const row = page.locator(".inbox-view .inbox-row").first();
   await expect(row).toContainText("Proposal waiting: buy 0.01 BTCUSDT");
   await expect(row.locator(".inbox-badge")).toHaveText("Approve");

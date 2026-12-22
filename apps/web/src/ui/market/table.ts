@@ -1,5 +1,5 @@
-// Market table: opened with
-// "Expand" in the watchlist, it covers the Market section with four lists (Watching,
+// Market table: the first tab of the Markets section (also opened with "Expand" in the
+// watchlist), with four lists (Watching,
 // Opportunities, Price alerts, All symbols), each row with price, change today, and, when the partner
 // scores are shown, score, side and state; a star adds or removes the symbol from the watchlist.
 // Without scores the partner columns are left out and a line says why. The suggestion detail sits
@@ -111,11 +111,16 @@ export class MarketTable {
   }
 
   open(): void {
+    if (this.isOpen) return;
     this.el.hidden = false;
     this.tab =
       this.d.feed.shown && this.rowsOf("opportunities").length ? "opportunities" : this.tab;
     this.render();
     void this.d.feed.refresh();
+  }
+
+  /** Puts the focus on the chosen list's tab (after "Expand"). */
+  focus(): void {
     this.tabs.find((b) => b.dataset.tab === this.tab)?.focus();
   }
 

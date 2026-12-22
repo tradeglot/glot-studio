@@ -30,14 +30,16 @@ test("a blocked draft needs you: bell count, inbox item, read moves it to Done",
   await expect(bell(page)).toHaveAccessibleName("Inbox, 1 need you");
 
   await bell(page).click();
-  await expect(page).toHaveURL(/#trade\/assistant\/inbox$/);
+  await expect(page).toHaveURL(/#trade\/inbox$/);
   await expect(page.locator(".inbox-tab[data-tab=needs]")).toHaveText("Needs you (1)");
   await expect(rows(page)).toHaveCount(1);
   await expect(rows(page).first()).toHaveAttribute("data-kind", "blocked");
   await expect(rows(page).first().locator(".inbox-badge")).toHaveText("Blocked");
   await expect(rows(page).first()).toContainText("Blocked: Buy 0.1 BTCUSDT");
-  // The compact card in the right column lists it too.
+  // The compact card beside the assistant's chat lists it too.
+  await page.locator('.trader-rail-item[data-section="assistant"]').click();
   await expect(page.locator(".inbox-card .assistant-card-title")).toHaveText("Inbox (1)");
+  await page.locator('.trader-rail-item[data-section="inbox"]').click();
 
   await rows(page).first().locator(".inbox-text").click();
   await expect(bell(page)).toHaveAttribute("data-count", "0");
@@ -72,8 +74,8 @@ test("the inbox survives a reload and Mark all read clears the bell", async ({ p
 test("a price alert hit lands in the inbox with Open chart", async ({ page }) => {
   await fixClock(page);
   await openTrader(page);
-  await page.goto(`${page.url().split("#")[0]}#trade/assistant/alerts`);
-  await expect(page.locator("#assistant-pane-alerts")).toBeVisible({ timeout: 20_000 });
+  await page.goto(`${page.url().split("#")[0]}#trade/inbox/alerts`);
+  await expect(page.locator("#inbox-pane-alerts")).toBeVisible({ timeout: 20_000 });
   const market = await page.locator("#alert-symbol").inputValue();
   await setBelowAlert(page, false);
   await expect(bell(page)).toHaveAttribute("data-count", "1", { timeout: 8_000 });
@@ -108,7 +110,7 @@ test("signed in: connection problems and a stopped automation switch are listed"
     r.fulfill({ json: { stopped: true, since: 1_766_000_000_000, reason: "manual" } }),
   );
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(`?engine=${process.env.E2E_ENGINE ?? "mock"}&feed=mock#trade/assistant/inbox`);
+  await page.goto(`?engine=${process.env.E2E_ENGINE ?? "mock"}&feed=mock#trade/inbox`);
   await expect(bell(page)).toHaveAttribute("data-count", "2", { timeout: 20_000 });
   await expect(rows(page)).toHaveCount(2);
   await expect(page.locator(".inbox-view")).toContainText("Binance: connection problem (revoked)");
@@ -159,7 +161,7 @@ for (const theme of ["dark", "light"] as const) {
     };
     await expect(rows(page)).toHaveCount(1);
     await scan();
-    await page.locator("#assistant-tab-alerts").click();
+    await page.locator("#inbox-tab-alerts").click();
     await page.locator("#alert-price").fill("150");
     await page.locator(".alerts-save").click();
     await expect(page.locator(".alerts-row")).toHaveCount(1);

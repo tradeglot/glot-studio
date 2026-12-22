@@ -108,7 +108,7 @@ test("a pending limit order shows in Pending and can be cancelled", async ({ pag
 test("a row click shows its symbol on the chart", async ({ page }) => {
   await openTrader(page);
   await placeOrder(page);
-  await page.locator(".chart-data").selectOption("live:binance:ETHUSDT");
+  await page.locator(".chart-data").selectOption("live:binance:ETHUSDT", { force: true });
   await expect(page.locator(".chart-data")).toHaveValue("live:binance:ETHUSDT");
   await openRows(page).first().locator(".sym").click();
   await expect(page.locator(".chart-data")).toHaveValue(MARKET);

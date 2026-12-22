@@ -23,6 +23,7 @@ export const BAR_TIMEFRAMES: readonly { tf: Timeframe; label: string }[] = [
   { tf: "M1", label: "1m" },
   { tf: "M5", label: "5m" },
   { tf: "M15", label: "15m" },
+  { tf: "M30", label: "30m" },
   { tf: "H1", label: "1h" },
   { tf: "H4", label: "4h" },
   { tf: "D1", label: "1D" },

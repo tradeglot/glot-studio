@@ -1,5 +1,5 @@
-// Watchlist: a column on the right
-// of the chart in the Trader role with the last price and change of each followed symbol. Wide
+// Watchlist: a column on the left
+// of the chart in the Trader role (pick a symbol, read the chart, fill the ticket, left to right) with the last price and change of each followed symbol. Wide
 // windows show it as a column (closable, remembered); at 1279 px and below it opens over the
 // chart from the toolbar button; phones do not show it. Click a row to chart it; add with the
 // symbol search, remove and reorder with buttons, Alt+Arrow keys or drag. Read-only: no orders.
@@ -8,6 +8,7 @@ import { referenceMarkets, LIVE_PREFIX } from "../run/live";
 import { WatchFeeds } from "../run/watch-feeds";
 import type { Workspace } from "../workspace/workspace";
 import { clear, h } from "./dom";
+import { icon } from "./layout";
 import { PHONE_QUERY } from "./phone";
 import type { SymbolEntry } from "./symbol-list";
 import { SymbolSearch } from "./symbol-search";
@@ -30,6 +31,8 @@ import {
 } from "./watchlist-model";
 
 const NARROW_QUERY = "(max-width: 1279px)";
+/** A list with bullets. */
+const LIST = "M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1";
 const SVG = "http://www.w3.org/2000/svg";
 
 interface RowRefs {
@@ -114,7 +117,8 @@ export class Watchlist {
         "aria-controls": "watchlist",
         onclick: () => this.setOpen(!this.isOpen(), false),
       },
-      t("watch.title"),
+      icon(LIST),
+      h("span", { class: "watchlist-toggle-text" }, t("watch.title")),
     );
     this.feeds.onUpdate = (v) => this.update(v);
     this.narrow.addEventListener("change", () => this.sync());
@@ -388,8 +392,8 @@ export class Watchlist {
 /** Adds the watchlist to the chart panel and its toggle to the chart toolbar. */
 export function mountWatchlist(host: HTMLElement, chart: TraderChart, ws: Workspace): Watchlist {
   const list = new Watchlist(host, chart, ws);
-  host.append(list.el);
-  host.querySelector(".chart-toolbar")?.append(list.toggle);
+  host.prepend(list.el);
+  host.querySelector(".chart-toolbar")?.prepend(list.toggle);
   const prev = chart.onPick;
   chart.onPick = () => {
     prev();

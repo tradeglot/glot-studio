@@ -71,30 +71,32 @@ export function lineTarget(id: string): { id: number; field: Field } | null {
   return m ? { id: Number(m[1]), field: m[2] as Field } : null;
 }
 
-/** More lines for the chart's symbol (price alert levels) and when they change. */
+/** More lines for the chart's symbol (price alert levels, the draft) and when they change. */
 export interface ExtraLines {
   lines: () => PriceLine[];
   subscribe: (fn: () => void) => void;
+  /** A dragged line of its own was let go at `price`; false when the line is not its own. */
+  drop?: (id: string, price: number) => boolean;
 }
 
-/** Keeps the chart's price lines in step with the paper account (and `extra`, when given). */
+/** Keeps the chart's price lines in step with the paper account and `extras`. */
 export function mountChartLines(
   chart: GlotChart,
   session: PaperSession,
   roles: RoleSource,
-  extra?: ExtraLines,
+  extras: readonly ExtraLines[] = [],
 ): void {
   const render = () => {
     const symbol = session.ticketSymbol;
     if (roles.role() !== "trader" || !symbol) return chart.priceLines.set([]);
     const st = session.account.state();
     const own = orderLines(st.positions, st.pending, symbol, session.scale(symbol));
-    chart.priceLines.set([...own, ...(extra?.lines() ?? [])]);
+    chart.priceLines.set([...own, ...extras.flatMap((e) => e.lines())]);
   };
-  extra?.subscribe(render);
+  for (const e of extras) e.subscribe(render);
   chart.priceLines.onDrop = (line, at) => {
     const target = lineTarget(line.id);
-    if (!target) return;
+    if (!target) return void extras.some((e) => e.drop?.(line.id, at));
     const pos = session.account.state().positions.find((p) => p.id === target.id);
     if (!pos) return;
     const scale = session.scale(pos.symbol);

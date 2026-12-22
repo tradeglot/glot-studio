@@ -1,5 +1,5 @@
-// Trader shell: the five-section rail in place of the activity bar, hash and saved section,
-// Alt+1…5, honest signed-out sections, and the paper account chip with its menu (real money disabled).
+// Trader shell: the seven-section rail in place of the activity bar, hash and saved section,
+// Alt+1…7, honest signed-out sections, and the paper account chip with its menu (real money disabled).
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -49,19 +49,27 @@ async function asTrader(page: Page, user: unknown = null, country: string | null
 
 const rail = (page: Page) => page.locator("nav.trader-rail");
 
-test("the rail has five sections; switching changes the address and the content", async ({
+test("the rail has seven sections; switching changes the address and the content", async ({
   page,
 }) => {
   await asTrader(page);
   await expect(page.locator(".activity")).toBeHidden();
   const items = rail(page).locator(".trader-rail-item");
-  await expect(items).toHaveText(["Market", "Assistant", "Automation", "Portfolio", "Account"]);
+  await expect(items).toHaveText([
+    "Trade",
+    "Markets",
+    "Portfolio",
+    "Alerts",
+    "Automation",
+    "Assistant",
+    "Account",
+  ]);
   await expect(items.first()).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".chart-panel")).toBeVisible();
 
-  await items.nth(2).click();
+  await items.nth(4).click();
   await expect(page).toHaveURL(/#trade\/auto$/);
-  await expect(items.nth(2)).toHaveAttribute("aria-current", "page");
+  await expect(items.nth(4)).toHaveAttribute("aria-current", "page");
   await expect(items.first()).not.toHaveAttribute("aria-current", "page");
   const empty = page.locator("[data-empty=auto]");
   await expect(empty).toBeVisible();
@@ -77,11 +85,11 @@ test("the rail has five sections; switching changes the address and the content"
   await ready(page);
   await expect(rail(page).locator("[data-section=auto]")).toHaveAttribute("aria-current", "page");
 
-  // Alt+2 opens the Assistant (its own view); Alt+3 Automation, Alt+1 back to Market.
-  await page.locator("body").press("Alt+Digit2");
+  // Alt+6 opens the Assistant (its own view); Alt+5 Automation, Alt+1 back to Trade.
+  await page.locator("body").press("Alt+Digit6");
   await expect(page).toHaveURL(/#trade\/assistant$/);
   await expect(page.locator(".assistant-section .chat-panel")).toBeVisible();
-  await page.locator("body").press("Alt+Digit3");
+  await page.locator("body").press("Alt+Digit5");
   await expect(page.locator("[data-empty=auto]")).toBeVisible();
   await page.locator("body").press("Alt+Digit1");
   await expect(page).toHaveURL(/#trade\/market$/);
@@ -158,10 +166,12 @@ test("Vietnamese labels on the rail", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("glot-studio.lang", "vi"));
   await asTrader(page);
   await expect(rail(page).locator(".trader-rail-item")).toHaveText([
+    "Giao dịch",
     "Thị trường",
-    "Trợ lý",
-    "Tự động",
     "Danh mục",
+    "Cảnh báo",
+    "Tự động",
+    "Trợ lý",
     "Tài khoản",
   ]);
   await expect(page.locator(".account-chip")).toHaveText("Giấy · 10,000.00");

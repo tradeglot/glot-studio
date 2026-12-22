@@ -54,6 +54,7 @@ const LIVE_STUDY_MS = 5000;
 
 export class ChartPanel {
   readonly chart: GlotChart;
+  readonly toolbar: HTMLElement;
   private select = h("select", { class: "chart-data", "aria-label": t("chart.data") });
   private status = h("span", { class: "chart-status muted", "aria-live": "polite" });
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -100,21 +101,19 @@ export class ChartPanel {
     private readonly hasErrors: (path: string) => boolean,
   ) {
     const body = h("div", { class: "chart-body" });
-    host.append(
-      h(
-        "div",
-        { class: "chart-toolbar" },
-        h("strong", {}, t("chart.title")),
-        this.select,
-        this.tfSelect,
-        this.liveBadge,
-        this.saveBtn,
-        this.addSelect,
-        candleSelect(host, () => this.chart.refresh()),
-        this.status,
-      ),
-      body,
+    this.toolbar = h(
+      "div",
+      { class: "chart-toolbar" },
+      h("strong", {}, t("chart.title")),
+      this.select,
+      this.tfSelect,
+      this.liveBadge,
+      this.saveBtn,
+      this.addSelect,
+      candleSelect(host, () => this.chart.refresh()),
+      this.status,
     );
+    host.append(this.toolbar, body);
     this.chart = new GlotChart(body, {
       attributionLogo: true,
       onBarClick: (b) => this.onBarClick(b),
@@ -159,6 +158,14 @@ export class ChartPanel {
   /** The data picker value and live timeframe now. */
   get pick(): { data: string; timeframe: Timeframe } {
     return { data: this.select.value, timeframe: this.tfSelect.value as Timeframe };
+  }
+
+  /** Bars of the live market and timeframe picked now; none until that feed has answered. */
+  get liveBars(): readonly Bar[] {
+    const { data, timeframe } = this.pick;
+    const m = this.live.market;
+    if (!m || LIVE_PREFIX + m.id !== data || this.live.timeframe !== timeframe) return [];
+    return this.live.bars.map(toChartBar);
   }
 
   /** Trades of the latest backtest of `entry` are drawn while that file is shown. */

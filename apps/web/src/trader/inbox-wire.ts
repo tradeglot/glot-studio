@@ -2,7 +2,8 @@
 // Producers: the paper journal (blocks, fills, closes, stop and target hits), price alerts on the
 // session's quotes, and, when signed in, TradeGlot ID's connection list, automation switch and
 // A2 proposals (`ProposalFeed`, polled every 30 s; their cards sit at the top of the Inbox).
-// The views are built here and placed by the Assistant section. Nothing here places an order.
+// The inbox and the price alerts are the Alerts section; the compact inbox card and the report sit
+// in the Assistant section. Nothing here places an order.
 import { loadTraderPrefs } from "./trader-prefs";
 import type { PriceLine } from "@glot-studio/chart";
 import { loadAccount } from "../account/account";
@@ -12,13 +13,15 @@ import { LIVE_PREFIX, directMarkets, referenceMarkets, sourceName } from "../run
 import { AlertsTab } from "../ui/alerts-tab";
 import { InboxView, inboxCard, type ActOn } from "../ui/assistant/inbox";
 import { reportCard } from "../ui/assistant/report";
-import type { AssistantExtras, AssistantTab } from "../ui/assistant/section";
+import type { AssistantExtras } from "../ui/assistant/section";
 import type { ChartPanel } from "../ui/chart-panel";
 import { notify } from "../ui/notify";
+import { mountSectionTabs } from "../ui/section-tabs";
 import { toast } from "../ui/toast";
 import { PushSwitch } from "../ui/push-switch";
 import { mountBell } from "../ui/trader-bell";
 import type { TraderRail } from "../ui/trader-rail";
+import { provideSection } from "../ui/trader-sections";
 import { AlertBook, type PriceAlert } from "./alerts";
 import type { ExtraLines } from "./chart-lines";
 import { Inbox, automationStopped, connectionProblems } from "./inbox";
@@ -89,10 +92,10 @@ export function wireInbox(w: {
   const scaleOf = (value: string) => w.session.scale(paperSymbol(value) ?? "");
   let formValue: string | null = null;
 
-  const openTab = (tab: AssistantTab) => {
-    const want = `#trade/assistant/${tab}`;
+  const openTab = (tab: "inbox" | "alerts") => {
+    const want = tab === "inbox" ? "#trade/inbox" : `#trade/inbox/${tab}`;
     if (location.hash !== want) location.hash = want;
-    w.rail.show("assistant");
+    w.rail.show("inbox");
   };
   const act: ActOn = (a) => {
     if (a.kind === "chart") {
@@ -167,6 +170,13 @@ export function wireInbox(w: {
   proposals.start();
   const inboxView = new InboxView(inbox, act, new ProposalCards(proposals, "inbox-proposals").el);
 
+  provideSection("inbox", (host) => {
+    mountSectionTabs(host, "inbox", t("trader.section.inbox"), [
+      { id: "inbox", label: t("assistant.tab.inbox"), body: inboxView.el },
+      { id: "alerts", label: t("assistant.tab.alerts"), body: alertsTab.el },
+    ]);
+  });
+
   const lines: ExtraLines = {
     lines: (): PriceLine[] => {
       const value = w.chart.pick.data;
@@ -188,9 +198,7 @@ export function wireInbox(w: {
     proposals,
     lines,
     extras: {
-      inbox: inboxView.el,
       inboxCard: inboxCard(inbox, act, () => openTab("inbox")),
-      alerts: alertsTab.el,
       report: () => reportCard(w.session),
     },
     newAlert: (value) => {

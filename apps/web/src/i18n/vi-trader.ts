@@ -3,7 +3,7 @@ import type { enTrader } from "./en-trader";
 
 export const viTrader: Record<keyof typeof enTrader, string> = {
   "trader.rail": "Các mục giao dịch",
-  "trader.section.market": "Thị trường",
+  "trader.section.market": "Giao dịch",
   "trader.section.assistant": "Trợ lý",
   "trader.section.auto": "Tự động",
   "trader.section.portfolio": "Danh mục",
@@ -15,8 +15,8 @@ export const viTrader: Record<keyof typeof enTrader, string> = {
     "Các phiên giao dịch giấy, việc chờ duyệt và mức tự động của bạn sẽ ở đây, kèm nút dừng tất cả.",
   "trader.empty.portfolio": "Lệnh giấy, nhật ký và quy tắc vốn của bạn sẽ ở đây.",
   "trader.empty.account": "TradeGlot ID, các kết nối sàn chỉ đọc và phần cài đặt của bạn sẽ ở đây.",
-  "trader.empty.note": "Phần này chưa làm xong. Mục Thị trường đã dùng được.",
-  "trader.empty.back": "Về Thị trường",
+  "trader.empty.note": "Phần này chưa làm xong. Mục Giao dịch đã dùng được.",
+  "trader.empty.back": "Về Giao dịch",
   "trader.chip.paper": "Giấy · {balance}",
   "trader.chip.label": "Tài khoản: giấy, số dư {balance}. Mở danh sách tài khoản",
   "trader.chip.menu": "Tài khoản",

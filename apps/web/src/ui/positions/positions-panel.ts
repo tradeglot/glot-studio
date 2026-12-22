@@ -9,6 +9,7 @@ import type { PaperSession } from "../../trader/paper-session";
 import { h } from "../dom";
 import { HoldButton } from "../hold-button";
 import { toast } from "../toast";
+import { positionActions } from "./actions";
 import { editLevel } from "./edit-cell";
 import {
   historyTable,
@@ -108,15 +109,8 @@ export class PositionsPanel {
   }
 
   private context(): TableContext {
-    const account = this.session.account;
     return {
-      scale: (s) => this.session.scale(s),
-      quote: (s) => account.quote(s),
-      close: (id) => {
-        const r = account.close(id);
-        if (!r.ok) toast(t(`trader.positions.closeError.${r.error ?? "notOpen"}`), "problem");
-      },
-      cancel: (id) => void account.cancel(id),
+      ...positionActions(this.session),
       edit: (id, field, cell) => this.edit(id, field, cell),
       pick: (symbol) => this.pick(symbol),
     };

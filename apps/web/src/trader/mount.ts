@@ -7,7 +7,9 @@
 // (S8, `account-wire.ts`), the Automation section with server-run paper sessions (S10, S11,
 // `auto-wire.ts`) with the A3 mandate dialog and A2 proposal cards (S12). Kept out of
 // `main.ts`, which only calls `mountTrader`.
+import { mountAccountStrip } from "../ui/account-strip";
 import type { ChartPanel } from "../ui/chart-panel";
+import type { CalendarView } from "../ui/market/calendar-view";
 import type { Layout } from "../ui/layout";
 import { mountSessionStrip } from "../ui/session-strip";
 import { mountSignedOut } from "../ui/trader-signed-out";
@@ -20,6 +22,7 @@ import { wireAssistant } from "./assistant-wire";
 import { wireAutomation } from "./auto-wire";
 import { wireCalendar } from "./calendar-wire";
 import { mountChartLines } from "./chart-lines";
+import { draftLines } from "./draft-lines";
 import { wireInbox, type InboxWiring } from "./inbox-wire";
 import { throttle } from "./paper-math";
 import { PaperSession } from "./paper-session";
@@ -34,6 +37,8 @@ export interface Trader {
   positions: PositionsPanel;
   inbox: InboxWiring;
   portfolio: PortfolioWiring;
+  /** Economic calendar, a tab of the Markets section (`market-wire.ts`). */
+  calendar: CalendarView;
   /** The command box's alert action: the price alert form in the Trader role, else `other`. */
   alertAction: (other: () => void) => () => void;
 }
@@ -56,7 +61,10 @@ export function mountTrader(
 ): Trader {
   const rail = mountTraderRail(layout, roles);
   const session = new PaperSession();
-  const ticket = new Ticket(session);
+  const strips = mountAccountStrip(layout.roles, session);
+  layout.roles.append(rail.chip.el);
+  // Bars of the ticket's own symbol only: a symbol just picked has none until they arrive.
+  const ticket = new Ticket(session, () => chart.liveBars);
   layout.workbench.append(ticket.el);
   const positions = new PositionsPanel(session, (symbol) => {
     const value = session.valueOf(symbol);
@@ -66,10 +74,9 @@ export function mountTrader(
   const sheet = mountTicketSheet(ticket, layout.workbench, (fn) => session.subscribe(fn));
   layout.chart.append(sheet.bar);
   const inbox = wireInbox({ rail, session, chart, bellHost: layout.roles });
-  mountChartLines(chart.chart, session, roles, inbox.lines);
+  mountChartLines(chart.chart, session, roles, [inbox.lines, draftLines(ticket, session)]);
   const strip = mountSessionStrip(layout.chart);
-  const calendar = wireCalendar(layout.workbench, strip.el, roles);
-  rail.onShow((id) => id !== "market" && calendar.close());
+  const calendar = wireCalendar(strip.el, roles);
   void mountSignedOut(layout.workbench);
   wireAssistant({ rail, session, ticket, chart, bar, extras: inbox.extras });
   const portfolio = wirePortfolio({
@@ -97,12 +104,15 @@ export function mountTrader(
     follow();
   });
 
-  const chip = throttle(() => rail.chip.setEquity(session.account.equity()), 250);
+  const chip = throttle(() => {
+    rail.chip.setEquity(session.account.equity());
+    strips.paint();
+  }, 250);
   session.subscribe(chip);
   chip();
   void session.loadRules();
 
-  // B and S pick the side anywhere in the Market section, outside fields.
+  // B and S pick the side anywhere in the Trade section, outside fields.
   document.addEventListener("keydown", (e) => {
     if (roles.role() !== "trader" || rail.current !== "market") return;
     if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || typing(e.target)) return;
@@ -114,5 +124,5 @@ export function mountTrader(
   });
   const alertAction = (other: () => void) => () =>
     roles.role() === "trader" ? inbox.newAlert(chart.pick.data) : other();
-  return { rail, session, ticket, sheet, positions, inbox, portfolio, alertAction };
+  return { rail, session, ticket, sheet, positions, inbox, portfolio, calendar, alertAction };
 }
