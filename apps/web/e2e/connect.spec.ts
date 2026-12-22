@@ -181,7 +181,7 @@ test("signed in: ID card, connections read only, no order buttons, remove needs 
   await expect(conn(page, "binance").locator(".ac-badge")).toHaveText("Read only");
   await expect(conn(page, "binance").locator("td").nth(2)).toHaveText("A0");
   await expect(conn(page, "binance")).toContainText("no withdrawal permission");
-  await expect(conn(page, "mt5").locator(".ac-badge")).toHaveText("Coming");
+  await expect(conn(page, "mt5").locator(".ac-badge")).toHaveText("Not linked");
   await expect(conn(page, "ibkr").locator(".ac-badge")).toHaveText("Not available in your country");
   await expect(section(page).getByRole("button", { name: /^(buy|sell|send)/i })).toHaveCount(0);
 

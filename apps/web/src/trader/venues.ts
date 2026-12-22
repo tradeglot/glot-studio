@@ -13,7 +13,7 @@ export interface CatalogEntry {
   how: VenueHow;
   /** `account.kind.*` key: what it is. */
   kind: string;
-  /** False until TradeGlot can connect it at all (MT5 GlotLink, brokers). */
+  /** False until TradeGlot can connect it at all (brokers). */
   available: boolean;
   /** External address for `link` entries. */
   url?: string;
@@ -36,7 +36,7 @@ export const CATALOG: readonly CatalogEntry[] = [
     available: true,
   },
   { id: "ibkr", name: "Interactive Brokers", how: "broker", kind: "broker", available: false },
-  { id: "mt5", name: "MT5 · GlotLink", how: "ea", kind: "mt5", available: false },
+  { id: "mt5", name: "MT5 · GlotLink", how: "ea", kind: "mt5", available: true },
   {
     id: "fxbookcopy",
     name: "FxBookCopy",

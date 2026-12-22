@@ -16,6 +16,7 @@ import {
   type Shares,
 } from "./venues";
 import { partnerId } from "../partner";
+import { parseTerminals, type Terminal } from "./terminals";
 
 /** Default origin of TradeGlot ID when `/api/me` does not name one. */
 export const ID_ORIGIN = "https://id.tradeglot.com";
@@ -31,6 +32,8 @@ export interface AccountData {
   /** True when the person's country has a real-money level on (never used for orders here). */
   realOn: boolean;
   venues: IdVenue[];
+  /** MT5 terminals linked through the GlotLink EA. */
+  terminals: Terminal[];
   partners: string[];
   shares: Shares;
   mandate: boolean;
@@ -68,13 +71,14 @@ export async function loadAccountData(): Promise<AccountData> {
     country: null,
     realOn: false,
     venues: [],
+    terminals: [],
     partners: [],
     shares: parseShares(null),
     mandate: false,
     alerts: false,
   };
   if (!state.user) return empty;
-  const [ids, profile, venues, partners, shares, mandates, alerts] = await Promise.all([
+  const [ids, profile, venues, partners, shares, mandates, alerts, terminals] = await Promise.all([
     quiet(
       accountApi<{ identities?: { provider?: unknown }[]; passkeys?: unknown }>(
         "account/identities",
@@ -86,6 +90,7 @@ export async function loadAccountData(): Promise<AccountData> {
     quiet(accountApi(`account/partners/${partnerId() || "none"}/shares`)),
     quiet(accountApi("account/mandates")),
     quiet(accountApi("account/alert-source")),
+    quiet(accountApi("account/terminals")),
   ]);
   const country = countryOf(profile);
   return {
@@ -97,6 +102,7 @@ export async function loadAccountData(): Promise<AccountData> {
     country,
     realOn: await realOnFor(country, idOrigin),
     venues: parseVenues(venues),
+    terminals: parseTerminals(terminals),
     partners: parsePartners(partners),
     shares: parseShares(shares),
     mandate: hasMandate(mandates),

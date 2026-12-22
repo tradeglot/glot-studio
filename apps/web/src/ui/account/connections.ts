@@ -9,6 +9,8 @@ import { CATALOG, SHARE_NAMES, type IdVenue, type ShareName } from "../../trader
 import { h } from "../dom";
 import { HoldButton } from "../hold-button";
 import { card } from "../portfolio/parts";
+import type { Terminal } from "../../trader/terminals";
+import { openTerminal, terminalNote } from "./terminal";
 import { openVenuePnl } from "./venue-pnl";
 import { toast } from "../toast";
 import { getPartner, partnerId, partnerName } from "../../partner";
@@ -96,6 +98,59 @@ function venueRow(v: IdVenue, deps: ConnectionsDeps): HTMLElement {
   );
 }
 
+/** The MT5 row before any terminal is linked. */
+const mt5Row = (deps: ConnectionsDeps) =>
+  row(
+    "mt5",
+    "MT5 · GlotLink",
+    t("acct.kind.mt5"),
+    badge("muted", "acct.state.notLinked"),
+    "–",
+    t("acct.conn.mt5Note"),
+    h(
+      "button",
+      { type: "button", class: "btn", onclick: () => deps.add("mt5") },
+      t("acct.conn.link"),
+    ),
+  );
+
+function terminalRow(x: Terminal, deps: ConnectionsDeps): HTMLElement {
+  const name = `MT5 · ${x.name}`;
+  const remove = new HoldButton({
+    label: t("acct.conn.remove"),
+    ms: 1000,
+    className: "btn ac-remove",
+    onFire: () => {
+      accountApi(`account/terminals/${x.id}`, { method: "DELETE" }).then(
+        () => {
+          toast(t("acct.mt5.removed", { name }));
+          deps.reload();
+        },
+        () => toast(t("acct.conn.removeFailed", { name }), "problem"),
+      );
+    },
+  });
+  const view = h(
+    "button",
+    {
+      type: "button",
+      class: "btn ac-mt5-view",
+      "aria-label": t("acct.mt5.viewFor", { name }),
+      onclick: () => openTerminal(x),
+    },
+    t("acct.mt5.view"),
+  );
+  return row(
+    `mt5-${x.id}`,
+    name,
+    t("acct.kind.mt5"),
+    badge(x.status === "online" ? "linked" : "muted", `acct.mt5.state.${x.status}`),
+    "A0",
+    terminalNote(x),
+    h("span", { class: "ac-actions" }, x.account ? view : null, remove.el),
+  );
+}
+
 function paperRow(deps: ConnectionsDeps): HTMLElement {
   const reset = new HoldButton({
     label: t("acct.conn.reset"),
@@ -165,15 +220,7 @@ function rows(deps: ConnectionsDeps): HTMLElement[] {
       ...(getPartner() ? [partnerRow(d, deps)] : []),
       ...d.venues.filter((v) => v.connected).map((v) => venueRow(v, deps)),
       ...(d.alerts ? [alertsRow(deps)] : []),
-      row(
-        "mt5",
-        "MT5 · GlotLink",
-        t("acct.kind.mt5"),
-        badge("coming", "acct.state.coming"),
-        "–",
-        t("acct.conn.mt5Note"),
-        null,
-      ),
+      ...(d.terminals.length ? d.terminals.map((x) => terminalRow(x, deps)) : [mt5Row(deps)]),
       row(
         "ibkr",
         "Interactive Brokers",
