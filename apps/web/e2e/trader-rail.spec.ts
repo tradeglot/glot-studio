@@ -11,7 +11,7 @@ const me = (user: unknown) => ({
   user,
   providers: ["github"],
   signInOrigin: "https://id.tradeglot.com",
-  aiLimits: { anon: 10, free: 20 },
+  aiLimits: { anon: 10 },
 });
 const ADA = {
   id: "u1",

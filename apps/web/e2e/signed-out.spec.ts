@@ -28,7 +28,7 @@ async function open(
         user,
         providers,
         signInOrigin: "https://id.example.test",
-        aiLimits: { anon: 10, free: 20 },
+        aiLimits: { anon: 10 },
       },
     }),
   );

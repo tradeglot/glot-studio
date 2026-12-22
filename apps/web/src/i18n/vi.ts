@@ -190,7 +190,7 @@ export const vi: Record<MessageKey, string> = {
   "account.signIn": "Đăng nhập",
   "account.signIn.title": "Đăng nhập TradeGlot ID",
   "account.signIn.why":
-    "Đăng nhập là tùy chọn. Có TradeGlot ID miễn phí, bạn được {free} lượt AI miễn phí mỗi ngày thay vì {anon}, tính theo tài khoản trên mọi thiết bị.",
+    "Đăng nhập là tùy chọn. Có TradeGlot ID miễn phí, bạn có một hạn mức AI dùng chung cho Studio và trợ lý giao dịch, như nhau trên mọi thiết bị, thay vì {anon} lượt mỗi ngày.",
   "account.signIn.privacy":
     "Chúng tôi chỉ giữ email, tên và ảnh đại diện từ nhà cung cấp. Dự án của bạn vẫn nằm trong trình duyệt này.",
   "account.github": "Tiếp tục với GitHub",
@@ -738,10 +738,14 @@ export const vi: Record<MessageKey, string> = {
   "ai.free.left": "Hôm nay còn {left}/{limit} lượt miễn phí (đặt lại lúc {at})",
   "ai.free.used":
     "Đã dùng hết {limit} lượt miễn phí hôm nay. Lượt mới có lúc {at}, hoặc chọn nhà cung cấp khác với khoá của bạn.",
+  "ai.free.tokens": "Đã dùng {pct}% hạn mức AI (chung với trợ lý giao dịch)",
+  "ai.free.tokensUsed":
+    "Tạm hết hạn mức AI. Hạn mức mở lại dần từ {at}, hoặc chọn nhà cung cấp khác với khoá của bạn.",
+  "ai.free.noLimit": "Tài khoản này không giới hạn",
   "ai.free.siteUsed":
     "Hạn mức miễn phí chung của hôm nay đã hết. Lượt mới có lúc {at}, hoặc chọn nhà cung cấp khác với khoá của bạn.",
   "ai.free.note":
-    "Miễn phí, không cần khoá: model mở chạy trên Cloudflare Workers AI, mỗi người có số lượt giới hạn mỗi ngày, cộng thêm một hạn mức nhỏ dùng chung. Mỗi lần hỏi, tin nhắn và đoạn code trợ lý đọc được gửi tới máy chủ TradeGlot và không được lưu lại. Muốn dùng nhiều hơn, hãy chọn nhà cung cấp khác và dùng khoá của bạn.",
+    "Miễn phí, không cần khoá: model mở chạy trên Cloudflare Workers AI, mỗi người có một hạn mức, cộng thêm một hạn mức nhỏ mỗi ngày dùng chung. Mỗi lần hỏi, tin nhắn và đoạn code trợ lý đọc được gửi tới máy chủ TradeGlot và không được lưu lại. Muốn dùng nhiều hơn, hãy chọn nhà cung cấp khác và dùng khoá của bạn.",
   "ai.model": "Model",
   "ai.key.get": "Lấy khoá",
   "ai.key.label": "Khoá API {provider}",

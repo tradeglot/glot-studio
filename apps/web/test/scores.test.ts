@@ -146,7 +146,7 @@ const me = (user: boolean, providers = ["github"]): AccountState =>
     providers,
     methods: providers,
     signInOrigin: null,
-    aiLimits: { anon: 10, free: 50 },
+    aiLimits: { anon: 10 },
   }) as unknown as AccountState;
 
 describe("ScoreFeed", () => {

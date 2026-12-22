@@ -1,11 +1,12 @@
 // Hard daily caps for the free AI tier, kept in one Durable Object (`FREE_QUOTA`) so every
-// Cloudflare location sees the same counts: a daily request limit per subject (by tier, see
-// LIMITS), and a site-wide neuron budget that keeps the whole tier inside Workers AI's free daily
+// Cloudflare location sees the same counts: a daily request limit for visitors without an account
+// (LIMITS.anon), and a site-wide neuron budget that keeps the whole tier inside Workers AI's free daily
 // allowance. Days are UTC days, like the Workers AI allowance. The subject comes from
-// `quotaSubject` only: the TradeGlot ID account ("acct:<user id>", its tier) when signed in, else
-// the address stored as a salted hash ("ip:…", tier anon). Everything is wiped when the day changes.
-/** Free requests a day per subject, by tier (anon: not signed in; free and pro: TradeGlot ID). */
-export const LIMITS = { anon: 10, free: 20, pro: 100 };
+// `quotaSubject` only: the TradeGlot ID account ("acct:<user id>", its tier) when signed in; it has no
+// request limit here, because its requests spend the account's assistant tokens
+// (account-allowance.mjs). Else the address stored as a salted hash ("ip:…", tier anon). Everything is wiped when the day changes.
+/** Free requests a day for a visitor without an account. */
+export const LIMITS = { anon: 10 };
 export const FREE_PER_DAY = LIMITS.anon;
 /** Workers AI includes 10,000 neurons a day free; leave a margin for estimates that run low. */
 export const NEURON_BUDGET = 9000;
@@ -48,7 +49,7 @@ export async function quotaSubject(request, now = Date.now(), env = {}) {
   if (token && env.TRADEGLOT_ID) {
     try {
       const s = await env.TRADEGLOT_ID.session(token);
-      if (s?.userId) return { id: `acct:${s.userId}`, tier: s.tier in LIMITS ? s.tier : "free" };
+      if (s?.userId) return { id: `acct:${s.userId}`, tier: s.tier || "free" };
     } catch {
       // the account service is down: fall back to the address so the tier keeps working
     }
@@ -57,7 +58,8 @@ export async function quotaSubject(request, now = Date.now(), env = {}) {
   return { id: `ip:${await hash(`glot-free-ai:${utcDay(now)}:${ip}`)}`, tier: "anon" };
 }
 
-const limitOf = (tier) => LIMITS[tier] ?? LIMITS.anon;
+/** Requests a day; null for accounts, whose limit is their assistant tokens. */
+const limitOf = (subject) => (subject.id.startsWith("acct:") ? null : LIMITS.anon);
 
 /** The counting logic over a get/put/deleteAll storage (Durable Object storage, or a Map in tests). */
 export class QuotaBook {
@@ -80,14 +82,15 @@ export class QuotaBook {
     const key = `s:${subject.id}`;
     const used = (await this.storage.get(key)) ?? 0;
     const spent = (await this.storage.get("neurons")) ?? 0;
-    return { key, used, spent, limit: limitOf(subject.tier) };
+    return { key, used, spent, limit: limitOf(subject) };
   }
 
   view(used, spent, limit) {
     const siteOpen = spent + NEURONS_HOLD <= NEURON_BUDGET;
     return {
+      used,
       limit,
-      left: siteOpen ? Math.max(0, limit - used) : 0,
+      left: limit === null ? null : siteOpen ? Math.max(0, limit - used) : 0,
       siteOpen,
       resetsAt: nextReset(this.now()),
     };
@@ -103,7 +106,7 @@ export class QuotaBook {
     const { key, used, spent, limit } = await this.state(subject);
     const v = this.view(used, spent, limit);
     if (!v.siteOpen) return { ok: false, reason: "site", ...v };
-    if (used >= limit) return { ok: false, reason: "visitor", ...v };
+    if (limit !== null && used >= limit) return { ok: false, reason: "visitor", ...v };
     await this.storage.put(key, used + 1);
     await this.storage.put("neurons", spent + NEURONS_HOLD);
     const tierKey = `t:${subject.tier}`;
@@ -149,14 +152,37 @@ export class QuotaBook {
   }
 }
 
+/** Counts per key in the current minute, in memory only: a restart forgets at most one minute. */
+export class MinuteBook {
+  constructor(now = () => Date.now()) {
+    this.now = now;
+    this.minute = 0;
+    this.used = new Map();
+  }
+
+  /** True, and one counted, while `key` is under `limit` this minute. */
+  take(key, limit) {
+    const minute = Math.floor(this.now() / 60_000);
+    if (minute !== this.minute) {
+      this.minute = minute;
+      this.used.clear();
+    }
+    const n = this.used.get(key) ?? 0;
+    if (n >= limit) return false;
+    this.used.set(key, n + 1);
+    return true;
+  }
+}
+
 /**
- * Durable Object: POST /peek, /take, /settle with JSON bodies. /admin/stats and /admin/reset are
+ * Durable Object: POST /peek, /take, /settle, /minute with JSON bodies. /admin/stats and /admin/reset are
  * for the admin console, which binds this class from its own Worker; the public preview Worker
- * never routes a request here except through quotaClient (peek, take, settle).
+ * never routes a request here except through quotaClient (peek, take, settle, minute).
  */
 export class FreeQuota {
   constructor(ctx) {
     this.book = new QuotaBook(ctx.storage);
+    this.minutes = new MinuteBook();
   }
 
   async fetch(request) {
@@ -167,6 +193,8 @@ export class FreeQuota {
     if (pathname === "/peek") out = await this.book.peek(subject);
     else if (pathname === "/take") out = await this.book.take(subject);
     else if (pathname === "/settle") out = await this.book.settle(Number(body.cost) || 0);
+    else if (pathname === "/minute")
+      out = { ok: this.minutes.take(String(body.key), Number(body.limit) || 0) };
     else if (pathname === "/admin/stats") out = await this.book.stats(Number(body.top) || 20);
     else if (pathname === "/admin/reset") out = await this.book.reset(String(body.subjectId ?? ""));
     else return new Response("not found", { status: 404 });
@@ -188,6 +216,7 @@ export function quotaClient(env) {
   return {
     peek: (subject) => call("/peek", { subject }),
     take: (subject) => call("/take", { subject }),
+    minute: async (key, limit) => (await call("/minute", { key, limit })).ok,
     settle: (cost) => call("/settle", { cost }),
   };
 }

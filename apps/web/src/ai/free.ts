@@ -9,12 +9,17 @@ import type { ToolDef } from "./tools";
 export const FREE_MODEL = "qwen3.8-27b";
 export const FREE_URL = "/api/ai/free";
 
-/** Today's free requests for this visitor, as the server counts them (hard daily cap per address). */
+/**
+ * What is left, as the server counts it: requests today for a visitor without an account, or
+ * (`unit: "tokens"`) the account's AI allowance shared with the TradeGlot assistant.
+ */
 export interface FreeQuota {
-  left: number;
-  limit: number;
-  /** ISO time of the next reset (00:00 UTC). */
-  resetsAt: string;
+  unit?: "tokens";
+  /** null: no limit. */
+  left: number | null;
+  limit: number | null;
+  /** ISO time the count starts over, or the first tokens free up; null when nothing is used. */
+  resetsAt: string | null;
   /** False when the site-wide daily allowance is used up. */
   siteOpen: boolean;
 }
@@ -31,8 +36,7 @@ export function onFreeQuota(fn: Listener): () => void {
 }
 
 function report(q: unknown): void {
-  if (q && typeof q === "object" && typeof (q as FreeQuota).left === "number")
-    for (const fn of listeners) fn(q as FreeQuota);
+  if (q && typeof q === "object" && "left" in q) for (const fn of listeners) fn(q as FreeQuota);
 }
 
 /** Asks the server what is left today (shown when the free tier is picked). */

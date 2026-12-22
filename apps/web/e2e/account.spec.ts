@@ -8,7 +8,7 @@ const me = (user: unknown) => ({
   user,
   providers: ["github", "google"],
   signInOrigin: "https://id.tradeglot.com",
-  aiLimits: { anon: 10, free: 20, pro: 100 },
+  aiLimits: { anon: 10 },
 });
 
 test("signed out: Sign in offers the providers with a return link and the quota gain", async ({
@@ -19,7 +19,7 @@ test("signed out: Sign in offers the providers with a return link and the quota 
   await ready(page);
   await page.locator("[data-action=sign-in]").click();
   const dialog = page.locator("dialog.account-dialog");
-  await expect(dialog).toContainText("20 free AI requests a day instead of 10");
+  await expect(dialog).toContainText("instead of 10 requests a day");
   const href = await dialog.locator("[data-provider=github]").getAttribute("href");
   const u = new URL(href!);
   expect(u.origin + u.pathname).toBe("https://id.tradeglot.com/auth/github/start");

@@ -154,3 +154,23 @@ test("a used-up free allowance shows a clear message", async ({ page }) => {
   await expect(drawer).toContainText("requests for your address are used up");
   await expect(drawer.locator(".ai-quota")).toContainText(/All 10 free requests|hết 10 lượt/);
 });
+
+test("signed in, the free tier shows the share of the account's AI allowance", async ({ page }) => {
+  let own = {
+    unit: "tokens",
+    left: 30_000,
+    limit: 40_000,
+    resetsAt: null,
+    siteOpen: true,
+  } as object;
+  await page.route("**/api/ai/free/quota", (r) => r.fulfill({ json: { quota: own } }));
+  const open = async () => {
+    await page.goto("");
+    await expect(page.locator("body[data-ready=true]")).toBeAttached({ timeout: 20_000 });
+    await page.locator("[data-action=ai-toggle]").click();
+    return page.locator(".ai-drawer .ai-quota");
+  };
+  await expect(await open()).toContainText("25% of your AI allowance used");
+  own = { ...own, left: 0, resetsAt: "2026-12-05T00:00:00Z" };
+  await expect(await open()).toContainText("AI allowance is used up");
+});
