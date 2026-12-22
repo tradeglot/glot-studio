@@ -27,6 +27,7 @@ import { loadPartner } from "./partner";
 import { startEngine, type StartedEngine } from "./engine";
 import { CodeEditor, pathOf } from "./editor/editor";
 import { startLsp } from "./editor/lsp";
+import { mcpTools } from "./ai/mcp-tools";
 import { ToolRunner } from "./ai/tools";
 import { mountBacktest } from "./backtest/controller";
 import type { RunResult } from "./backtest/config";
@@ -224,6 +225,7 @@ async function main(): Promise<void> {
         ws,
         engine: engine?.client ?? null,
         propose,
+        external: mcpTools,
         onBacktest: (entry, result) => {
           lastRun = { entry, result };
           backtest.show(result, false);

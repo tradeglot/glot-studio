@@ -124,6 +124,12 @@ export interface ToolContext {
   /** Shows the change as a diff for Accept / Reject; never saves it. */
   propose: (edit: ProposedEdit) => void;
   onBacktest?: (entry: string, result: RunResult) => void;
+  /** Read-only tools from MCP servers the user added (`mcp_<server>_<tool>`). */
+  external?: {
+    defs(): ToolDef[];
+    has(name: string): boolean;
+    call(name: string, args: Args): Promise<ToolOutcome>;
+  };
 }
 
 export interface ToolOutcome {
@@ -138,7 +144,14 @@ export class ToolRunner {
 
   constructor(private readonly ctx: ToolContext) {}
 
+  /** The Studio's own tools, then the user's MCP server tools. */
+  defs(): ToolDef[] {
+    return [...TOOLS, ...(this.ctx.external?.defs() ?? [])];
+  }
+
   async run(name: string, args: Args): Promise<ToolOutcome> {
+    const ext = this.ctx.external;
+    if (ext?.has(name) && !TOOLS.some((t) => t.name === name)) return ext.call(name, args);
     try {
       return { content: JSON.stringify(await this.dispatch(name, args)), isError: false };
     } catch (e) {
