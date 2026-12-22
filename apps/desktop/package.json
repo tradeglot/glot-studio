@@ -1,0 +1,15 @@
+{
+  "name": "@glot-studio/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Glot Studio desktop app for macOS, Windows and Linux: a Tauri shell around the hosted Studio.",
+  "type": "module",
+  "scripts": {
+    "dev": "tauri dev",
+    "build:app": "tauri build",
+    "test:rust": "cargo test --locked"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1"
+  }
+}

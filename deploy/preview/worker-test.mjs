@@ -312,6 +312,9 @@ console.log("preview worker: ok");
     (await worker.fetch(new Request("https://studio.test/api/auth/passkey/options"), e)).status,
     405,
   );
+  const fin = new Request("https://studio.test/api/auth/desktop/finish", { method: "POST" });
+  await worker.fetch(fin, e);
+  assert.equal(seen.at(-1)[1], "/auth/desktop/finish");
   // The service worker's counts after an empty push, with the session cookie.
   const hint = new Request("https://studio.test/api/account/inbox-hint", {
     headers: { cookie: "tg_session=good" },

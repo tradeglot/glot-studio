@@ -5,6 +5,7 @@
 // subscription to `/api/account/push/subscribe`; turning it off undoes both. While it is on, the
 // in-page alert checker shows toasts only, so one crossing does not notify twice.
 import { AccountError, accountApi } from "../account/api";
+import { desktop } from "../desktop/bridge";
 
 export const PUSH_KEY = "glot.push.v1";
 export const SW_URL = "/sw.js";
@@ -27,8 +28,12 @@ export function browserPushEnv(): PushEnv {
   } catch {
     // storage blocked
   }
+  // The desktop app's web view cannot receive pushes; the page notifies while the app is open.
   const ok =
-    typeof navigator !== "undefined" && "serviceWorker" in navigator && "PushManager" in window;
+    !desktop() &&
+    typeof navigator !== "undefined" &&
+    "serviceWorker" in navigator &&
+    "PushManager" in window;
   return {
     fetch: (...a) => fetch(...a),
     api: accountApi,

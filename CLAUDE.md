@@ -21,6 +21,7 @@ Public contracts it follows: the Glot Engine Protocol (`tradeglot/glot-engine-pr
 | Public beta (Cloudflare)                 | `deploy/preview/README.md` (Workers Builds; engine and converter come from TradeGlot's service)     |
 | G4 budgets after a build                 | `node scripts/check-budgets.mjs apps/web/dist` (initial JS ≤ 1.5 MB gzip, engine WASM ≤ 8 MB gzip)  |
 | G4 checks only                           | `cd apps/web && npx playwright test e2e/visual.spec.ts e2e/a11y.spec.ts e2e/perf.spec.ts`           |
+| Desktop app: test, run                   | `cd apps/desktop && cargo test --locked`; `pnpm --filter @glot-studio/desktop dev`                  |
 | Rebuild the extension registry           | `node scripts/build-extensions.mjs` (after changing `extensions/`; CI runs `--check`)               |
 | Brand copy check                         | `python3 ../tradeglot/scripts/brand_check.py apps packages`                                         |
 
@@ -35,6 +36,7 @@ Public contracts it follows: the Glot Engine Protocol (`tradeglot/glot-engine-pr
 | `packages/paper`         | Paper trading account: one risk gate for every order draft, fills on quotes, append-only journal; no venue or broker calls | none                 |
 | `packages/glot-language` | Monaco language, themes, LSP bridge over `lsp/message`                                                                     | monaco-editor (peer) |
 | `apps/web`               | The Studio web app: layout, explorer, editor, panels                                                                       | all packages         |
+| `apps/desktop`           | Desktop app (Tauri 2, Rust): window around the hosted Studio, project files on disk, browser sign-in, notifications        | none                 |
 
 Dependencies go one way; a package never imports `apps/web`.
 

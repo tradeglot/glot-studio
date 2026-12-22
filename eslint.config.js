@@ -5,6 +5,9 @@ import tseslint from "typescript-eslint";
 export default tseslint.config(
   {
     ignores: [
+      "**/target/**",
+      "apps/desktop/splash/**",
+      "apps/desktop/gen/**",
       "**/dist/**",
       "**/node_modules/**",
       "**/public/engine/**",
