@@ -749,3 +749,12 @@ a.btn.account-provider {
   overflow-wrap: anywhere;
   user-select: all;
 }
+
+/* WebKit (Safari, the desktop app on macOS and Linux) draws lists itself: tell it the theme, or
+   light text lands on a light list. */
+select {
+  color-scheme: dark;
+}
+[data-theme="light"] select {
+  color-scheme: light;
+}

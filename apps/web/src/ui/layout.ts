@@ -1,5 +1,6 @@
 // The workspace layout: header, activity bar,
 // explorer, editor, bottom panel, status bar. Later parts add the chart panel and AI drawer.
+import { desktop } from "../desktop/bridge";
 import { t } from "../i18n";
 import { h } from "./dom";
 
@@ -39,7 +40,11 @@ export function buildLayout(): Layout {
       h("img", { src: "brand/mark.svg", width: 28, height: 28, alt: "" }),
       h("span", { class: "wordmark" }, h("b", {}, "Glot"), " Studio"),
     ),
-    h("span", { class: "badge", title: t("app.status.betaNote") }, t("app.status.beta")),
+    h(
+      "span",
+      { class: "badge", title: t(desktop() ? "desktop.betaNote" : "app.status.betaNote") },
+      t("app.status.beta"),
+    ),
     roles,
     headerActions,
   );

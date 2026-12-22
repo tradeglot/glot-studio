@@ -1,4 +1,4 @@
-// TradeGlot ID for the Studio: /api/me, /api/auth/sign-out, passkey and email sign-in,
+// TradeGlot ID for the Studio: /api/me, /api/auth/sign-out, passkey, email and desktop app sign-in,
 // the Web Push public key (/api/push/public-key)
 // and the account API (/api/account/*, including /api/account/inbox-hint, which the service worker
 // reads after an empty push) and the script library (/api/scripts*) are passed to the tradeglot-id Worker over the optional
@@ -19,7 +19,7 @@ function route(pathname, method) {
   // ID's Web Push public key for price alert notifications (public; 404 push_off until created).
   if (pathname === "/api/push/public-key") return method === "GET" ? "/push/public-key" : null;
   if (
-    /^\/api\/auth\/passkey\/(options|verify)$/.test(pathname) ||
+    /^\/api\/auth\/(passkey\/(options|verify)|desktop\/finish)$/.test(pathname) ||
     pathname === "/api/auth/email/start"
   ) {
     return method === "POST" ? pathname.slice(4) : null;

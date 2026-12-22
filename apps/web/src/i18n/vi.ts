@@ -13,6 +13,7 @@ import { viApprove } from "./vi-approve";
 import { viPartner } from "./vi-partner";
 import { viWatch } from "./vi-watch";
 import { viAppBack } from "./vi-app-back";
+import { viDesktop } from "./vi-desktop";
 import { viCalendar } from "./vi-calendar";
 import { viExport } from "./vi-export";
 import { viLibrary } from "./vi-library";
@@ -31,13 +32,12 @@ export const vi: Record<MessageKey, string> = {
   ...viSymbols,
   ...viWatch,
   ...viAppBack,
+  ...viDesktop,
   ...viCalendar,
   ...viExport,
   ...viLibrary,
   "app.name": "Glot Studio",
   "app.status.beta": "Chạy giấy",
-  "app.status.betaNote":
-    "Chỉ chạy giấy, không có tiền thật. Dự án chỉ lưu trong trình duyệt này: xóa dữ liệu trang web là mất, hãy tải về tệp cần giữ. Backtest dùng dữ liệu mẫu hoặc dữ liệu bạn nhập và không hứa hẹn kết quả tương lai.",
   "role.switch": "Vai làm việc",
   "role.trader": "Trader",
   "role.developer": "Developer",
@@ -150,7 +150,6 @@ export const vi: Record<MessageKey, string> = {
   "engine.failed": "Engine không khởi động được: {reason}",
   "engine.failed.fix": "Hãy build bằng scripts/build-engine.sh, hoặc mở Studio với ?engine=mock.",
   "status.position": "Dòng {line}, Cột {col}",
-  "status.saved": "Đã lưu trong trình duyệt",
   "theme.toggle": "Đổi giao diện sáng/tối",
   "help.docs": "Tài liệu",
   "help.docs.title": "Bài trợ giúp và tài liệu tham khảo ngôn ngữ Glot (mở tradeglot.com)",

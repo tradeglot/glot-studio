@@ -12,6 +12,7 @@ export class Workspace {
   active: string | null = null;
   private listeners: Listener[] = [];
   private editListeners: ((path: string) => void)[] = [];
+  private saveErrorListeners: ((reason: string) => void)[] = [];
   private saveTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
   constructor(
@@ -51,6 +52,26 @@ export class Workspace {
     this.editListeners.push(l);
   }
 
+  /** Called when an edit could not be written to the store (a full or read-only disk). */
+  onSaveError(l: (reason: string) => void): void {
+    this.saveErrorListeners.push(l);
+  }
+
+  /** Takes in files another program changed or deleted; the store has them already. */
+  async takeOutside(changed: ReadonlyMap<string, string>, gone: string[]): Promise<void> {
+    for (const [path, content] of changed) this.files.set(path, content);
+    for (const path of gone) this.files.delete(path);
+    if (this.active && !this.files.has(this.active)) {
+      this.active = [...this.files.keys()][0] ?? null;
+    }
+    await this.engine?.filesChanged([
+      ...[...changed].map(([path, content]) => ({ path, content })),
+      ...gone.map((path) => ({ path, deleted: true as const })),
+    ]);
+    this.emit();
+    for (const path of changed.keys()) for (const l of this.editListeners) l(path);
+  }
+
   open(path: string): void {
     if (!this.files.has(path) || this.active === path) return;
     this.active = path;
@@ -86,7 +107,14 @@ export class Workspace {
     clearTimeout(this.saveTimers.get(path));
     this.saveTimers.set(
       path,
-      setTimeout(() => void this.store.write(path, content), 300),
+      setTimeout(
+        () =>
+          void this.store.write(path, content).catch((e: unknown) => {
+            const reason = e instanceof Error ? e.message : String(e);
+            for (const l of this.saveErrorListeners) l(reason);
+          }),
+        300,
+      ),
     );
     for (const l of this.editListeners) l(path);
   }

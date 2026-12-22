@@ -4,6 +4,7 @@ import { getLang, t, type Lang } from "../i18n";
 import { chooseLang } from "../i18n/sync";
 import { FONT_SIZES, loadPrefs, savePrefs, type EditorPrefs } from "../settings/prefs";
 import { CANDLE_PRESETS, chooseCandles, currentCandles } from "./candles";
+import { desktopSettings } from "../desktop/wire";
 import { h } from "./dom";
 import { openMcpDialog } from "./mcp-dialog";
 
@@ -12,6 +13,7 @@ export interface SettingsHooks {
   theme: () => "dark" | "light";
   setTheme: (mode: "dark" | "light") => void;
   openAi: () => void;
+  project: string;
 }
 
 function row(label: string, control: HTMLElement, hint?: string): HTMLElement {
@@ -123,6 +125,7 @@ export function openSettings(hooks: SettingsHooks): HTMLDialogElement {
           t("mcp.open"),
         ),
       ),
+      desktopSettings(hooks.project),
       h(
         "fieldset",
         {},

@@ -74,6 +74,7 @@ import { GitDialog, syncProject } from "./ui/git-dialog";
 import { startExtensions } from "./ui/extensions-wire";
 import { Workspace } from "./workspace/workspace";
 import { mountCheck } from "./check/controller";
+import { watchDisk } from "./desktop/wire";
 import { mountLibrary } from "./library/mount";
 
 const PROJECT = "default";
@@ -117,12 +118,15 @@ async function main(): Promise<void> {
   const store = shared ? new MemoryStore() : await openStore(PROJECT);
   const ws = new Workspace(`browser://${PROJECT}`, store, engine?.client ?? null);
   await ws.load(shared ?? undefined);
-  status.set({ storage: store.kind === "opfs" ? t("status.saved") : "" });
+  const saved = { opfs: t("status.saved"), disk: t("desktop.saved"), memory: "" };
+  status.set({ storage: saved[store.kind] });
+  ws.onSaveError((reason) => showError(t("desktop.saveFailed", { reason })));
   if (shared) layout.banner.after(sharedBanner(shared, PROJECT));
   void mountRecordsNotice(layout.banner);
 
   const editor = new CodeEditor(layout.editor, ws, (line, col) => status.set({ line, col }));
   editor.setTheme(theme);
+  watchDisk(store, ws, (path, content) => editor.setContent(path, content));
   // Read only for a shared link and on a phone (`ui/phone.ts`).
   const setReadOnly = (phone: boolean) =>
     editor.editor.updateOptions({
@@ -416,7 +420,13 @@ function mountHeaderActions(
         class: "btn btn-ghost",
         "data-action": "settings",
         onclick: () =>
-          openSettings({ applyEditor: (p) => editor.applyPrefs(p), theme, setTheme, openAi }),
+          openSettings({
+            applyEditor: (p) => editor.applyPrefs(p),
+            theme,
+            setTheme,
+            openAi,
+            project: PROJECT,
+          }),
       },
       t("settings.title"),
     ),
