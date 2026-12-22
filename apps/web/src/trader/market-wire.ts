@@ -11,6 +11,12 @@ import { MarketTable } from "../ui/market/table";
 import { mountWatchScores } from "../ui/market/watch-scores";
 import { symbolEntries } from "../ui/trader-bar";
 import { mountWatchlist, type Watchlist } from "../ui/watchlist";
+import { WATCH_LIMIT } from "../ui/watchlist-model";
+import { loadAccount } from "../account/account";
+import { accountApi } from "../account/api";
+import { liveChoices } from "./inbox-wire";
+import { safeStorage } from "./portfolio-wire";
+import { WatchSync } from "./watch-sync";
 import type { Trader } from "./mount";
 import { paperSymbol } from "./paper-session";
 import { ScoreFeed } from "./score-feed";
@@ -19,6 +25,16 @@ export interface MarketWiring {
   feed: ScoreFeed;
   table: MarketTable;
   watchlist: Watchlist;
+}
+
+/** Signed in: the same watch list on the phone app and here. */
+async function shareWatchlist(list: Watchlist, ready: Promise<void>): Promise<void> {
+  const me = await loadAccount().catch(() => null);
+  if (!me?.user) return;
+  await ready;
+  const sync = new WatchSync(list, accountApi, liveChoices, safeStorage(), WATCH_LIMIT);
+  window.addEventListener("focus", () => void sync.sync());
+  await sync.start();
 }
 
 const traderRole = () => document.body.dataset.role === "trader";
@@ -96,6 +112,7 @@ export function wireMarket(w: {
   trader.inbox.alerts.subscribe(() => table.render());
 
   void chart.marketsReady.then(() => feed.start(traderRole));
+  void shareWatchlist(watchlist, chart.marketsReady);
   new MutationObserver(() => {
     if (traderRole() && feed.status === "loading") void feed.refresh();
     if (!traderRole()) table.close();

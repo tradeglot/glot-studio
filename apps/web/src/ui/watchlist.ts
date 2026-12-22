@@ -59,6 +59,8 @@ export class Watchlist {
   private dragFrom = -1;
   /** Called after the rows are drawn again (partner scores, `ui/market/watch-scores.ts`). */
   onRender: () => void = () => undefined;
+  /** Called after the person changes the list (`trader/watch-sync.ts`). */
+  onChange: () => void = () => undefined;
 
   constructor(
     private readonly host: HTMLElement,
@@ -197,6 +199,7 @@ export class Watchlist {
     this.saved = true;
     saveList(next);
     this.render();
+    this.onChange();
     if (focus) this.rows.get(focus.value)?.row.querySelector<HTMLElement>(focus.cls)?.focus();
   }
 
@@ -220,6 +223,19 @@ export class Watchlist {
   /** Values in the list, in order. */
   get values(): readonly string[] {
     return this.list;
+  }
+
+  /** The person's own list, or null while it still is the default one. */
+  own(): readonly string[] | null {
+    return this.saved ? this.list : null;
+  }
+
+  /** Shows the list as joined with the account's; not a change by the person. */
+  adopt(values: string[]): void {
+    this.list = values;
+    this.saved = true;
+    saveList(values);
+    this.render();
   }
 
   /** Removes a row; `focus` false keeps the focus where it is (the market table's star). */

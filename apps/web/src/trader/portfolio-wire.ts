@@ -88,7 +88,7 @@ export function wirePortfolio(deps: {
   return { sync };
 }
 
-function safeStorage(): Storage | null {
+export function safeStorage(): Storage | null {
   try {
     return localStorage;
   } catch {

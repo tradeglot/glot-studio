@@ -155,6 +155,22 @@ export class AlertBook {
     this.save();
   }
 
+  /** Takes an alert made on another device (its copy in TradeGlot ID is `serverId`). */
+  adopt(n: NewAlert & { serverId: string; created: number }): void {
+    const a = normalize({ ...n, id: n.serverId, note: n.note ?? "", hit: null } as PriceAlert);
+    this.alerts = [a, ...this.alerts].slice(0, ALERTS_MAX);
+    this.save();
+  }
+
+  /** The server saw the price cross while this Studio was closed. */
+  markHit(id: string, at: number): void {
+    const a = this.alerts.find((x) => x.id === id);
+    if (!a?.active) return;
+    a.active = false;
+    a.hit = at;
+    this.save();
+  }
+
   /** Records the alert's copy in TradeGlot ID (`null`: this browser only). */
   setServerId(id: string, serverId: string | null): void {
     const a = this.alerts.find((x) => x.id === id);

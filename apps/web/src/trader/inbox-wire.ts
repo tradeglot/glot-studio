@@ -51,7 +51,7 @@ export interface InboxWiring {
   newAlert: (value: string | null) => void;
 }
 
-function liveChoices(): { value: string; symbol: string; label: string }[] {
+export function liveChoices(): { value: string; symbol: string; label: string }[] {
   const all = [...referenceMarkets, ...directMarkets()];
   const count = new Map<string, number>();
   for (const m of all)
@@ -151,7 +151,11 @@ export function wireInbox(w: {
   void loadAccount()
     .then((me) => {
       if (!me.user) return;
-      void new ServerAlerts(alerts, accountApi, scaleOf).start();
+      const valueOf = (symbol: string) =>
+        liveChoices().find((m) => m.symbol === symbol)?.value ?? null;
+      const mirror = new ServerAlerts(alerts, accountApi, scaleOf, valueOf);
+      void w.chart.marketsReady.then(() => mirror.start());
+      window.addEventListener("focus", () => void mirror.pull());
       void pushSwitch.show();
       void readAccount(inbox);
       setInterval(() => void readAccount(inbox), POLL_MS);

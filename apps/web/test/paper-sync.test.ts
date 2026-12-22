@@ -121,7 +121,7 @@ describe("PaperSync", () => {
     expect(id.journal).toHaveLength(2);
   });
 
-  it("last writer wins on a conflict and keeps going", async () => {
+  it("orders made on two devices are both kept, and a stop hit on both counts once", async () => {
     const id = new FakeId();
     const a = setup(id);
     await a.sync.start();
@@ -129,10 +129,90 @@ describe("PaperSync", () => {
     await b.sync.start();
     b.account.place(order);
     await b.sync.sync();
+    a.t.now += 5;
     a.account.place({ ...order, lots: 0.15 });
     await a.sync.sync();
-    expect(id.state?.positions.map((p) => p.lots)).toEqual([0.15]);
+    await b.sync.sync();
+    expect(id.state?.positions.map((p) => p.lots).sort()).toEqual([0.1, 0.15]);
+    expect(new Set(id.state?.positions.map((p) => p.id)).size).toBe(2);
+    for (const d of [a, b])
+      d.account.onQuote("XAUUSD", { bid: 1995, ask: 1995, last: 1995, at: 1 });
+    await a.sync.sync();
+    await b.sync.sync();
+    await a.sync.sync();
+    for (const d of [a, b]) {
+      expect(d.account.state().balance).toBe(9875);
+      expect(d.account.state().history).toHaveLength(2);
+    }
+  });
+
+  it("keeps what a bot or the phone adds to an order", async () => {
+    const id = new FakeId();
+    const a = setup(id);
+    await a.sync.start();
+    a.account.place({ ...order, type: "limit", price: 1998 });
+    await a.sync.sync();
+    Object.assign(id.state!.pending[0]!, { uid: "phone1" });
+    id.updatedAt = ++id.clock;
+    await a.sync.sync();
+    a.account.onQuote("XAUUSD", { bid: 1998, ask: 1998, last: 1998, at: 1 });
+    await a.sync.sync();
+    expect(id.state!.pending).toEqual([]);
+    expect(id.state!.positions[0]).toMatchObject({ uid: "phone1", entry: 1998 });
+    expect(id.state!.positions[0]).not.toHaveProperty("placedAt");
+  });
+
+  it("a save whose answer is lost does not double the order", async () => {
+    const id = new FakeId();
+    const a = setup(id);
+    await a.sync.start();
+    a.account.place(order);
+    const api = id.api;
+    let lose = true;
+    id.api = async (path, init) => {
+      const r = await api(path, init as never);
+      if (init?.method === "PUT" && lose) throw ((lose = false), new TypeError("answer lost"));
+      return r as never;
+    };
+    (a.sync as unknown as { deps: { api: unknown } }).deps.api = id.api;
+    await a.sync.sync();
+    expect(a.sync.status).toBe("error");
+    await a.sync.sync();
     expect(a.sync.status).toBe("synced");
+    expect(id.state?.positions).toHaveLength(1);
+  });
+
+  it("nothing new writes nothing; a reset elsewhere resets here", async () => {
+    const id = new FakeId();
+    const a = setup(id);
+    await a.sync.start();
+    a.account.place(order);
+    await a.sync.sync();
+    id.calls = [];
+    await a.sync.sync();
+    expect(id.calls).toEqual(["GET account/paper"]);
+    id.state = null;
+    id.updatedAt = null;
+    await a.sync.sync();
+    expect(a.account.state().positions).toEqual([]);
+    expect(a.account.state().balance).toBe(10000);
+  });
+
+  it("a browser that synced before joining existed takes a newer copy as it is", async () => {
+    const id = new FakeId();
+    const a = setup(id);
+    await a.sync.start();
+    a.account.place(order);
+    await a.sync.sync();
+    const old = setup(id);
+    old.account.restore(id.state!);
+    old.storage.setItem(SYNC_KEY, JSON.stringify({ base: 1, posted: 9 }));
+    const again = new PaperSync(old.account, {
+      ...(old.sync as unknown as { deps: ConstructorParameters<typeof PaperSync>[1] }).deps,
+    });
+    await again.start();
+    expect(old.account.state().positions).toHaveLength(1);
+    expect(id.state?.positions).toHaveLength(1);
   });
 
   it("an unreachable ID shows an error, never throws", async () => {
