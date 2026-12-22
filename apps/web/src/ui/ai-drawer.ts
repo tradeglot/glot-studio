@@ -7,6 +7,7 @@ import type { ProposedEdit, ToolRunner } from "../ai/tools";
 import { t, type MessageKey } from "../i18n";
 import { diffCard, type DiffOutcome } from "./ai-diff";
 import { AiDock } from "./ai-dock";
+import { mountAiMcp } from "./ai-mcp";
 import { AiSetup } from "./ai-setup";
 import { clear, h } from "./dom";
 import { isPhone } from "./phone";
@@ -106,6 +107,7 @@ export class AiDrawer {
         h("div", { class: "ai-head-actions" }, minimize, close),
       ),
       this.setup,
+      mountAiMcp(),
       h("p", { class: "ai-limits muted" }, t("ai.limits")),
       this.log,
       chipRow,

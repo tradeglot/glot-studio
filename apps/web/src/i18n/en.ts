@@ -1,5 +1,6 @@
 // English source strings (brand skill §5: English source, other languages via localization).
 import { enSymbols } from "./en-symbols";
+import { enAiServers } from "./en-ai-servers";
 import { enDrawings } from "./en-drawings";
 import { enChartTools } from "./en-chart-tools";
 import { enTrader } from "./en-trader";
@@ -16,6 +17,7 @@ import { enLibrary } from "./en-library";
 
 export const en = {
   ...enDrawings,
+  ...enAiServers,
   ...enChartTools,
   ...enTrader,
   ...enPortfolio,
@@ -742,14 +744,6 @@ export const en = {
   "ai.key.forget": "Forget key",
   "ai.key.note":
     "Stored encrypted in this browser and sent only to {provider}; if the browser blocks the provider, the request passes once through the Studio relay, which stores nothing. Requests are billed to your {provider} account.",
-  "ai.local.url": "Server address",
-  "ai.local.badUrl": "Enter an http or https address, for example http://localhost:11434/v1.",
-  "ai.local.keyOptional": "API key (optional)",
-  "ai.local.found": "Connected: {count} models on this server.",
-  "ai.local.unreachable":
-    "Cannot reach {url}. Check that the server is running and allows this site.",
-  "ai.local.note":
-    "Runs on your own computer or server: messages and the code the assistant reads go only to this address, never to TradeGlot. Works with any OpenAI-compatible server (Ollama, LM Studio, vLLM, llama.cpp). Ollama must allow this site: set OLLAMA_ORIGINS to {origin}. Pick a model that supports tool calls for edits and backtests.",
   "ai.key.needed": "Add an API key first.",
   "ai.limits":
     "Can: compile, test, backtest, explain, propose edits. Cannot: publish, trade live, place orders, read account data. Every change is a diff you accept or reject.",

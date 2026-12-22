@@ -105,6 +105,29 @@
 .ai-setup small a {
   color: var(--tg-text-accent);
 }
+.ai-mcp {
+  font-size: 12px;
+}
+.ai-mcp summary {
+  cursor: pointer;
+}
+.ai-mcp[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ai-mcp-config {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: var(--tg-font-mono);
+  font-size: 12px;
+}
+.ai-mcp-status p {
+  margin: 0;
+}
+.ai-mcp-error {
+  color: var(--tg-down);
+}
 .ai-limits {
   margin: 0;
   font-size: 12px;

@@ -1,6 +1,7 @@
 // Vietnamese UI copy (user-facing only; CLAUDE.md "Documentation language").
 import type { MessageKey } from "./en";
 import { viSymbols } from "./vi-symbols";
+import { viAiServers } from "./vi-ai-servers";
 import { viDrawings } from "./vi-drawings";
 import { viChartTools } from "./vi-chart-tools";
 import { viTrader } from "./vi-trader";
@@ -17,6 +18,7 @@ import { viLibrary } from "./vi-library";
 
 export const vi: Record<MessageKey, string> = {
   ...viDrawings,
+  ...viAiServers,
   ...viChartTools,
   ...viTrader,
   ...viPortfolio,
@@ -748,14 +750,6 @@ export const vi: Record<MessageKey, string> = {
   "ai.key.forget": "Xoá khoá",
   "ai.key.note":
     "Mã hoá và lưu trong trình duyệt này, chỉ gửi tới {provider}. Nếu trình duyệt chặn nhà cung cấp, yêu cầu sẽ đi qua bộ chuyển tiếp của Studio, nơi không lưu gì. Chi phí tính vào tài khoản {provider} của bạn.",
-  "ai.local.url": "Địa chỉ máy chủ",
-  "ai.local.badUrl": "Nhập địa chỉ http hoặc https, ví dụ http://localhost:11434/v1.",
-  "ai.local.keyOptional": "Khoá API (không bắt buộc)",
-  "ai.local.found": "Đã kết nối: máy chủ có {count} mô hình.",
-  "ai.local.unreachable":
-    "Không kết nối được {url}. Hãy kiểm tra máy chủ đang chạy và cho phép trang này.",
-  "ai.local.note":
-    "Chạy trên máy tính hoặc máy chủ của bạn: tin nhắn và mã trợ lý đọc chỉ gửi tới địa chỉ này, không gửi tới TradeGlot. Dùng được với mọi máy chủ chuẩn OpenAI (Ollama, LM Studio, vLLM, llama.cpp). Ollama cần cho phép trang này: đặt OLLAMA_ORIGINS thành {origin}. Chọn mô hình hỗ trợ gọi công cụ để sửa mã và chạy backtest.",
   "ai.key.needed": "Hãy nhập khoá API trước.",
   "ai.limits":
     "Được: biên dịch, kiểm thử, backtest, giải thích, đề xuất sửa. Không được: xuất bản, giao dịch thật, đặt lệnh, đọc dữ liệu tài khoản. Mọi thay đổi là một bản diff bạn chấp nhận hoặc từ chối.",

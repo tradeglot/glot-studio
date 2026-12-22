@@ -49,7 +49,7 @@ Dependencies go one way; a package never imports `apps/web`.
 - The engine is closed: this repository never contains engine code or binaries (`node scripts/fetch-engine.mjs` downloads the pinned build after its license); it talks to the engine only through the Engine Protocol.
 - Public repository: no partner names, internal paths, decision numbers or plan details (`python3 scripts/check_public.py`). The AI analytics partner's id and name come from `/api/config` (`apps/web/src/partner.ts`); write `{partner}` in UI strings.
 - Brand: `tradeglot/skills/tradeglot-brand/SKILL.md`. Colors only through `--tg-*` tokens (`apps/web/src/styles/tokens.css` is a copy of `brand/tokens.css`); gold only for real money, teal only for paper; errors and warnings in sell orange.
-- Real money only where the per-country switch is on, always with a gold label and a confirmation step; AI changes always show as a diff with Accept / Reject; AI never places orders; the AI panel calls glot-mcp tools only (no trading tools).
+- Real money only where the per-country switch is on, always with a gold label and a confirmation step; AI changes always show as a diff with Accept / Reject; AI never places orders; the AI panel calls glot-mcp tools and read-only tools of MCP servers the user adds (`apps/web/src/ai/mcp-tools.ts` refuses anything that could trade, move money, deploy or change accounts).
 - UI strings: English source in `apps/web/src/i18n/en.ts`, Vietnamese in `vi.ts`; same keys.
 - Files under 400 lines (CI warns above 800); functions under ~80 lines.
 - Update a `CLAUDE.md` in the same pull request that makes it stale.
