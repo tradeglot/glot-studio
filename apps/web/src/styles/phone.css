@@ -130,3 +130,23 @@
   font-size: 12px;
   color: var(--tg-muted);
 }
+
+/* Way back to the phone app (ui/app-back.ts) */
+.app-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--tg-surface2);
+  border-bottom: 1px solid var(--tg-border);
+}
+.app-back a {
+  flex: 1;
+  justify-content: center;
+  text-align: center;
+}
+.app-back a,
+.app-back button {
+  min-height: 40px;
+  min-width: 40px;
+}

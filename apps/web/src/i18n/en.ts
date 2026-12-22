@@ -11,6 +11,7 @@ import { enAuto } from "./en-auto";
 import { enApprove } from "./en-approve";
 import { enPartner } from "./en-partner";
 import { enWatch } from "./en-watch";
+import { enAppBack } from "./en-app-back";
 import { enCalendar } from "./en-calendar";
 import { enExport } from "./en-export";
 import { enLibrary } from "./en-library";
@@ -28,6 +29,7 @@ export const en = {
   ...enPartner,
   ...enSymbols,
   ...enWatch,
+  ...enAppBack,
   ...enCalendar,
   ...enExport,
   ...enLibrary,

@@ -68,6 +68,7 @@ import { decodeShare } from "./workspace/share";
 import { openShareDialog, sharedBanner } from "./ui/share";
 import { mountAccount } from "./ui/account-menu";
 import { mountRecordsNotice } from "./ui/records-notice";
+import { mountAppBack } from "./ui/app-back";
 import { openPackDialog, pickPackage } from "./ui/package-dialog";
 import { GitDialog, syncProject } from "./ui/git-dialog";
 import { startExtensions } from "./ui/extensions-wire";
@@ -88,6 +89,7 @@ async function main(): Promise<void> {
   const theme = loadTheme();
   const layout = buildLayout();
   document.querySelector("#app")!.append(layout.root);
+  mountAppBack(layout.root.querySelector<HTMLElement>("header")!);
   const status = new StatusBar(layout.status);
   const output = new OutputView();
   const panel = new Panel(layout.panelTabs, layout.panelBody);
