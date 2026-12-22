@@ -300,3 +300,33 @@
   font-family: var(--tg-font-mono);
   font-size: 12px;
 }
+
+/* MT5 terminals (GlotLink) */
+.ac-mt5-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.ac-mt5-key[hidden] {
+  display: none;
+}
+.ac-mt5-key code {
+  overflow-wrap: anywhere;
+  font-family: var(--tg-font-mono);
+}
+.ac-mt5-dialog {
+  width: min(760px, calc(100vw - 32px));
+}
+.ac-mt5-scroll {
+  overflow-x: auto;
+}
+.ac-mt5-dialog td[data-dir="up"] {
+  color: var(--tg-market-up-text);
+}
+.ac-mt5-dialog td[data-dir="down"] {
+  color: var(--tg-market-down-text);
+}
+.ac-venue-body .ac-steps a {
+  color: var(--tg-text-accent);
+}

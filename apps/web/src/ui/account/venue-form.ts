@@ -18,6 +18,7 @@ import {
 import { h } from "../dom";
 import { partnerId } from "../../partner";
 import { AlertPanel } from "./alert-panel";
+import { terminalPanel } from "./terminal";
 
 export interface PanelDeps {
   data: AccountData;
@@ -282,5 +283,6 @@ export function venuePanel(entry: CatalogEntry, deps: PanelDeps): HTMLElement[] 
         t("acct.conn.open"),
       ),
     );
-  return textPanel(entry.name, t(entry.how === "ea" ? "acct.ea.text" : "acct.broker.text"));
+  if (entry.how === "ea") return [heading(entry.name), terminalPanel({ saved: deps.saved })];
+  return textPanel(entry.name, t("acct.broker.text"));
 }
