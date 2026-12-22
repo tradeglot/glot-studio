@@ -1,8 +1,27 @@
+import { createServer, type AddressInfo } from "node:net";
+
 import { defineConfig } from "@playwright/test";
 
 // E2E_ENGINE=mock (default, CI) runs against the mock engine; E2E_ENGINE=wasm against the real
 // engine built with scripts/build-engine.sh.
 const engine = process.env.E2E_ENGINE ?? "mock";
+
+/** Asks the system for a port nothing is listening on. */
+function freePort(): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const probe = createServer().once("error", reject);
+    probe.listen(0, "localhost", () => {
+      const { port } = probe.address() as AddressInfo;
+      probe.close(() => resolve(String(port)));
+    });
+  });
+}
+
+// A new port per run, so a preview server left behind by a cancelled run cannot block the next
+// one; `--bypass-lock` below is for the same case, as Vite otherwise refuses a second preview of
+// one project on any port. Playwright loads this file again in every worker; the variable gives
+// them the same port.
+const port = (process.env.E2E_PORT ??= await freePort());
 
 export default defineConfig({
   testDir: "e2e",
@@ -10,7 +29,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? "github" : "line",
   use: {
-    baseURL: `http://localhost:4173/?engine=${engine}`,
+    baseURL: `http://localhost:${port}/?engine=${engine}`,
     trace: "off",
     launchOptions: process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
   },
@@ -23,10 +42,10 @@ export default defineConfig({
     { name: "perf", testMatch: /perf\.spec\.ts/, dependencies: ["e2e"] },
   ],
   webServer: {
-    command: "pnpm build && pnpm preview --strictPort",
+    command: `pnpm build && pnpm preview --strictPort --bypass-lock --port ${port}`,
     // A made-up AI analytics partner, answered at /api/config by vite.config.ts.
     env: { STUDIO_PARTNER: "acme:Acme" },
-    port: 4173,
+    port: Number(port),
     reuseExistingServer: false,
     timeout: 120_000,
   },
