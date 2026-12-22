@@ -1,7 +1,7 @@
 // TradeGlot ID for the Studio: /api/me, /api/auth/sign-out, passkey and email sign-in,
 // the Web Push public key (/api/push/public-key)
 // and the account API (/api/account/*, including /api/account/inbox-hint, which the service worker
-// reads after an empty push) are passed to the tradeglot-id Worker over the optional
+// reads after an empty push) and the script library (/api/scripts*) are passed to the tradeglot-id Worker over the optional
 // TRADEGLOT_ID service binding, on the Studio's own origin, so the page needs no cross-origin
 // calls. Only the cookie, origin and content-type headers and the body go along. Without
 // the binding the answer says accounts are off and the Studio shows no sign-in. `/api/me` also
@@ -27,8 +27,15 @@ function route(pathname, method) {
   if (/^\/api\/account\/[\w./-]{1,120}$/.test(pathname) && !pathname.includes("..")) {
     return ["GET", "POST", "PUT", "DELETE"].includes(method) ? pathname.slice(4) : null;
   }
+  // The script library: public listing and pages, the author's own scripts, hosted runs.
+  if (/^\/api\/scripts(\/[\w/-]{1,120})?$/.test(pathname)) {
+    return ["GET", "POST", "PUT", "DELETE"].includes(method) ? pathname.slice(4) : null;
+  }
   return undefined;
 }
+
+/** Calls whose query goes along, such as `/account/hub/assistant_chat?stream=1` or a search. */
+const takesQuery = (target) => /^\/(account\/|scripts(\/|$))/.test(target);
 
 /**
  * Two-letter country of the visitor's network from Cloudflare, a language hint only (used when no
@@ -61,8 +68,7 @@ export async function account(request, env) {
   const hasBody = request.method !== "GET";
   try {
     const res = await env.TRADEGLOT_ID.fetch(
-      // The query goes along for account calls (`/account/hub/assistant_chat?stream=1`).
-      new Request(`${ID_ORIGIN}${target}${target.startsWith("/account/") ? search : ""}`, {
+      new Request(`${ID_ORIGIN}${target}${takesQuery(target) ? search : ""}`, {
         method: request.method,
         headers,
         body: hasBody ? await request.arrayBuffer() : undefined,

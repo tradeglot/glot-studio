@@ -2,6 +2,7 @@
 // chart with all its tools; the others follow its symbol, indicators and drawings, each on its
 // own timeframe (live markets stream it, a price file is joined into it). The crosshair moves on
 // every chart together. The number of charts and the timeframes are remembered in this browser.
+import { isHosted } from "../run/hosted";
 import { GlotChart, type Bar, type ChartData } from "@glot-studio/chart";
 import { TIMEFRAMES, type Timeframe } from "@glot-studio/data-feed";
 import { t } from "../i18n";
@@ -168,7 +169,10 @@ class GridCell {
   /** Runs the shown indicators again after a new candle, an edit, or a while on a forming one. */
   private run(): void {
     if (!this.bars.length) return;
-    const studies = this.panel.studies.current.filter((s) => !s.hidden && !s.error);
+    // Shared scripts with hidden code stay on the main chart: their runs per day are limited.
+    const studies = this.panel.studies.current.filter(
+      (s) => !s.hidden && !s.error && !isHosted(s.path),
+    );
     const last = this.bars[this.bars.length - 1]!;
     const key = JSON.stringify([
       this.data,

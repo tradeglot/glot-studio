@@ -335,7 +335,8 @@ test("sharing switches: all off by default, each change goes to TradeGlot ID", a
 
 test("a sharing switch that cannot be saved turns back", async ({ page }) => {
   await signedIn(page, { shareFails: true });
-  await section(page).locator('[data-share="rules"]').check();
+  // Not check(): the refusal can turn the switch back before check() reads its state.
+  await section(page).locator('[data-share="rules"]').click();
   await expect(section(page).locator(".ac-share-status")).toHaveText(
     "The switch could not be saved. Try again in a minute.",
   );

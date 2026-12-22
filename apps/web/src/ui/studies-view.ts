@@ -2,6 +2,7 @@
 // user pinned. Each row hides, shows its code beside the chart, pins (the edited file) or
 // removes. Pinned files and their hidden state are remembered in localStorage.
 import { t } from "../i18n";
+import { isHosted } from "../run/hosted";
 import { clear, h } from "./dom";
 
 export interface Study {
@@ -35,6 +36,8 @@ const ICONS: Record<string, string> = {
     '<path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><path d="M2.5 13.5l11-11"/>',
   code: '<path d="M5.5 3C4 3 4 4 4 5.5S3 8 2 8c1 0 2 .5 2 2.5S4 13 5.5 13M10.5 3C12 3 12 4 12 5.5S13 8 14 8c-1 0-2 .5-2 2.5s0 2.5-1.5 2.5"/>',
   pin: '<path d="M6 2.5h4l-.5 4 2 2v1h-7v-1l2-2zM8 9.5V14"/>',
+  settings:
+    '<path d="M2 5h7M13 5h1M2 11h1M7 11h7"/><circle cx="11" cy="5" r="2"/><circle cx="5" cy="11" r="2"/>',
   trash: '<path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 9h5.6l.7-9"/>',
 };
 
@@ -74,6 +77,11 @@ export class StudiesView {
   pin(path: string): void {
     if (!this.isPinned(path)) this.pinned.push({ path, hidden: false });
     if (this.dismissed === path) this.dismissed = null;
+    this.save();
+  }
+
+  unpin(path: string): void {
+    this.pinned = this.pinned.filter((p) => p.path !== path);
     this.save();
   }
 
@@ -148,7 +156,9 @@ export class StudiesView {
         btn(r.hidden ? "eyeOff" : "eye", t(r.hidden ? "studies.show" : "studies.hide"), () =>
           this.toggle(r),
         ),
-        btn("code", t("studies.code"), () => this.onCode(r.path)),
+        isHosted(r.path) // the code of a shared script is hidden: its page and inputs instead
+          ? btn("settings", t("library.studySettings"), () => this.onCode(r.path))
+          : btn("code", t("studies.code"), () => this.onCode(r.path)),
         r.live ? btn("pin", t("studies.pin"), () => this.pin(r.path)) : false,
         btn("trash", t("studies.remove"), () => this.remove(r)),
       ),

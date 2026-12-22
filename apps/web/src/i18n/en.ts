@@ -12,6 +12,7 @@ import { enPartner } from "./en-partner";
 import { enWatch } from "./en-watch";
 import { enCalendar } from "./en-calendar";
 import { enExport } from "./en-export";
+import { enLibrary } from "./en-library";
 
 export const en = {
   ...enDrawings,
@@ -27,6 +28,7 @@ export const en = {
   ...enWatch,
   ...enCalendar,
   ...enExport,
+  ...enLibrary,
   "app.name": "Glot Studio",
   "app.status.beta": "Paper trading",
   "app.status.betaNote":

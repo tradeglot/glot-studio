@@ -13,6 +13,7 @@ import { viPartner } from "./vi-partner";
 import { viWatch } from "./vi-watch";
 import { viCalendar } from "./vi-calendar";
 import { viExport } from "./vi-export";
+import { viLibrary } from "./vi-library";
 
 export const vi: Record<MessageKey, string> = {
   ...viDrawings,
@@ -28,6 +29,7 @@ export const vi: Record<MessageKey, string> = {
   ...viWatch,
   ...viCalendar,
   ...viExport,
+  ...viLibrary,
   "app.name": "Glot Studio",
   "app.status.beta": "Chạy giấy",
   "app.status.betaNote":

@@ -221,10 +221,13 @@ console.log("preview worker: ok");
 // Account API pass-through: paths, methods and body reach TradeGlot ID; unknown paths do not.
 {
   const seen = [];
+  const queries = [];
   const idw = {
     TRADEGLOT_ID: {
       fetch: async (r) => {
-        seen.push([r.method, new URL(r.url).pathname, await r.text()]);
+        const { pathname, search } = new URL(r.url);
+        seen.push([r.method, pathname, await r.text()]);
+        queries.push(search);
         return Response.json({ ok: true });
       },
       apiToken: async (t) =>
@@ -255,6 +258,17 @@ console.log("preview worker: ok");
   // Partner strategies for the session form through the hub bridge.
   await worker.fetch(post("/api/account/hub/acme_list_strategies", { arguments: {} }), e);
   assert.deepEqual(seen.at(-1), ["POST", "/account/hub/acme_list_strategies", '{"arguments":{}}']);
+  // The script library: paths and the search query go along, other paths do not.
+  const lib = (path, init) => worker.fetch(new Request(`https://studio.test${path}`, init), e);
+  await lib("/api/scripts?q=ema&page=2");
+  assert.deepEqual(seen.at(-1), ["GET", "/scripts", ""]);
+  assert.equal(queries.at(-1), "?q=ema&page=2");
+  await lib("/api/scripts/ann/ema-cross/source?fork=1");
+  assert.equal(seen.at(-1)[1], "/scripts/ann/ema-cross/source");
+  assert.equal(queries.at(-1), "?fork=1");
+  await lib("/api/scripts/i/abc12345/invites/all", { method: "DELETE" });
+  assert.deepEqual(seen.at(-1).slice(0, 2), ["DELETE", "/scripts/i/abc12345/invites/all"]);
+  assert.equal((await lib("/api/scripts", { method: "PATCH" })).status, 405);
   await worker.fetch(new Request("https://studio.test/api/push/public-key"), e);
   assert.equal(seen.at(-1)[1], "/push/public-key");
   const pkPost = new Request("https://studio.test/api/push/public-key", { method: "POST" });
