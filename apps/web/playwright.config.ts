@@ -18,7 +18,9 @@ function freePort(): Promise<string> {
 }
 
 // A new port per run, so a preview server left behind by a cancelled run cannot block the next
-// one. Playwright loads this file again in every worker; the variable gives them the same port.
+// one; `--bypass-lock` below is for the same case, as Vite otherwise refuses a second preview of
+// one project on any port. Playwright loads this file again in every worker; the variable gives
+// them the same port.
 const port = (process.env.E2E_PORT ??= await freePort());
 
 export default defineConfig({
@@ -40,7 +42,7 @@ export default defineConfig({
     { name: "perf", testMatch: /perf\.spec\.ts/, dependencies: ["e2e"] },
   ],
   webServer: {
-    command: `pnpm build && pnpm preview --strictPort --port ${port}`,
+    command: `pnpm build && pnpm preview --strictPort --bypass-lock --port ${port}`,
     // A made-up AI analytics partner, answered at /api/config by vite.config.ts.
     env: { STUDIO_PARTNER: "acme:Acme" },
     port: Number(port),
