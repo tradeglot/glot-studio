@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   CalendarFeed,
   isPast,
+  isWaiting,
   nextEvent,
   pickEvents,
   timeLeft,
@@ -73,5 +74,34 @@ describe("economic calendar", () => {
     now += 31 * 60_000;
     await feed.refresh();
     expect([feed.status, ids(feed.events)]).toEqual(["error", ["us_cpi"]]);
+  });
+
+  it("shows the last days only when asked", () => {
+    expect(ids(pickEvents(ALL, { all: false, off: [], past: true }, NOW))).toEqual(["old"]);
+  });
+
+  it("drops figures it cannot read, and reads again soon while a fresh release has none", async () => {
+    let now = NOW;
+    const yoy = {
+      id: "yoy",
+      label: "x",
+      unit: "%",
+      actual: null as string | null,
+      previous: "3.7",
+    };
+    const out = { ...early, time: at(13, 9), results: [yoy, { id: "bad", actual: 3 }] };
+    const fetcher = vi.fn(async () => Response.json({ events: [out], sources: [] }));
+    const feed = new CalendarFeed(fetcher as unknown as typeof fetch, () => now);
+    await feed.refresh();
+    expect(feed.events[0]!.results).toEqual([yoy]);
+    now += 3 * 60_000;
+    expect(isWaiting(feed.events[0]!, now)).toBe(true);
+    yoy.actual = "3.4";
+    await feed.refresh();
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    now += 3 * 60_000;
+    expect(isWaiting(feed.events[0]!, now)).toBe(false);
+    await feed.refresh();
+    expect(fetcher).toHaveBeenCalledTimes(2);
   });
 });
