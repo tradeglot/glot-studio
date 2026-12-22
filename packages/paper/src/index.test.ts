@@ -10,6 +10,7 @@ describe("public API", () => {
         "GATE_KEYS",
         "Journal",
         "MAX_EQUITY_DAYS",
+        "mergeAccounts",
         "mergeJournals",
         "OLD_KEY",
         "PaperAccount",

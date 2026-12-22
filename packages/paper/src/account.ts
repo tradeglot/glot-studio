@@ -343,9 +343,12 @@ export class PaperAccount {
 
   #fillPending(o: Pending): void {
     this.#state.pending = this.#state.pending.filter((x) => x !== o);
-    const { id, symbol, side, lots, sl, tp, source, price } = o;
-    const position = { id, symbol, side, lots, sl, tp, source, entry: price };
-    this.#state.positions.push({ ...position, openedAt: this.#clock(), basis: "quote" });
+    // Fields only the server or the phone knows (the bot session, a phone order's mark) stay on it.
+    const { price, ...rest } = o;
+    const p = { ...rest, entry: price, openedAt: this.#clock(), basis: "quote" as const };
+    Reflect.deleteProperty(p, "type");
+    Reflect.deleteProperty(p, "placedAt");
+    this.#state.positions.push(p);
     this.#log(
       { kind: "fill", source: o.source, ...pick(o), ref: o.id },
       `Paper ${o.type} order filled: ${word(o.side)} ${o.lots} ${o.symbol} @ ${price}`,
