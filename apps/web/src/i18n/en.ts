@@ -13,8 +13,10 @@ import { enPartner } from "./en-partner";
 import { enWatch } from "./en-watch";
 import { enAppBack } from "./en-app-back";
 import { enCalendar } from "./en-calendar";
+import { enConvert } from "./en-convert";
 import { enExport } from "./en-export";
 import { enLibrary } from "./en-library";
+import { enProfiler } from "./en-profiler";
 
 export const en = {
   ...enDrawings,
@@ -31,8 +33,10 @@ export const en = {
   ...enWatch,
   ...enAppBack,
   ...enCalendar,
+  ...enConvert,
   ...enExport,
   ...enLibrary,
+  ...enProfiler,
   "app.name": "Glot Studio",
   "app.status.beta": "Paper trading",
   "app.status.betaNote":
@@ -348,27 +352,6 @@ export const en = {
   "panel.debug": "Debug",
   "panel.alerts": "Alerts",
   "panel.profiler": "Profiler",
-  "profiler.run": "Profile",
-  "profiler.data": "Price data",
-  "profiler.empty": "Profile the open file to see how much work each bar, line and function takes.",
-  "profiler.running": "Profiling…",
-  "profiler.bars": "Bars",
-  "profiler.p50": "Steps per bar (median)",
-  "profiler.p95": "Steps per bar (95%)",
-  "profiler.max": "Steps on the busiest bar",
-  "profiler.limit": "Share of the steps-per-bar limit",
-  "profiler.limitText":
-    "Busiest bar uses {pct}% of the {limit} steps-per-bar limit for runs in your browser.",
-  "profiler.spark": "Steps per bar over the run",
-  "profiler.lines": "Most expensive lines",
-  "profiler.functions": "Functions",
-  "profiler.code": "Code",
-  "profiler.steps": "Steps",
-  "profiler.share": "Share",
-  "profiler.function": "Function",
-  "profiler.calls": "Calls",
-  "profiler.note":
-    "Steps are counted operations, the same on every computer, so a profile repeats exactly. Time and memory are not measured yet.",
   "panel.tests": "Tests",
   "tests.runAll": "Run all tests",
   "tests.run": "Run",
@@ -684,38 +667,6 @@ export const en = {
   "errors.report.failed": "Could not send the error report: {error}",
   "ai.fixError": "Fix this error in the open file and propose the change as a diff:",
   "panel.convert": "Conversion",
-  "convert.run": "Convert to Glot",
-  "convert.button": "Import code",
-  "convert.title": "Import Pine, MQL5 or MQL4",
-  "convert.help":
-    "Paste Pine v5 or v6, MQL5 or MQL4 code, or open a .pine, .mq5 or .mq4 file. You review the Glot result side by side with your code before it joins the project.",
-  "convert.openFile": "Open file…",
-  "convert.language": "Language",
-  "convert.detected": "Detected: {language}",
-  "convert.lang.auto": "Detect automatically",
-  "convert.lang.pine": "Pine Script",
-  "convert.lang.mql5": "MQL5",
-  "convert.lang.mql4": "MQL4",
-  "convert.empty": "No conversion yet. Use Import code to convert a Pine, MQL5 or MQL4 script.",
-  "convert.reviewTitle": "Review the conversion",
-  "convert.reviewSummary":
-    "{converted} lines converted, {warnings} warnings, {notConverted} not converted. Pick a line on either side to see its pair.",
-  "convert.accept": "Accept into project",
-  "convert.discard": "Discard",
-  "convert.discarded": "Conversion discarded. Nothing was added to the project.",
-  "convert.sourceLine": "Source line {line}",
-  "convert.logged":
-    "Converted {language} to {file} ({converted} converted, {notConverted} not converted)",
-  "convert.offline": "Code import is not available in this copy of the Studio yet.",
-  "convert.fix.generic":
-    "Check the language: Pine v5 or v6 starts with //@version=5 or 6; MQL5 and MQL4 code has OnTick, OnCalculate or start().",
-  "convert.running": "Converting…",
-  "convert.done":
-    "Converted to {file}: {converted} lines converted, {warnings} warnings, {notConverted} not converted.",
-  "convert.review":
-    "Review the result before you run it: lines marked “not converted” need a manual change. Results of a converted script can differ from TradingView.",
-  "convert.fix.offline":
-    "Converting runs on the TradeGlot conversion service, which this copy cannot reach. Convert with the Mac test build (its launcher runs the converter), then choose 'New file' here and paste the .glot text in.",
   "ai.open": "AI assistant",
   "ai.title": "AI assistant",
   "ai.minimize": "Minimize AI assistant (the conversation is kept)",

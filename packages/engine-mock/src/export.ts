@@ -1,11 +1,12 @@
 // Mock `convert/export` for tests and `?engine=mock`: a few Glot line shapes to Pine-like or
-// MQL5-like text, so the Studio's export dialog can be exercised end to end. Not the real exporter.
+// MQL-like text, so the Studio's export dialog can be exercised end to end. Not the real exporter.
 import type { ExportItem, ExportParams, ExportResult } from "@glot-studio/engine-client";
 
 export function mockExport({ source, target }: ExportParams): ExportResult {
   const pine = target === "pine-v6";
   const out = ["// Exported by the mock engine. Trading involves risk."];
   if (pine) out.push("//@version=6");
+  if (target === "mql4") out.push("#property strict");
   const items: ExportItem[] = [];
   let statements = 0;
   source.split("\n").forEach((raw, i) => {

@@ -88,9 +88,9 @@ export const enAccount = {
   "acct.share.lexicon": "Assistant dictionary",
   "acct.share.lexiconNote": "read only, to understand your words",
   "acct.share.history90d": "History, 90 days",
-  "acct.share.history90dNote": "to evaluate strategies",
+  "acct.share.history90dNote": "to review how you trade",
   "acct.share.foot":
-    "Everything is off until you turn it on. {partner} never receives venue keys or passwords. Turn a switch off and {partner} stops at once.",
+    "Everything is off until you turn it on. Each time you ask {partner} about your account, TradeGlot sends a snapshot of one account, the paper account unless you ask about a real one. {partner} never receives your name, account number, venue keys or passwords. Turn a switch off and {partner} stops at once.",
   "acct.share.needsLink": "Link {partner} first to choose what it may read.",
   "acct.share.failed": "The switch could not be saved. Try again in a minute.",
   "acct.share.listBalance": "balance",
