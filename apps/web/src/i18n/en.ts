@@ -12,6 +12,7 @@ import { enApprove } from "./en-approve";
 import { enPartner } from "./en-partner";
 import { enWatch } from "./en-watch";
 import { enAppBack } from "./en-app-back";
+import { enDesktop } from "./en-desktop";
 import { enCalendar } from "./en-calendar";
 import { enConvert } from "./en-convert";
 import { enExport } from "./en-export";
@@ -32,6 +33,7 @@ export const en = {
   ...enSymbols,
   ...enWatch,
   ...enAppBack,
+  ...enDesktop,
   ...enCalendar,
   ...enConvert,
   ...enExport,
@@ -39,8 +41,6 @@ export const en = {
   ...enProfiler,
   "app.name": "Glot Studio",
   "app.status.beta": "Paper trading",
-  "app.status.betaNote":
-    "Paper trading only, no real money. Your projects are saved only in this browser: clearing site data deletes them, so download files you want to keep. Backtests use sample or imported data and do not promise future results.",
   "role.switch": "Workspace role",
   "role.trader": "Trader",
   "role.developer": "Developer",
@@ -154,7 +154,6 @@ export const en = {
   "engine.failed.fix":
     "Build it with scripts/build-engine.sh, or open the Studio with ?engine=mock.",
   "status.position": "Ln {line}, Col {col}",
-  "status.saved": "Saved in this browser",
   "theme.toggle": "Switch theme",
   "help.docs": "Docs",
   "help.docs.title": "Help articles and the Glot language reference (opens tradeglot.com)",

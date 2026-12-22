@@ -10,10 +10,11 @@ import {
   type AccountState,
 } from "../account/account";
 import { emailSignIn, passkeysSupported, signInWithPasskey } from "../account/passkey";
+import { desktop, desktopSignIn, type Desktop } from "../desktop/bridge";
 import { loadFreeQuota } from "../ai/free";
 import type { Workspace } from "../workspace/workspace";
 import { openAccountPage } from "./account-page";
-import { t, type MessageKey } from "../i18n";
+import { getLang, t, type MessageKey } from "../i18n";
 import { h } from "./dom";
 
 const PROVIDER_LABEL: Record<string, MessageKey> = {
@@ -98,7 +99,37 @@ function extraMethods(state: AccountState, done: () => void): HTMLElement[] {
   return out;
 }
 
+/** The desktop app signs in through the person's own browser: Google refuses web views. */
+function desktopMethod(app: Desktop, done: () => void): HTMLElement[] {
+  const status = h("p", { class: "muted", role: "status" });
+  const start = async () => {
+    status.textContent = t("desktop.signIn.waiting");
+    const result = await desktopSignIn(app, getLang());
+    if (result === "ok") done();
+    else if (status.isConnected) status.textContent = t(RESULT[result]!);
+  };
+  return [
+    h(
+      "button",
+      {
+        class: "btn btn-primary account-provider",
+        type: "button",
+        "data-provider": "browser",
+        onclick: () => void start(),
+      },
+      t("desktop.signIn"),
+    ),
+    h("p", { class: "muted" }, t("desktop.signIn.note")),
+    status,
+  ];
+}
+
 function openSignIn(state: AccountState, done: () => void): void {
+  const app = desktop();
+  const finish = () => {
+    document.querySelector<HTMLDialogElement>("dialog.account-dialog")?.close();
+    done();
+  };
   const buttons = state.providers.map((p) => {
     const href = signInUrl(state, p, location.href);
     return href
@@ -118,11 +149,9 @@ function openSignIn(state: AccountState, done: () => void): void {
         anon: String(state.aiLimits.anon),
       }),
     ),
-    h("div", { class: "account-providers" }, ...buttons),
-    ...extraMethods(state, () => {
-      document.querySelector<HTMLDialogElement>("dialog.account-dialog")?.close();
-      done();
-    }),
+    ...(app
+      ? desktopMethod(app, finish)
+      : [h("div", { class: "account-providers" }, ...buttons), ...extraMethods(state, finish)]),
     h("p", { class: "muted" }, t("account.signIn.privacy")),
   );
 }

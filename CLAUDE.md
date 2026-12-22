@@ -13,8 +13,7 @@ Public contracts it follows: the Glot Engine Protocol (`tradeglot/glot-engine-pr
 | Download the pinned engine               | `node scripts/fetch-engine.mjs` (license prompt; pin and SHA-256 in `engine/engine.lock.json`)      |
 | Test one package                         | `pnpm --filter @glot-studio/engine-client test`                                                     |
 | Test one case                            | `pnpm --filter @glot-studio/glot-language test -t "toMarker"`                                       |
-| End-to-end, mock engine (CI)             | `pnpm e2e`                                                                                          |
-| Browser extension, mock engine (CI)      | `pnpm --filter @glot-studio/extension e2e`; build and package: `apps/extension/README.md`           |
+| End-to-end, mock engine (CI)             | `pnpm e2e`; browser extension: `pnpm --filter @glot-studio/extension e2e`                           |
 | AI drawer without a key                  | open `http://localhost:5173/?engine=mock&ai=mock` (scripted provider)                               |
 | End-to-end, real engine                  | `E2E_ENGINE=wasm pnpm e2e`                                                                          |
 | Serve a build with local Pine conversion | `python3 scripts/serve-local.py --root apps/web/dist --glot path/to/glot`                           |
@@ -22,6 +21,7 @@ Public contracts it follows: the Glot Engine Protocol (`tradeglot/glot-engine-pr
 | Public beta (Cloudflare)                 | `deploy/preview/README.md` (Workers Builds; engine and converter come from TradeGlot's service)     |
 | G4 budgets after a build                 | `node scripts/check-budgets.mjs apps/web/dist` (initial JS ≤ 1.5 MB gzip, engine WASM ≤ 8 MB gzip)  |
 | G4 checks only                           | `cd apps/web && npx playwright test e2e/visual.spec.ts e2e/a11y.spec.ts e2e/perf.spec.ts`           |
+| Desktop app: test, run                   | `cd apps/desktop && cargo test --locked`; `pnpm --filter @glot-studio/desktop dev`                  |
 | Rebuild the extension registry           | `node scripts/build-extensions.mjs` (after changing `extensions/`; CI runs `--check`)               |
 | Brand copy check                         | `python3 ../tradeglot/scripts/brand_check.py apps packages`                                         |
 
@@ -38,6 +38,7 @@ Public contracts it follows: the Glot Engine Protocol (`tradeglot/glot-engine-pr
 | `packages/run`           | Records an indicator run over `debug/dap` and turns it into chart series and objects                                       | chart, engine-client (tests use engine-mock)             |
 | `apps/web`               | The Studio web app: layout, explorer, editor, panels                                                                       | all packages                                             |
 | `apps/extension`         | TradeGlot Lens, the Chrome side panel beside trading sites: chart, indicators, position size, alerts                       | chart, data-feed, engine-client, engine-mock, paper, run |
+| `apps/desktop`           | Desktop app (Tauri 2, Rust): window around the hosted Studio, project files on disk, browser sign-in, notifications        | none                                                     |
 
 Dependencies go one way; a package never imports `apps/web` or `apps/extension`, and the apps never import each other (`apps/extension` reads only the shared `tokens.css`).
 

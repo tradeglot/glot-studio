@@ -1,8 +1,12 @@
 // Project file storage in the browser. OPFS (origin private file system) when available,
-// memory otherwise (private windows, tests). Paths are POSIX-style, relative to the project.
+// memory otherwise (private windows, tests); in the desktop app a folder on the computer
+// (`desktop/disk-store.ts`). Paths are POSIX-style, relative to the project.
+
+import { desktop } from "../desktop/bridge";
+import { DiskStore } from "../desktop/disk-store";
 
 export interface FileStore {
-  readonly kind: "opfs" | "memory";
+  readonly kind: "opfs" | "memory" | "disk";
   list(): Promise<string[]>;
   read(path: string): Promise<string>;
   write(path: string, content: string): Promise<void>;
@@ -86,6 +90,8 @@ export class OpfsStore implements FileStore {
 }
 
 export async function openStore(project: string): Promise<FileStore> {
+  const app = desktop();
+  if (app) return new DiskStore(app, project);
   try {
     if (typeof navigator !== "undefined" && "getDirectory" in (navigator.storage ?? {})) {
       const s = await OpfsStore.open(project);

@@ -1,11 +1,13 @@
 // Browser notifications for the Trader inbox and price alerts. Permission is asked only when the
 // person presses the button; until it is granted nothing is shown outside the page.
+import { desktop } from "../desktop/bridge";
 import { t } from "../i18n";
 import { h } from "./dom";
 
 type State = "on" | "ask" | "blocked" | "none";
 
 function state(): State {
+  if (desktop()) return "on"; // the system asks and keeps the choice
   if (typeof Notification === "undefined") return "none";
   if (Notification.permission === "granted") return "on";
   return Notification.permission === "denied" ? "blocked" : "ask";
@@ -14,6 +16,8 @@ function state(): State {
 /** Shows a notification when the person has granted it; does nothing otherwise. */
 export function notify(title: string, body: string): void {
   if (state() !== "on") return;
+  const app = desktop();
+  if (app) return void app.notify(title, body).catch(() => undefined);
   try {
     new Notification(title, { body, tag: `glot-${title}-${body}` });
   } catch {

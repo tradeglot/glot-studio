@@ -1,5 +1,6 @@
 // Passkeys in the browser (WebAuthn). The server sends options with base64url strings; the
 // browser API wants ArrayBuffers, and the answers go back as base64url again.
+import { desktop } from "../desktop/bridge";
 import { accountApi } from "./api";
 
 const toBytes = (s: string): Uint8Array<ArrayBuffer> => {
@@ -14,8 +15,10 @@ const toB64 = (buf: ArrayBuffer): string => {
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 };
 
+/** The desktop app's web view has passkeys on Windows only; elsewhere they stay in the browser. */
 export const passkeysSupported = (): boolean =>
   typeof window !== "undefined" &&
+  ["windows", undefined].includes(desktop()?.os) &&
   "PublicKeyCredential" in window &&
   Boolean(navigator.credentials);
 
