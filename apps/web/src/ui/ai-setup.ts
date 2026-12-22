@@ -202,7 +202,7 @@ export class AiSetup {
     this.stopQuota = onFreeQuota((q) => {
       if (!count.isConnected) return this.stopQuota();
       count.textContent = quotaText(q);
-      count.dataset.aiQuota = String(q.left);
+      count.dataset.aiQuota = String(q.left ?? "");
     });
     this.el.append(
       count,
@@ -243,10 +243,23 @@ export class AiSetup {
   }
 }
 
-/** "7 of 10 free requests left today, resets at 07:00" in the viewer's time. */
+/** "7 of 10 free requests left today, resets at 07:00" (or the share of tokens used), viewer's time. */
 export function quotaText(q: FreeQuota): string {
-  const at = new Date(q.resetsAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const d = q.resetsAt ? new Date(q.resetsAt) : null;
+  const today = d?.toDateString() === new Date().toDateString();
+  const at =
+    d?.toLocaleString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+      ...(today || q.unit !== "tokens" ? {} : { weekday: "short" }),
+    }) ?? "—";
   if (!q.siteOpen) return t("ai.free.siteUsed", { at });
+  if (q.left === null || q.limit === null) return t("ai.free.noLimit");
+  if (q.unit === "tokens") {
+    if (q.left <= 0) return t("ai.free.tokensUsed", { at });
+    const pct = Math.min(99, Math.round((1 - q.left / q.limit) * 100));
+    return t("ai.free.tokens", { pct: String(pct) });
+  }
   if (q.left <= 0) return t("ai.free.used", { limit: String(q.limit), at });
   return t("ai.free.left", { left: String(q.left), limit: String(q.limit), at });
 }

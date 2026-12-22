@@ -115,7 +115,6 @@ function openSignIn(state: AccountState, done: () => void): void {
       "p",
       {},
       t("account.signIn.why", {
-        free: String(state.aiLimits.free),
         anon: String(state.aiLimits.anon),
       }),
     ),

@@ -7,6 +7,7 @@ import {
   FREE_PER_DAY,
   FreeQuota,
   LIMITS,
+  MinuteBook,
   NEURON_BUDGET,
   QuotaBook,
   neurons,
@@ -130,7 +131,7 @@ assert.equal(site.reason, "site");
 assert.ok(NEURON_BUDGET >= 9 * 1000);
 now += 2 * 3600_000;
 assert.equal((await book.take(anon("fresh"))).ok, true);
-assert.equal((await book.peek({ id: "acct:1", tier: "pro" })).limit, LIMITS.pro);
+assert.equal((await book.peek({ id: "acct:1", tier: "pro" })).limit, null);
 const subj = await quotaSubject(
   new Request("https://x", { headers: { "CF-Connecting-IP": "9.9.9.9" } }),
 );
@@ -142,6 +143,7 @@ assert.equal(subj.tier, "anon");
 const idEnv = {
   TRADEGLOT_ID: {
     session: async (token) => (token === "good" ? { userId: "u1", tier: "free" } : null),
+    assistantUsage: async () => ({ limit: 40_000, left: 39_000, resetsAt: 0 }),
     fetch: async (r) =>
       Response.json({
         path: new URL(r.url).pathname,
@@ -170,7 +172,68 @@ const signedIn = env({ FREE_QUOTA: quotaNs(), ...idEnv });
 const acctPeek = new Request("https://studio.test/api/ai/free/quota", {
   headers: { "CF-Connecting-IP": "1.1.1.1", cookie: "tg_session=good" },
 });
-assert.equal((await (await worker.fetch(acctPeek, signedIn)).json()).quota.limit, LIMITS.free);
+assert.deepEqual((await (await worker.fetch(acctPeek, signedIn)).json()).quota, {
+  unit: "tokens",
+  limit: 40_000,
+  left: 39_000,
+  resetsAt: "1970-01-01T00:00:00.000Z",
+  siteOpen: true,
+});
+{
+  // An account spends its assistant tokens, not a count of requests; used up means refused.
+  let left = 1000;
+  const added = [];
+  const id = {
+    ...idEnv.TRADEGLOT_ID,
+    assistantUsage: async () => ({ limit: 1000, left, resetsAt: null }),
+    addAssistantUsage: async (user, input, output) => {
+      added.push([user, input, output]);
+      left = Math.max(0, left - input - output);
+      return { limit: 1000, left, resetsAt: 0 };
+    },
+    convertLimit: async () => 2,
+  };
+  const AI = {
+    run: async () => ({ choices: [], usage: { prompt_tokens: 700, completion_tokens: 50 } }),
+  };
+  const e = env({ FREE_QUOTA: quotaNs(), TRADEGLOT_ID: id, AI, CONVERT_LIMIT: full });
+  const ask = () => {
+    const r = post("/api/ai/free", msg);
+    r.headers.set("cookie", "tg_session=good");
+    return worker.fetch(r, e);
+  };
+  const first = await ask();
+  assert.equal(first.status, 200);
+  assert.equal((await first.json()).quota.left, 250);
+  assert.deepEqual(added, [["u1", 700, 50]]);
+  assert.equal((await ask()).status, 200);
+  const over = await ask();
+  assert.equal(over.status, 429);
+  assert.match((await over.json()).error.message, /allowance is used up/);
+  assert.equal(added.length, 2);
+  // TradeGlot ID cannot say what is left: the request counts as a visitor's, never as unlimited.
+  id.assistantUsage = async () => {
+    throw new Error("down");
+  };
+  const visitorQuota = (await (await ask()).json()).quota;
+  assert.deepEqual([visitorQuota.unit, visitorQuota.limit], [undefined, FREE_PER_DAY]);
+
+  // Conversions follow the account's plan; without an account, the limit per address.
+  const convert = (cookie) => {
+    const r = post("/api/engine", {});
+    r.headers.set("cookie", cookie);
+    return worker.fetch(r, e);
+  };
+  assert.equal((await convert("tg_session=good")).status, 200);
+  assert.equal((await convert("tg_session=good")).status, 200);
+  assert.equal((await convert("tg_session=good")).status, 429);
+  assert.equal((await convert("a=1")).status, 429); // CONVERT_LIMIT is full here
+  let t = 0;
+  const minutes = new MinuteBook(() => t);
+  assert.deepEqual([minutes.take("a", 1), minutes.take("a", 1)], [true, false]);
+  t = 60_000;
+  assert.equal(minutes.take("a", 1), true);
+}
 
 // /api/me and sign-out go to TradeGlot ID with the cookie; without the binding accounts are off.
 const meReq = new Request("https://studio.test/api/me", { headers: { cookie: "tg_session=good" } });
@@ -215,7 +278,7 @@ console.log("preview worker: ok");
   assert.deepEqual(st.top[0], { id: "acct:a", used: 2 });
   assert.deepEqual(st.tiers, { free: 2, anon: 1 });
   await b.reset("acct:a");
-  assert.equal((await b.peek({ id: "acct:a", tier: "free" })).left, LIMITS.free);
+  assert.equal((await b.peek({ id: "acct:a", tier: "free" })).used, 0);
 }
 
 // Account API pass-through: paths, methods and body reach TradeGlot ID; unknown paths do not.

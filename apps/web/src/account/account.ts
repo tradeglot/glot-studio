@@ -1,5 +1,5 @@
-// TradeGlot ID in the Studio. Signing in is optional: it raises the free AI quota
-// from the per-address limit to the account limit. The session cookie is HttpOnly, so this code
+// TradeGlot ID in the Studio. Signing in is optional: it replaces the
+// free AI drawer's per-address limit with the account's AI allowance. The session cookie is HttpOnly, so this code
 // never sees it; it only asks the Studio's own `/api/me` who is signed in.
 export interface AccountUser {
   id: string;
@@ -19,8 +19,8 @@ export interface AccountState {
   methods: string[];
   /** Origin of the TradeGlot ID service, e.g. https://id.tradeglot.com. */
   signInOrigin: string | null;
-  /** Free AI requests a day by tier, as the Studio's server counts them. */
-  aiLimits: { anon: number; free: number };
+  /** Free AI requests a day without an account, as the Studio's server counts them. */
+  aiLimits: { anon: number };
   /** Two-letter country of the network (Cloudflare), a language hint only; null when unknown. */
   countryHint?: string | null;
 }
@@ -30,7 +30,7 @@ export const ACCOUNTS_OFF: AccountState = {
   providers: [],
   methods: [],
   signInOrigin: null,
-  aiLimits: { anon: 10, free: 20 },
+  aiLimits: { anon: 10 },
 };
 
 /** Asks the Studio's server who is signed in; accounts count as off when anything fails. */

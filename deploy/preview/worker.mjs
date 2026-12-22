@@ -13,6 +13,7 @@
 // /api/config names that the partner (config.mjs) from the Worker's settings.
 import { aiTarget, relayAi } from "./ai-relay.mjs";
 import { account, apiTokenKey, isAccountPath } from "./account.mjs";
+import { convertsUsedUp } from "./account-allowance.mjs";
 import { config } from "./config.mjs";
 import { evaluate } from "./evaluate.mjs";
 import { freeAi, freeQuota } from "./workers-ai.mjs";
@@ -29,10 +30,9 @@ export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
     if (pathname === "/api/engine" && env.CONVERT_LIMIT) {
-      // Public beta: at most CONVERT_LIMIT conversions a minute per visitor address.
-      const key = request.headers.get("CF-Connecting-IP") ?? "unknown";
-      const { success } = await env.CONVERT_LIMIT.limit({ key });
-      if (!success) {
+      // Conversions a minute: what the account's plan allows, else CONVERT_LIMIT per visitor address.
+      const used = await convertsUsedUp(env, request);
+      if (used ?? (await limited(env.CONVERT_LIMIT, request))) {
         return new Response("too many conversions, try again in a minute", {
           status: 429,
           headers: { "Retry-After": "60" },
