@@ -1,8 +1,7 @@
 # @glot-studio/web
 
-The Studio web app . Vite, plain TypeScript and DOM, Monaco.
+The Studio web app. Vite, plain TypeScript and DOM, Monaco. Entry: `src/main.ts` (boot order: layout, engine, workspace, editor, LSP, panels).
 
-- Entry: `src/main.ts` (boot order: layout, engine, workspace, editor, LSP, panels)
 - `engine.ts`: starts the engine worker; `?engine=mock|wasm` or `VITE_ENGINE`; WASM from `VITE_ENGINE_URL` (default `/engine/glot_wasm.wasm`)
 - `workspace/`: browser project (`store.ts` OPFS or memory, `workspace.ts` mirrors files to the engine, `templates.ts` starters, `sample-data.ts` labeled synthetic bars, `import-csv.ts` normalizes TradingView and MetaTrader 5 price exports; button and drop target in `ui/import-prices.ts`)
 - `editor/`: Monaco set-up (`monaco.ts`, `generated/monaco-features.ts` from `scripts/gen-monaco-features.mjs`), models per file, LSP start
