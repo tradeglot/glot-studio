@@ -23,5 +23,7 @@ jobs:
       # End-to-end against the mock engine: the real engine is closed and is
       # tested with this Studio in the engine's CI and locally (E2E_ENGINE=wasm).
       - run: pnpm e2e
+      # TradeGlot Lens, the browser extension, unpacked with the mock engine and scripted prices.
+      - run: pnpm --filter @glot-studio/extension e2e
       - run: node scripts/check-budgets.mjs apps/web/dist
       - run: node deploy/preview/worker-test.mjs

@@ -1,0 +1,7 @@
+{
+  "name": { "message": "TradeGlot Lens" },
+  "description": {
+    "message": "Bảng bên cho trader: chart, chỉ báo Glot, khối lượng theo rủi ro và cảnh báo cho cặp đang xem. Không bao giờ đặt lệnh."
+  },
+  "open": { "message": "Mở TradeGlot Lens" }
+}

@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_name__",
+  "description": "__MSG_description__",
+  "version": "0.1.0",
+  "default_locale": "en",
+  "minimum_chrome_version": "120",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "__MSG_open__",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png" }
+  },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "side_panel": { "default_path": "panel.html" },
+  "permissions": ["sidePanel", "activeTab", "storage", "alarms", "notifications"],
+  "host_permissions": ["https://studio-preview.tradeglot.com/api/feed/*"],
+  "optional_host_permissions": [
+    "https://*.tradingview.com/*",
+    "https://www.binance.com/*",
+    "https://www.bybit.com/*",
+    "https://www.okx.com/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://studio-preview.tradeglot.com wss://studio-preview.tradeglot.com https://data-api.binance.vision wss://data-stream.binance.vision; object-src 'none'; frame-src 'none'"
+  }
+}

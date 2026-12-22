@@ -13,6 +13,7 @@ import {
   BAR_TIMEFRAMES,
   fileEntry,
   isSearchShortcut,
+  linkedPick,
   loadPick,
   marketEntry,
   savePick,
@@ -166,9 +167,13 @@ export function mountTraderBar(
   ws.onChange(show);
   show();
   void chart.marketsReady.then(() => {
-    const saved = loadPick();
-    const known = entries().find((e) => e.value === saved.data);
-    if (known) chart.selectData(known.value, saved.timeframe ?? undefined);
+    const find = (p: { data: string | null } | null) =>
+      entries().find((e) => e.value === p?.data && p.data !== null);
+    const linked = linkedPick(location.search, LIVE_PREFIX);
+    if (linked) dropLink();
+    const wanted = find(linked) ? linked! : loadPick();
+    const known = find(wanted);
+    if (known) chart.selectData(known.value, wanted.timeframe ?? undefined);
     else show();
   });
 
@@ -186,6 +191,14 @@ export function mountTraderBar(
     true,
   );
   return { setActions: (a) => (handlers = a), setCommand: (c) => (commands = c) };
+}
+
+/** Takes the linked market off the address, so a reload keeps what the person chose since. */
+function dropLink(): void {
+  const url = new URL(location.href);
+  url.searchParams.delete("market");
+  url.searchParams.delete("tf");
+  history.replaceState(history.state, "", url);
 }
 
 /** The centered Ctrl/Cmd+K dialog around a second search box. */

@@ -11,4 +11,4 @@ Read-only market-data adapters for live charts . TypeScript binding of the adapt
 - Rules: venue feeds are called from the viewer's browser only, never through a TradeGlot server (`redistribute: false`); only the reference price comes from TradeGlot, and only for venues the relay has cleared; prices never pass through floats except for drawing; adding a source = one adapter file + recorded-shape tests in `test/`; paid or keyed providers need the owner's approval first
 - Not yet: tick streams and the shared bar builder (engine), Engine Protocol `feed/*`, user-key providers, MT5 terminal feed
 - Test: `pnpm --filter @glot-studio/data-feed test` (no network: recorded shapes and fakes)
-- Depends on: nothing. Used by: apps/web.
+- Depends on: nothing. Used by: apps/web, apps/extension.

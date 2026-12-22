@@ -14,6 +14,7 @@ Public contracts it follows: the Glot Engine Protocol (`tradeglot/glot-engine-pr
 | Test one package                         | `pnpm --filter @glot-studio/engine-client test`                                                     |
 | Test one case                            | `pnpm --filter @glot-studio/glot-language test -t "toMarker"`                                       |
 | End-to-end, mock engine (CI)             | `pnpm e2e`                                                                                          |
+| Browser extension, mock engine (CI)      | `pnpm --filter @glot-studio/extension e2e`; build and package: `apps/extension/README.md`           |
 | AI drawer without a key                  | open `http://localhost:5173/?engine=mock&ai=mock` (scripted provider)                               |
 | End-to-end, real engine                  | `E2E_ENGINE=wasm pnpm e2e`                                                                          |
 | Serve a build with local Pine conversion | `python3 scripts/serve-local.py --root apps/web/dist --glot path/to/glot`                           |
@@ -26,17 +27,19 @@ Public contracts it follows: the Glot Engine Protocol (`tradeglot/glot-engine-pr
 
 ## Module map
 
-| Package                  | Responsibility                                                                                                             | May depend on        |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| `packages/engine-client` | Engine Protocol 1.0 client, postMessage transport, WASM host and worker                                                    | none                 |
-| `packages/engine-mock`   | Mock engine (G1 shapes) for tests and `?engine=mock`                                                                       | engine-client        |
-| `packages/chart`         | Canvas chart (candles, plot lines, trade marks, attribution on by default); stand-in until glot-charts exists              | none                 |
-| `packages/data-feed`     | Read-only market-data adapters (Binance, Kraken, TradeGlot reference), `LiveFeed`                                          | none                 |
-| `packages/paper`         | Paper trading account: one risk gate for every order draft, fills on quotes, append-only journal; no venue or broker calls | none                 |
-| `packages/glot-language` | Monaco language, themes, LSP bridge over `lsp/message`                                                                     | monaco-editor (peer) |
-| `apps/web`               | The Studio web app: layout, explorer, editor, panels                                                                       | all packages         |
+| Package                  | Responsibility                                                                                                             | May depend on                                            |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `packages/engine-client` | Engine Protocol 1.0 client, postMessage transport, WASM host and worker                                                    | none                                                     |
+| `packages/engine-mock`   | Mock engine (G1 shapes) for tests and `?engine=mock`                                                                       | engine-client                                            |
+| `packages/chart`         | Canvas chart (candles, plot lines, trade marks, attribution on by default); stand-in until glot-charts exists              | none                                                     |
+| `packages/data-feed`     | Read-only market-data adapters (Binance, Kraken, TradeGlot reference), `LiveFeed`                                          | none                                                     |
+| `packages/paper`         | Paper trading account: one risk gate for every order draft, fills on quotes, append-only journal; no venue or broker calls | none                                                     |
+| `packages/glot-language` | Monaco language, themes, LSP bridge over `lsp/message`                                                                     | monaco-editor (peer)                                     |
+| `packages/run`           | Records an indicator run over `debug/dap` and turns it into chart series and objects                                       | chart, engine-client (tests use engine-mock)             |
+| `apps/web`               | The Studio web app: layout, explorer, editor, panels                                                                       | all packages                                             |
+| `apps/extension`         | TradeGlot Lens, the Chrome side panel beside trading sites: chart, indicators, position size, alerts                       | chart, data-feed, engine-client, engine-mock, paper, run |
 
-Dependencies go one way; a package never imports `apps/web`.
+Dependencies go one way; a package never imports `apps/web` or `apps/extension`, and the apps never import each other (`apps/extension` reads only the shared `tokens.css`).
 
 ## Read only what the task needs
 

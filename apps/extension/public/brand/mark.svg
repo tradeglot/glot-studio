@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="TradeGlot">
+<path d="M18 5h28a13 13 0 0 1 13 13v17a13 13 0 0 1-13 13H27l-11 9 2-9a13 13 0 0 1-13-13V18A13 13 0 0 1 18 5z" fill="#6D5BFF"/>
+<path d="M20 19l-7 7.5 7 7.5M44 19l7 7.5-7 7.5" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M32 12v29" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="27.5" y="18" width="9" height="15" rx="2" fill="#FFFFFF"/>
+</svg>

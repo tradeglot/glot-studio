@@ -1,0 +1,23 @@
+glot 0.3
+
+/// Volume-weighted average price for each UTC day, with bands one and two volume-weighted
+/// standard deviations away. The line resets at the start of every day.
+///
+/// Category: Volume
+/// Level: Beginner
+/// Features: ta.vwap struct result (basis, upper, lower), the mult argument, fill
+indicator "VWAP bands" (overlay = true)
+
+input inner = 1.0 (title = "Inner band (standard deviations)", min = 0.1)
+input outer = 2.0 (title = "Outer band (standard deviations)", min = 0.1)
+
+let v1 = ta.vwap(hlc3, mult = inner)
+let v2 = ta.vwap(hlc3, mult = outer)
+
+plot(v1.basis, "VWAP", color = color.accent, linewidth = 2)
+let u1 = plot(v1.upper, "upper 1", color = color.down)
+let l1 = plot(v1.lower, "lower 1", color = color.up)
+let u2 = plot(v2.upper, "upper 2", color = color.down)
+let l2 = plot(v2.lower, "lower 2", color = color.up)
+fill(u1, u2, color = color.with_alpha(color.down, 0.08))
+fill(l1, l2, color = color.with_alpha(color.up, 0.08))

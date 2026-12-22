@@ -1,0 +1,43 @@
+glot 0.3
+
+/// Supertrend: an ATR band that follows price and flips sides when the close crosses it.
+/// In an uptrend the line sits below price and only moves up; in a downtrend it sits above
+/// price and only moves down. Built from the formula, step by step.
+///
+/// Category: Trend
+/// Level: Intermediate
+/// Features: var state kept across bars, optional types with na, ??, conditional plots, plotshape
+indicator "Supertrend" (overlay = true)
+
+input atrLen = 10 (title = "ATR length", min = 1)
+input mult = 3.0 (title = "ATR multiplier", min = 0.5, step = 0.1)
+
+let atr = ta.atr(atrLen)
+let prevClose = close[1]
+let basicLong = hl2 - atr * mult     // candidate support line for an uptrend
+let basicShort = hl2 + atr * mult    // candidate resistance line for a downtrend
+
+var longLine: float? = na
+var shortLine: float? = na
+var dir = 1                          // 1 = uptrend, -1 = downtrend
+
+if atr is not na {
+    let lastLong = longLine ?? basicLong
+    let lastShort = shortLine ?? basicShort
+    // A band may only tighten while the previous close stays on its side.
+    longLine = prevClose > lastLong ? math.max(basicLong, lastLong) : basicLong
+    shortLine = prevClose < lastShort ? math.min(basicShort, lastShort) : basicShort
+    if dir == -1 and close > lastShort {
+        dir = 1
+    } else if dir == 1 and close < lastLong {
+        dir = -1
+    }
+}
+
+let flipUp = dir == 1 and dir[1] == -1
+let flipDown = dir == -1 and dir[1] == 1
+
+plot(dir == 1 ? longLine : na, "uptrend line", color = color.up, linewidth = 2, join = false)
+plot(dir == -1 ? shortLine : na, "downtrend line", color = color.down, linewidth = 2, join = false)
+plotshape(flipUp, title = "turns up", shape = triangle_up, at = below_bar, color = color.up)
+plotshape(flipDown, title = "turns down", shape = triangle_down, at = above_bar, color = color.down)

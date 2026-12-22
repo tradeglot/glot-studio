@@ -1,0 +1,25 @@
+glot 0.3
+
+/// Classic floor pivot points from the previous day's high, low and close: the pivot P and
+/// three resistance and support levels.
+///   P = (H + L + C) / 3,  R1 = 2P − L,  S1 = 2P − H,  R2 = P + (H − L),  S2 = P − (H − L),
+///   R3 = H + 2 (P − L),  S3 = L − 2 (H − P)
+///
+/// Category: Levels
+/// Level: Beginner
+/// Features: data.series D1, price arithmetic with distances, step lines
+indicator "Pivot points" (overlay = true)
+
+let day = data.series(symbol, D1)
+let h = day.high
+let l = day.low
+let p = l + ((h - l) + (day.close - l)) / 3    // (H + L + C) / 3, written as a level plus distances
+let range = h - l
+
+plot(h + (p - l) * 2, "R3", color = color.down, style = step)
+plot(p + range, "R2", color = color.down, style = step)
+plot(p + (p - l), "R1", color = color.down, style = step)
+plot(p, "P", color = color.neutral, style = step, linewidth = 2)
+plot(p - (h - p), "S1", color = color.up, style = step)
+plot(p - range, "S2", color = color.up, style = step)
+plot(l - (h - p) * 2, "S3", color = color.up, style = step)

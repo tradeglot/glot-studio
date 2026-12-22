@@ -1,0 +1,19 @@
+glot 0.3
+
+/// Relative Strength Index with overbought and oversold levels, in its own pane.
+///
+/// Category: Momentum
+/// Level: Beginner
+/// Features: separate pane, levels as inputs, plotshape
+indicator "RSI levels"
+
+input len = 14 (title = "Length", min = 2)
+input upper = 70.0 (title = "Overbought", min = 50, max = 100)
+input lower = 30.0 (title = "Oversold", min = 0, max = 50)
+
+let r = ta.rsi(close, len)
+
+plot(r, "rsi")
+plot(upper, "overbought")
+plot(lower, "oversold")
+plotshape(r crosses_under lower, title = "enters oversold", shape = circle, at = bottom)

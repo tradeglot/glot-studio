@@ -4,6 +4,7 @@ import {
   fileEntry,
   filterSymbols,
   isSearchShortcut,
+  linkedPick,
   marketEntry,
   moveActive,
   normalize,
@@ -115,5 +116,16 @@ describe("isSearchShortcut", () => {
     expect(isSearchShortcut(key("K", { metaKey: true }))).toBe(true);
     expect(isSearchShortcut(key("k", {}))).toBe(false);
     expect(isSearchShortcut(key("k", { ctrlKey: true, shiftKey: true }))).toBe(false);
+  });
+});
+
+describe("a market in the address", () => {
+  it("becomes a data picker value and a timeframe", () => {
+    expect(linkedPick("?market=tradeglot%3ATG%3AFX%3AXAUUSD&tf=M15", "live:")).toEqual({
+      data: "live:tradeglot:TG:FX:XAUUSD",
+      timeframe: "M15",
+    });
+    expect(linkedPick("?market=binance:BTCUSDT&tf=W1", "live:")?.timeframe).toBeNull();
+    expect(linkedPick("?engine=mock", "live:")).toBeNull();
   });
 });

@@ -7,4 +7,4 @@ Canvas 2D chart for the Studio: candles, every program display kind the engine r
 - Rules: candles blue up / orange down by default (the app may override `--tg-chart-candle-up/down` with a viewer-chosen preset); colors a program sets are its author's content and are drawn as written (theme names `up`/`down`/`accent`/`neutral`/`text`/`background` map to tokens, so `text` and `background` follow the viewer's light or dark theme), chart chrome uses tokens only; attribution on by default (`attributionLogo: true`); time axis shows UTC; "Sample data" label when given
 - Not yet: WebGL2 renderer, more drawing tools (Fibonacci, text, channels), multiple panes beyond one lower pane
 - Test: `pnpm --filter @glot-studio/chart test`
-- Depends on: nothing. Used by: apps/web.
+- Depends on: nothing. Used by: packages/run, apps/web, apps/extension.

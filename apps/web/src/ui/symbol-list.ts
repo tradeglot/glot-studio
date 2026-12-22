@@ -172,3 +172,19 @@ export function savePick(data: string, timeframe: Timeframe): void {
     // not remembered this time
   }
 }
+
+/**
+ * The market a link asks for: `?market=<source>:<symbol>&tf=<timeframe>`, as the TradeGlot Lens
+ * browser extension opens the Studio. `data` is a data picker value; the caller checks that the
+ * Studio knows it. An unknown timeframe is left out.
+ */
+export function linkedPick(
+  search: string,
+  prefix: string,
+): { data: string; timeframe: Timeframe | null } | null {
+  const q = new URLSearchParams(search);
+  const market = q.get("market");
+  if (!market) return null;
+  const tf = BAR_TIMEFRAMES.find((b) => b.tf === q.get("tf"))?.tf ?? null;
+  return { data: prefix + market, timeframe: tf };
+}

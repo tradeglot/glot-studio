@@ -16,6 +16,7 @@ import { viAppBack } from "./vi-app-back";
 import { viCalendar } from "./vi-calendar";
 import { viExport } from "./vi-export";
 import { viLibrary } from "./vi-library";
+import { viPrices } from "./vi-prices";
 
 export const vi: Record<MessageKey, string> = {
   ...viDrawings,
@@ -34,6 +35,7 @@ export const vi: Record<MessageKey, string> = {
   ...viCalendar,
   ...viExport,
   ...viLibrary,
+  ...viPrices,
   "app.name": "Glot Studio",
   "app.status.beta": "Chạy giấy",
   "app.status.betaNote":
@@ -793,9 +795,4 @@ export const vi: Record<MessageKey, string> = {
   "ai.diff.phoneNote": "Mở trên máy tính để chấp nhận thay đổi này. Bạn có thể từ chối ở đây.",
   "ai.check.ok": "Biên dịch {file}: không có lỗi.",
   "ai.check.failed": "Biên dịch {file}: {count} lỗi. Lỗi đầu: {first}",
-  "prices.import": "Nạp giá (CSV)…",
-  "prices.hint":
-    "Tệp “Export chart data” của TradingView hoặc lịch sử MetaTrader 5. Có thể kéo thả tệp vào đây.",
-  "prices.loaded": "Đã nạp {bars} nến từ {file}. Biểu đồ đang dùng dữ liệu này.",
-  "prices.failed": "Không nạp được {file}: {reason}",
 };

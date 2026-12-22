@@ -1,0 +1,21 @@
+glot 0.3
+
+/// A channel around the close, sized by the Average True Range, and the bar range as a percent of it.
+///
+/// Category: Volatility
+/// Level: Beginner
+/// Features: ta.atr, a user function, handling na
+indicator "ATR channel" (overlay = true)
+
+input len = 14 (title = "ATR length", min = 1)
+input mult = 1.5 (title = "Multiplier", min = 0.1)
+
+let atr = ta.atr(len)
+
+fn range_pct(a: float) -> float {
+    if a is na or a == 0 { na } else { (high - low) / a * 100 }
+}
+
+plot(close + atr * mult, "upper")
+plot(close - atr * mult, "lower")
+plot(range_pct(atr), "range % of ATR")

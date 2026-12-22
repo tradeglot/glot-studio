@@ -10,4 +10,4 @@ Mock Glot engine for tests and for running the Studio without the closed WASM en
 - `lsp.ts`: mock glot-lsp (didOpen/didChange diagnostics, completion, hover; word-based definition, references, rename, trailing-space formatting, the missing `glot 0.3` quick fix); `syntax.ts`: a few fake syntax rules, not the Glot grammar
 - When the real engine gains a method the Studio uses, add the same shape here so CI covers the UI
 - Test: `pnpm --filter @glot-studio/engine-mock test`
-- Depends on: engine-client. Used by: apps/web.
+- Depends on: engine-client. Used by: apps/web, apps/extension, tests of packages/run.

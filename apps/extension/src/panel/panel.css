@@ -1,0 +1,422 @@
+/* The side panel (360 px and wider). Colors only from the shared --tg-* tokens. */
+@import "@fontsource/be-vietnam-pro/latin-400.css";
+@import "@fontsource/be-vietnam-pro/latin-600.css";
+@import "@fontsource/be-vietnam-pro/latin-ext-400.css";
+@import "@fontsource/be-vietnam-pro/latin-ext-600.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-400.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-600.css";
+@import "@fontsource/jetbrains-mono/latin-400.css";
+@import "@fontsource/space-grotesk/latin-700.css";
+@import "../../../web/src/styles/tokens.css";
+
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--tg-surface);
+  color: var(--tg-text);
+  font: 14px/1.45 var(--tg-font-ui);
+}
+#app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+main,
+.sheet {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+p,
+h1,
+h2,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+h1,
+h2 {
+  font-family: var(--tg-font-heading);
+  font-weight: 700;
+}
+h2 {
+  font-size: 15px;
+}
+ul {
+  list-style: none;
+}
+.mono {
+  font-family: var(--tg-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.muted {
+  color: var(--tg-muted);
+  font-size: 12px;
+}
+.problem {
+  color: var(--tg-down);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.stack,
+.view,
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.view,
+.head {
+  padding: 12px 16px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--tg-border);
+}
+.top strong {
+  font-family: var(--tg-font-heading);
+  white-space: nowrap;
+}
+.top .where {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+footer {
+  padding: 8px 16px;
+  border-top: 1px solid var(--tg-border);
+}
+footer.muted {
+  font-size: 11px;
+}
+
+button,
+.button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: var(--tg-text);
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-bg);
+}
+button,
+.button {
+  min-height: 40px;
+  padding: 8px 14px;
+  cursor: pointer;
+  background: var(--tg-surface2);
+  text-align: center;
+}
+.button {
+  display: block;
+  text-decoration: none;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+button.small {
+  min-height: 30px;
+  padding: 3px 10px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+button.primary {
+  background: var(--tg-action-primary-fill);
+  border-color: var(--tg-action-primary-fill);
+  color: var(--tg-action-primary-on);
+  font-weight: 600;
+}
+button.link {
+  min-height: 28px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--tg-text-accent);
+  align-self: flex-start;
+}
+button.icon {
+  min-height: 30px;
+  width: 30px;
+  padding: 0;
+  font-size: 18px;
+  line-height: 1;
+}
+button.switch {
+  min-height: 30px;
+  min-width: 52px;
+  padding: 2px 10px;
+  border-radius: 15px;
+  font-size: 13px;
+}
+button.switch[aria-pressed="true"] {
+  background: var(--tg-action-primary-fill);
+  border-color: var(--tg-action-primary-fill);
+  color: var(--tg-action-primary-on);
+}
+:focus-visible {
+  outline: 2px solid var(--tg-text-accent);
+  outline-offset: 2px;
+}
+a {
+  color: var(--tg-text-accent);
+}
+a.button {
+  color: var(--tg-text);
+}
+input,
+select {
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 10px;
+}
+input {
+  font-family: var(--tg-font-mono);
+}
+textarea {
+  width: 100%;
+  padding: 10px;
+  font: 12px/1.5 var(--tg-font-mono);
+  resize: vertical;
+}
+
+.ask {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--tg-text-accent);
+  border-radius: var(--tg-radius-card);
+  background: var(--tg-bg);
+}
+.ask .row button:first-child {
+  flex: 1;
+}
+.pair {
+  font-size: 22px;
+}
+.price {
+  font-size: 20px;
+}
+.price[data-way="up"] {
+  color: var(--tg-up);
+}
+.price[data-way="down"] {
+  color: var(--tg-down);
+}
+.small-row {
+  margin-top: -8px;
+}
+.state {
+  font-size: 12px;
+  color: var(--tg-muted);
+}
+.state[data-state="live"]::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--tg-text-accent);
+}
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  font-size: 13px;
+}
+.notes:empty {
+  display: none;
+}
+.pick {
+  display: flex;
+  gap: 8px;
+}
+.pick input {
+  min-height: 34px;
+}
+.head > .row:last-child {
+  flex-wrap: wrap;
+}
+.tfs {
+  display: flex;
+}
+.tfs button {
+  min-height: 28px;
+  padding: 2px 7px;
+  font: 12px var(--tg-font-mono);
+  border-radius: 0;
+  border-left-width: 0;
+}
+.tfs button:first-child {
+  border-left-width: 1px;
+  border-radius: 6px 0 0 6px;
+}
+.tfs button:last-child {
+  border-radius: 0 6px 6px 0;
+}
+.tfs button[aria-pressed="true"] {
+  background: var(--tg-action-primary-fill);
+  color: var(--tg-action-primary-on);
+}
+
+.tabs {
+  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0 16px;
+  background: var(--tg-surface);
+  border-bottom: 1px solid var(--tg-border);
+}
+.tabs button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--tg-muted);
+}
+.tabs button[aria-selected="true"] {
+  color: var(--tg-text);
+  border-bottom-color: var(--tg-text-accent);
+  font-weight: 600;
+}
+
+.chart {
+  height: 260px;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  overflow: hidden;
+  background: var(--tg-bg);
+}
+.glot-chart-legend {
+  position: absolute;
+  left: 8px;
+  top: 6px;
+  right: 72px;
+  font: 11px/1.4 var(--tg-font-mono);
+  pointer-events: none;
+  white-space: pre-wrap;
+}
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.card {
+  padding: 10px 12px;
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-surface2);
+}
+.card .muted {
+  margin-top: 4px;
+}
+.card button {
+  background: var(--tg-surface);
+}
+.card button.link {
+  background: none;
+}
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.values {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  margin-top: 6px;
+  font-size: 13px;
+}
+.values dt {
+  color: var(--tg-muted);
+}
+.values dd {
+  text-align: right;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.field span {
+  font-size: 12px;
+  color: var(--tg-muted);
+}
+.hint {
+  padding: 12px;
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-surface2);
+}
+.side {
+  font-weight: 600;
+}
+.side[data-side="buy"] {
+  color: var(--tg-up);
+}
+.side[data-side="sell"] {
+  color: var(--tg-down);
+}
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.results dt {
+  flex: 1;
+  color: var(--tg-muted);
+  font-size: 13px;
+}
+.results .copy {
+  width: 76px;
+}
+
+.sheet-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--tg-surface);
+  border-bottom: 1px solid var(--tg-border);
+}
+.sheet-head h1 {
+  font-size: 17px;
+}

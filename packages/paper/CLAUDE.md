@@ -11,4 +11,4 @@ Paper trading account for the Trader role. Ported from the phone prototype's pap
 - `store.ts`: `loadAccount` / `saveAccount` under `glot.paper.v1`; other versions start fresh and keep the old blob under `glot.paper.old`
 - Rules: no network, no venue or broker path, no `Date.now`; prices are numbers here, decimal strings at the UI edge; journal text is English (the UI shows its own copy)
 - Test: `pnpm --filter @glot-studio/paper test`
-- Depends on: nothing. Used by: apps/web (`src/trader/paper-session.ts`, the ticket and positions panel).
+- Depends on: nothing. Used by: apps/extension (`unitsPerLot`), apps/web (`src/trader/paper-session.ts`, the ticket and positions panel).
