@@ -5,7 +5,7 @@
 // report (S6, `inbox-wire.ts`), the Portfolio section and the paper account synced with TradeGlot
 // ID (S7, `portfolio-wire.ts`), the Account section with connections, keys, sharing and settings
 // (S8, `account-wire.ts`), the Automation section with server-run paper sessions (S10, S11,
-// `auto-wire.ts`) with the A3 mandate dialog and A2 proposal cards (S12). Kept out of
+// `auto-wire.ts`) with the start card, one switch per bot and A2 proposal cards (S12). Kept out of
 // `main.ts`, which only calls `mountTrader`.
 import { mountAccountStrip } from "../ui/account-strip";
 import type { ChartPanel } from "../ui/chart-panel";
@@ -90,7 +90,7 @@ export function mountTrader(
   });
 
   wireAccount({ rail, session });
-  wireAutomation({ rail, proposals: inbox.proposals });
+  wireAutomation({ rail, proposals: inbox.proposals, session });
 
   const follow = () => session.focus(chart.pick.data);
   const prev = chart.onPick;

@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AccountError } from "../src/account/api";
-import {
-  mandateFor,
-  refusal,
-  sessionBody,
-  type FormValues,
-  type Mandate,
-} from "../src/trader/auto-sessions";
-import { termsFromSession } from "../src/trader/mandates";
+import { refusal, sessionBody, type FormValues } from "../src/trader/auto-sessions";
 import {
   allowedTimeframes,
   keepTimeframe,
@@ -41,7 +34,6 @@ const FORM: FormValues = {
   stopPct: "1",
   targetPct: "",
   level: "A2",
-  mandateId: null,
 };
 
 describe("partner strategies", () => {
@@ -93,25 +85,6 @@ describe("partner session body", () => {
     expect(sessionBody({ ...FORM, strategyId: "" })).toEqual({ problem: "strategy" });
     expect(sessionBody({ ...FORM, timeframe: "H1" })).toEqual({ problem: "timeframe" });
     expect("body" in sessionBody({ ...FORM, timeframe: "H1", partnerTfs: [] })).toBe(true);
-  });
-  it("uses the partner's mandate, not a bot's", () => {
-    const m = (id: string, decider: string): Mandate => ({
-      id,
-      decider,
-      symbols: ["XAUUSD"],
-      maxRiskPct: 1,
-      maxOpen: 2,
-      dailyLossPct: null,
-      pauseDrawdownPct: null,
-      endsAt: 9,
-    });
-    const both = [m("m1", "bot:Gold"), m("m2", "acme")];
-    expect(mandateFor(both, "xauusd", true)?.id).toBe("m2");
-    expect(mandateFor(both, "xauusd")?.id).toBe("m1");
-    expect(mandateFor([m("m1", "bot:Gold")], "XAUUSD", true)).toBeNull();
-    const caps = { maxRiskPct: 1, maxOpen: 3, dailyLossPct: 3, pauseDrawdownPct: 10 };
-    const seed = { name: "x", symbol: "XAUUSD", riskPct: "0.5", maxPositions: "2" };
-    expect(termsFromSession({ ...seed, partner: true }, caps, 0).decider).toBe("acme");
   });
   it("words the partner refusals", () => {
     const err = (code: string, status: number, body = {}) =>

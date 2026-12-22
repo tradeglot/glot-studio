@@ -1,21 +1,28 @@
-// Automation section of the Trader rail: TradeGlot's stop-all banner, tiles, "Hold 1 s to stop all" (pauses every
-// running session; open positions stay open), the sessions table, the new session form, one
-// session's view, the events of all sessions, and the levels column. Sessions run on TradeGlot's
-// servers on the paper account only; nothing here can reach a venue or broker.
+// "Your AI" (the Automation section of the Trader rail): TradeGlot's stop-all banner, orders waiting
+// for a yes, the card that turns a bot on (first here while there is none), every paper bot with one
+// switch, "Hold to turn off every bot" (pauses them; open positions stay open), one bot's view, the
+// outside apps the person connected, and what happened. Bots run on TradeGlot's servers on the paper
+// account only; nothing here can reach a venue or broker.
 import { t } from "../../i18n";
-import type { Automation, JournalRow, Mandate, ServerSession } from "../../trader/auto-sessions";
-import { pnlOf } from "../../trader/auto-sessions";
-import { fmtMoney } from "../../trader/paper-math";
+import type {
+  Automation,
+  FormValues,
+  JournalRow,
+  Mandate,
+  ServerSession,
+} from "../../trader/auto-sessions";
+import type { Funds } from "../../trader/bot-start";
+import type { ConnectedApp } from "../../trader/connected-apps";
+import { DEFAULT_CAPS, spareLimits, type Caps } from "../../trader/mandates";
 import { h } from "../dom";
 import { HoldButton } from "../hold-button";
-import { card, tile } from "../portfolio/parts";
-import type { SessionSeed } from "../../trader/mandates";
-import { checksCard, levelsCard, limitsCard } from "./levels";
+import { card } from "../portfolio/parts";
+import { activeBots, appsCard, botList, spareCard, stoppedList, type ListDeps } from "./ai-list";
 import { eventsTable, timeOf } from "./parts";
 import type { PartnerList } from "./partner-picker";
 import { SessionForm, type StartError } from "./session-form";
 import { sessionView } from "./session-view";
-import { sessionsTable, type SessionAction } from "./sessions-table";
+import { StartCard } from "./start-card";
 
 export interface AutoData {
   /** "off": accounts are off on this Studio; false: signed out. */
@@ -25,78 +32,85 @@ export interface AutoData {
   maxRunning: number;
   journals: Map<string, JournalRow[]>;
   mandates: Mandate[];
-  venues: string[];
+  /** Outside apps such as Claude the person let in. */
+  apps: ConnectedApp[];
+  /** The money rules every bot stays within. */
+  caps: Caps;
   /** The sessions list could not be read. */
   failed: boolean;
 }
 
-export interface AutoDeps {
+export interface AutoDeps extends Omit<ListDeps, "open"> {
   symbols: () => string[];
+  /** Equity of the paper account now and its highest. */
+  funds: () => Funds;
   start: (body: Record<string, unknown>) => Promise<StartError | null>;
-  /** Partner strategies for the new session form (hub bridge), or why none can be offered. */
+  /** The start card's bot; resolves to an error in words, or null. */
+  startSimple: (values: FormValues) => Promise<string | null>;
+  /** Partner strategies for the session form (hub bridge), or why none can be offered. */
   partners: () => Promise<PartnerList>;
-  act: (id: string, action: SessionAction) => void;
   pauseAll: () => void;
   /** The A2 proposal cards (shared feed with the Inbox). */
   proposalCards: HTMLElement;
-  /** Opens the mandate dialog prefilled from the session form, or to sign `m` again. */
-  signLimits: (from: { seed: SessionSeed } | { mandate: Mandate }) => void;
-  revoke: (m: Mandate) => void;
 }
 
 export class AutoSection {
   private data: AutoData | null = null;
-  /** Proposals waiting, null when ID has no proposal queue (tile hidden). */
-  private proposals: number | null = null;
-  private formOpen = false;
+  /** What the person opened: the start card, the session form, or nothing. */
+  private adding: "card" | "form" | null = null;
   private viewing: string | null = null;
   private readonly banner = h("div", { class: "auto-banner", role: "alert", hidden: true });
-  private readonly tiles = {
-    running: tile("running", "auto.tile.running"),
-    paused: tile("paused", "auto.tile.paused"),
-    pnl: tile("pnl", "auto.tile.pnl"),
-    proposals: tile("proposals", "auto.tile.proposals"),
-  };
   private readonly stopAll: HoldButton;
   private readonly newBtn: HTMLButtonElement;
+  private readonly quick: StartCard;
   private readonly form: SessionForm;
   private readonly main = h("div", { class: "auto-main" });
-  /** Fixed slots, so a refresh never moves the form (and its focus). */
+  /** Fixed slots, so a refresh never moves the start card or the form (and the focus in them). */
   private readonly slots = {
-    tiles: h("div", {}),
     proposals: h("div", {}),
+    quick: h("div", { hidden: true }),
     form: h("div", { hidden: true }),
     view: h("div", {}),
-    sessions: h("div", {}),
+    bots: h("div", {}),
+    others: h("div", {}),
     events: h("div", {}),
   };
-  private readonly side = h("div", { class: "auto-side" });
+  private readonly list: ListDeps;
 
   constructor(
     host: HTMLElement,
     private readonly deps: AutoDeps,
   ) {
     host.classList.add("pf-section", "auto-section");
+    this.list = { ...deps, open: (id) => this.open(id) };
     this.stopAll = new HoldButton({
       label: t("auto.stopAll"),
       ms: 1000,
-      className: "pf-close-all auto-stop-all",
+      className: "auto-stop-all",
       onFire: () => deps.pauseAll(),
     });
-    this.stopAll.button.title = t("auto.stopAllHint");
     this.newBtn = h(
       "button",
-      { type: "button", class: "btn btn-primary auto-new-btn", onclick: () => this.openForm(true) },
+      { type: "button", class: "btn auto-new-btn", onclick: () => this.add("card") },
       t("auto.new"),
     );
+    this.quick = new StartCard({
+      caps: () => this.data?.caps ?? DEFAULT_CAPS,
+      funds: deps.funds,
+      start: deps.startSimple,
+      custom: (v) => {
+        this.form.setValues(v);
+        this.add("form");
+      },
+      close: () => this.add(null),
+    });
     this.form = new SessionForm({
       symbols: deps.symbols,
-      mandates: () => this.data?.mandates ?? [],
       start: deps.start,
       partners: deps.partners,
-      signLimits: (seed) => deps.signLimits({ seed }),
-      cancel: () => this.openForm(false),
+      cancel: () => this.add("card"),
     });
+    this.slots.quick.append(this.quick.el);
     this.slots.form.append(this.form.el);
     host.append(
       h(
@@ -106,7 +120,7 @@ export class AutoSection {
         h("p", { class: "pf-risk muted" }, t("auto.risk")),
       ),
       this.banner,
-      h("div", { class: "auto-layout" }, this.main, this.side),
+      this.main,
     );
     this.render();
   }
@@ -116,28 +130,28 @@ export class AutoSection {
     this.render();
   }
 
-  /** Ids of the sessions running now (for Stop all). */
+  /** The paper account changed: only the start card depends on it. */
+  fundsChanged(): void {
+    if (this.data?.signedIn === true && !this.slots.quick.hidden) this.quick.paint();
+  }
+
+  /** Ids of the sessions running now (for "turn off every bot"). */
   runningIds(): string[] {
     return this.data?.sessions.filter((s) => s.state === "running").map((s) => s.id) ?? [];
   }
 
-  /** The proposals tile: how many wait (null hides it). */
-  setProposals(n: number | null): void {
-    this.proposals = n;
-    if (this.data?.signedIn === true) this.slots.tiles.replaceChildren(this.tileRow(this.data));
-  }
-
-  openForm(on: boolean, level?: "A3"): void {
-    this.formOpen = on;
-    if (on && level) this.form.setLevel(level);
+  /** Opens the start card or the session form, or puts both away. */
+  add(what: "card" | "form" | null): void {
+    this.adding = what;
     this.render();
-    if (on) this.form.el.querySelector<HTMLInputElement>("input[name=name]")?.focus();
+    if (what === "form") this.form.el.querySelector<HTMLElement>("input[name=strategy]")?.focus();
   }
 
-  /** Shows one session's view (null closes it). */
+  /** Shows one bot's view (null closes it). */
   open(id: string | null): void {
     this.viewing = id;
     this.render();
+    if (id) this.slots.view.querySelector("button")?.focus();
   }
 
   private render(): void {
@@ -148,29 +162,32 @@ export class AutoSection {
     }
     if (d.signedIn !== true) {
       this.main.replaceChildren(this.signedOut(d.signedIn === "off"));
-      this.side.replaceChildren(checksCard());
       return;
     }
+    // A read that arrives while a button is held must not take the button away.
+    if (this.main.querySelector("[data-holding]")) return;
     this.paintBanner(d.automation);
-    this.form.setBlocked(d.automation.stopped);
-    if (this.main.firstChild !== this.slots.tiles)
+    if (this.main.firstChild !== this.slots.proposals)
       this.main.replaceChildren(...Object.values(this.slots));
-    this.slots.tiles.replaceChildren(this.tileRow(d));
     if (!this.slots.proposals.firstChild) this.slots.proposals.append(this.deps.proposalCards);
-    this.slots.form.hidden = !this.formOpen;
-    this.form.paint();
+    const bots = activeBots(d.sessions);
+    const adding = this.adding ?? (bots.length || d.failed ? null : "card");
+    this.slots.quick.hidden = adding !== "card";
+    this.slots.form.hidden = adding !== "form";
+    this.quick.setClosable(bots.length > 0);
+    this.quick.setBlocked(d.automation.stopped);
+    this.quick.paint();
+    this.form.setBlocked(d.automation.stopped);
     this.slots.view.replaceChildren(...this.viewCard(d));
-    this.slots.sessions.replaceChildren(this.sessionsCard(d));
-    this.slots.events.replaceChildren(this.eventsCard(d));
-    this.side.replaceChildren(
-      levelsCard(d.mandates, d.venues),
-      checksCard(),
-      limitsCard(d.mandates, {
-        again: (m) => this.deps.signLimits({ mandate: m }),
-        revoke: (m) => this.deps.revoke(m),
-        newA3: () => this.openForm(true, "A3"),
-      }),
+    this.slots.bots.replaceChildren(...this.botsCard(d, bots.length > 0));
+    const now = Date.now();
+    this.slots.others.replaceChildren(
+      ...[
+        appsCard(d.apps, this.list),
+        spareCard(spareLimits(d.mandates, d.sessions), now, this.list),
+      ].filter((x) => x !== null),
     );
+    this.slots.events.replaceChildren(...this.eventsCard(d));
   }
 
   private signedOut(off: boolean): HTMLElement {
@@ -217,61 +234,50 @@ export class AutoSection {
     );
   }
 
-  private tileRow(d: AutoData): HTMLElement {
-    const running = d.sessions.filter((s) => s.state === "running").length;
-    const paused = d.sessions.filter((s) => s.state === "paused").length;
-    let pnl: number | null = null;
-    for (const s of d.sessions) {
-      const p = pnlOf(d.journals.get(s.id) ?? []);
-      if (p !== null) pnl = (pnl ?? 0) + p;
-    }
-    this.tiles.running.set(`${running} / ${d.maxRunning}`, t("auto.tile.runningNote"));
-    this.tiles.paused.set(String(paused), t("auto.tile.pausedNote"));
-    const dir = pnl === null || pnl === 0 ? "flat" : pnl > 0 ? "up" : "down";
-    this.tiles.pnl.set(pnl === null ? "–" : fmtMoney(pnl, true), t("auto.tile.pnlNote"), dir);
-    this.tiles.proposals.set(String(this.proposals ?? 0), t("auto.tile.proposalsNote"));
-    this.tiles.proposals.el.hidden = this.proposals === null;
-    this.stopAll.setDisabled(running === 0);
+  private viewCard(d: AutoData): HTMLElement[] {
+    const s = this.viewing ? d.sessions.find((x) => x.id === this.viewing) : undefined;
+    return s
+      ? [
+          sessionView(s, d.journals.get(s.id) ?? [], d.mandates, this.deps.act, () =>
+            this.open(null),
+          ),
+        ]
+      : [];
+  }
+
+  private botsCard(d: AutoData, any: boolean): HTMLElement[] {
+    const old = stoppedList(d.sessions, this.list);
+    if (!any && !d.failed) return old ? [old] : [];
+    const running = this.runningIds().length;
     this.newBtn.disabled = d.automation.stopped || running >= d.maxRunning;
     this.newBtn.title = d.automation.stopped
       ? t("auto.err.stopped")
       : running >= d.maxRunning
         ? t("auto.err.tooMany", { n: d.maxRunning })
         : "";
-    return h(
-      "div",
-      { class: "auto-strip" },
-      h("div", { class: "pf-tiles" }, ...Object.values(this.tiles).map((x) => x.el)),
-      h("div", { class: "auto-strip-stop" }, this.stopAll.el),
-    );
-  }
-
-  private viewCard(d: AutoData): HTMLElement[] {
-    const s = this.viewing ? d.sessions.find((x) => x.id === this.viewing) : undefined;
-    return s ? [sessionView(s, d.journals.get(s.id) ?? [], () => this.open(null))] : [];
-  }
-
-  private sessionsCard(d: AutoData): HTMLElement {
-    const c = card("auto-sessions-card", t("auto.sessions.title"), this.newBtn);
+    const count = h("span", { class: "muted" }, t("auto.running", { n: running, m: d.maxRunning }));
+    const c = card("auto-bots-card", t("auto.sessions.title"), count, this.newBtn);
     c.body.append(
       d.failed
         ? h("p", { class: "alerts-problem", role: "alert" }, t("auto.sessions.failed"))
-        : sessionsTable(d.sessions, d.journals, d.automation.stopped, {
-            act: this.deps.act,
-            open: (id) => this.open(id),
-          }),
+        : botList(d, Date.now(), this.list),
     );
-    return c.el;
+    this.stopAll.setDisabled(running === 0);
+    if (running)
+      c.body.append(this.stopAll.el, h("p", { class: "pf-note muted" }, t("auto.stopAllHint")));
+    if (old) c.body.append(old);
+    return [c.el];
   }
 
-  private eventsCard(d: AutoData): HTMLElement {
+  private eventsCard(d: AutoData): HTMLElement[] {
     const names = new Map(d.sessions.map((s) => [s.id, s.name]));
     const rows = [...d.journals.values()]
       .flat()
       .sort((a, b) => b.at - a.at || b.id - a.id)
       .slice(0, 30);
+    if (!rows.length) return [];
     const c = card("auto-events-card", t("auto.events.title"));
     c.body.append(eventsTable(rows, names));
-    return c.el;
+    return [c.el];
   }
 }
