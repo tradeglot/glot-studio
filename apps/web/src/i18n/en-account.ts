@@ -368,4 +368,10 @@ export const enAccount = {
   "acct.alert.removed": "Address removed. Alerts sent to it are ignored.",
   "acct.alert.notAffiliated":
     "TradingView is a trademark of its owner. TradeGlot is not affiliated with it.",
+  // Notice about new account records (ui/records-notice.ts)
+  "records.label": "Privacy policy change",
+  "records.text":
+    "From December 29, 2026, TradeGlot keeps more records for signed-in accounts: the IP address and device of each sign-in for 90 days, staff notes, monthly usage and the value of exchanges you connect. The policy says why and how to object.",
+  "records.more": "Read what changes",
+  "records.ok": "Got it",
 } as const;

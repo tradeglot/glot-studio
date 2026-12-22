@@ -67,6 +67,7 @@ import { MemoryStore, openStore } from "./workspace/store";
 import { decodeShare } from "./workspace/share";
 import { openShareDialog, sharedBanner } from "./ui/share";
 import { mountAccount } from "./ui/account-menu";
+import { mountRecordsNotice } from "./ui/records-notice";
 import { openPackDialog, pickPackage } from "./ui/package-dialog";
 import { GitDialog, syncProject } from "./ui/git-dialog";
 import { startExtensions } from "./ui/extensions-wire";
@@ -116,6 +117,7 @@ async function main(): Promise<void> {
   await ws.load(shared ?? undefined);
   status.set({ storage: store.kind === "opfs" ? t("status.saved") : "" });
   if (shared) layout.banner.after(sharedBanner(shared, PROJECT));
+  void mountRecordsNotice(layout.banner);
 
   const editor = new CodeEditor(layout.editor, ws, (line, col) => status.set({ line, col }));
   editor.setTheme(theme);

@@ -161,6 +161,10 @@
   border-bottom: 1px solid var(--tg-border);
   color: var(--tg-text);
 }
+.records-notice-text {
+  flex: 1;
+  min-width: 220px;
+}
 .shared-banner [role="status"]:empty {
   display: none;
 }
