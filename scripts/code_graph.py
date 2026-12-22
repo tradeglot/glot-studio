@@ -145,11 +145,15 @@ def js_entry(pkg: dict, base: Path) -> str:
 
 def js_units(cfg: dict) -> list[dict]:
     units = []
-    for pattern in js_package_globs() + list(cfg.get("units", [])):
+    globs = js_package_globs()
+    for pattern in globs + list(cfg.get("units", [])):
         for base in sorted(p for p in ROOT.glob(pattern) if p.is_dir()):
             if any(u["path"] == rel(base) for u in units):
                 continue
             pj = base / "package.json"
+            # As pnpm does: a folder another branch left behind (node_modules only) is no package.
+            if pattern in globs and not pj.exists():
+                continue
             pkg = json.loads(pj.read_text()) if pj.exists() else {}
             unit = new_unit(pkg.get("name", rel(base)), rel(base), "package" if pkg else "service",
                             pkg.get("description", ""))

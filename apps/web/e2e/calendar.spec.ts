@@ -46,7 +46,7 @@ test("names the next release, opens the calendar and filters it", async ({ page 
   await expect(view(page).locator(".cal-event")).toHaveCount(3);
   await view(page).getByRole("button", { name: "USD" }).click();
   await expect(view(page).locator(".cal-event")).toHaveCount(2);
-  await expect(view(page)).toContainText("no forecasts or results");
+  await expect(view(page)).toContainText("no forecasts");
   const a11y = await new AxeBuilder({ page })
     .include(".calendar-view")
     .include(".cal-open")
@@ -68,4 +68,29 @@ test("says so when the calendar cannot be read, and tries again", async ({ page 
   ok = true;
   await view(page).getByRole("button", { name: "Try again" }).click();
   await expect(view(page).locator(".cal-event")).toHaveCount(2);
+});
+
+test("shows published figures, the previous ones, and what is still missing", async ({ page }) => {
+  const figures = (actual: string | null) => [
+    { id: "yoy", label: "yoy", unit: "%", actual, previous: "3.7" },
+    { id: "new_figure", label: "server label", unit: "K", actual, previous: "-6" },
+  ];
+  const events = [
+    { ...event("us_cpi", "USD", "high", soon(-49)), reference: "2026-11", results: figures("3.4") },
+    { ...event("uk_cpi", "GBP", "high", soon(30)), reference: "2026-Q4", results: figures(null) },
+  ];
+  await page.route("**/api/feed/v1/calendar?*", (r) => r.fulfill({ json: { ...BODY, events } }));
+  await openTrader(page);
+  await page.locator(".cal-open").click();
+  const rows = view(page).locator(".cal-event");
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("Q4 2026");
+  await expect(rows).toContainText("From a year earlier: previous 3.7%");
+  await view(page).getByRole("button", { name: "Past 7 days" }).click();
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("November 2026");
+  await expect(rows).toContainText("From a year earlier: 3.4% · previous 3.7%");
+  await expect(rows).toContainText("server label: 3.4K · previous -6K");
+  const a11y = await new AxeBuilder({ page }).include(".calendar-view").analyze();
+  expect(a11y.violations).toEqual([]);
 });

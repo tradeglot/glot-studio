@@ -1,18 +1,20 @@
 // Economic calendar of the Market section: a button in the strip under the chart that names the
-// next high-impact release, and the view it opens over the chart (days, filters, sources). Times
-// are the browser's. Dates only, no forecasts or results; nothing here trades.
+// next high-impact release, and the view it opens over the chart (days, figures, filters,
+// sources). Times are the browser's. Published figures only, no forecasts; nothing here trades.
 import { getLang, t, type MessageKey } from "../../i18n";
 import { enCalendar } from "../../i18n/en-calendar";
 import {
   CURRENCIES,
   eventDay,
   isPast,
+  isWaiting,
   localDay,
   nextEvent,
   pickEvents,
   timeLeft,
   type CalendarEvent,
   type CalendarFeed,
+  type CalendarFigure,
   type CalendarFilter,
 } from "../../trader/calendar";
 import { clear, h } from "../dom";
@@ -35,6 +37,36 @@ export function eventName(e: CalendarEvent): string {
   return key in enCalendar ? t(key as MessageKey) : e.title;
 }
 
+/** "2026-12" as "December 2026", "2026-Q4" as "Q4 2026". */
+function referenceName(ref: string): string {
+  const [year, part = ""] = ref.split("-");
+  if (part.startsWith("Q")) return t("calendar.quarter", { q: part.slice(1), y: year! });
+  return new Date(Number(year), Number(part) - 1, 1).toLocaleDateString(
+    getLang() === "vi" ? "vi-VN" : "en-GB",
+    { month: "long", year: "numeric" },
+  );
+}
+
+const amount = (value: string, r: CalendarFigure) => `${value}${r.unit}`;
+
+function figure(r: CalendarFigure, waiting: boolean): HTMLElement {
+  const key = `calendar.figure.${r.id}`;
+  const name = key in enCalendar ? t(key as MessageKey) : r.label;
+  return h(
+    "span",
+    { class: "cal-figure" },
+    `${name}: `,
+    r.actual !== null && h("b", {}, amount(r.actual, r)),
+    r.actual === null && waiting && t("calendar.waiting"),
+    r.previous !== null &&
+      h(
+        "span",
+        { class: "muted" },
+        `${r.actual !== null || waiting ? " · " : ""}${t("calendar.previous", { v: amount(r.previous, r) })}`,
+      ),
+  );
+}
+
 const clock = (iso: string) =>
   new Date(iso).toLocaleTimeString("en-GB", {
     hour: "2-digit",
@@ -51,6 +83,7 @@ function left(e: CalendarEvent, now: number): string {
 function dayName(day: string, now: number): string {
   if (day === localDay(now)) return t("calendar.today");
   if (day === localDay(now + DAY)) return t("calendar.tomorrow");
+  if (day === localDay(now - DAY)) return t("calendar.yesterday");
   return new Date(`${day}T12:00:00`).toLocaleDateString(getLang() === "vi" ? "vi-VN" : "en-GB", {
     weekday: "long",
     day: "numeric",
@@ -67,6 +100,7 @@ export class CalendarView {
     onclick: () => this.open(),
   });
   private filter = savedFilter();
+  private past = false; // not remembered: the calendar opens on what comes next
   private readonly filters = h("div", {
     class: "cal-filters",
     role: "group",
@@ -120,7 +154,7 @@ export class CalendarView {
     if (this.el.hidden) return;
     const now = this.now();
     this.renderFilters();
-    const events = pickEvents(this.feed.events, this.filter, now);
+    const events = pickEvents(this.feed.events, { ...this.filter, past: this.past }, now);
     const failed = this.feed.status === "error";
     this.note.textContent = failed
       ? t(this.feed.events.length ? "calendar.stale" : "calendar.error")
@@ -139,11 +173,18 @@ export class CalendarView {
         h(
           "p",
           { class: "mk-empty muted" },
-          t(this.feed.status === "loading" ? "calendar.loading" : "calendar.empty"),
+          t(
+            this.feed.status === "loading"
+              ? "calendar.loading"
+              : this.past
+                ? "calendar.empty.past"
+                : "calendar.empty",
+          ),
         ),
       );
     const next = nextEvent(events, now);
-    for (const day of [...new Set(events.map(eventDay))].sort())
+    const days = [...new Set(events.map(eventDay))].sort();
+    for (const day of this.past ? days.reverse() : days)
       this.list.append(
         h("h3", { class: "cal-day" }, dayName(day, now)),
         h(
@@ -188,6 +229,20 @@ export class CalendarView {
         const on = !off.includes(c);
         return chip(c, c, on, { all, off: on ? [...off, c] : off.filter((x) => x !== c) });
       }),
+      h(
+        "button",
+        {
+          type: "button",
+          class: "cal-chip",
+          "data-filter": "past",
+          "aria-pressed": String(this.past),
+          onclick: () => {
+            this.past = !this.past;
+            this.render();
+          },
+        },
+        t("calendar.past"),
+      ),
     );
     if (focused) this.filters.querySelector<HTMLElement>(`[data-filter="${focused}"]`)?.focus();
   }
@@ -206,7 +261,7 @@ export class CalendarView {
     const past = isPast(e, now);
     const notes = [
       e.currency,
-      e.period,
+      e.reference ? referenceName(e.reference) : e.period,
       !e.time && t("calendar.noTime"),
       past ? t("calendar.released") : next && left(e, now),
     ].filter(Boolean);
@@ -223,6 +278,12 @@ export class CalendarView {
           eventName(e),
         ),
         h("span", { class: "cal-meta muted" }, notes.join(" · ")),
+        e.results &&
+          h(
+            "span",
+            { class: "cal-figures" },
+            ...e.results.map((r) => figure(r, isWaiting(e, now))),
+          ),
       ),
       h("span", { class: "cal-impact", "data-impact": e.impact }, t(`calendar.impact.${e.impact}`)),
     );

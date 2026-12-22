@@ -100,6 +100,14 @@ body[data-role="trader"]
 .cal-name:focus-visible {
   text-decoration: underline;
 }
+.cal-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin-top: 4px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
 .cal-meta,
 .cal-sources {
   font-size: 12px;
