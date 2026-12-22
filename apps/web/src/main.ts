@@ -267,6 +267,7 @@ async function main(): Promise<void> {
     explain: () => void ai.ask(t("phone.explainPrompt"), t("phone.explain"), true),
     send: () => void openShareDialog(ws),
     chartShown: () => chart.chart.refresh(),
+    account: (on) => trader.rail.hold(on ? "account" : null),
   });
 
   mountExplorer(

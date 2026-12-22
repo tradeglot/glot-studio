@@ -7,6 +7,9 @@ import { catalogWith, filterCatalog, howKey, type CatalogEntry } from "../../tra
 import { h } from "../dom";
 import { venuePanel } from "./venue-form";
 
+/** Same width as the one-column rule in `account.css`. */
+const ONE_COLUMN = "(max-width: 1100px)";
+
 export interface ConnectDeps {
   back: () => void;
   reload: () => void;
@@ -68,6 +71,13 @@ export class ConnectView {
     this.drawPanel();
   }
 
+  /** A press on a card or Cancel: in one column the form is below the grid, so go to it. */
+  private pickHere(id: string | null): void {
+    this.pick(id);
+    if (window.matchMedia(ONE_COLUMN).matches)
+      (id ? this.panel : this.el).scrollIntoView({ block: "start" });
+  }
+
   private entries(): CatalogEntry[] {
     return catalogWith(this.data?.venues ?? []);
   }
@@ -97,7 +107,7 @@ export class ConnectView {
               class: "ac-venue-card",
               "data-venue": e.id,
               "aria-pressed": String(e.id === this.picked),
-              onclick: () => this.pick(e.id),
+              onclick: () => this.pickHere(e.id),
             },
             h("span", { class: "ac-venue-name" }, e.name),
             this.linked(e)
@@ -129,7 +139,7 @@ export class ConnectView {
     this.panel.replaceChildren(
       ...venuePanel(e, {
         data: this.data,
-        cancel: () => this.pick(null),
+        cancel: () => this.pickHere(null),
         saved: () => this.deps.reload(),
       }),
       foot,

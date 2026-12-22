@@ -60,6 +60,7 @@ export const vi: Record<MessageKey, string> = {
   "phone.view.code": "Mã",
   "phone.view.chart": "Biểu đồ",
   "phone.view.report": "Báo cáo",
+  "phone.view.account": "Tài khoản",
   "phone.viewOnly": "Chỉ xem",
   "phone.notice":
     "Cần màn hình lớn hơn để sửa mã. Trên điện thoại bạn có thể đọc, chạy và backtest; mở trên máy tính để sửa.",

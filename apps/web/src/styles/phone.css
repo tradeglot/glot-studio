@@ -98,6 +98,24 @@
   min-height: 0;
   border: 0;
 }
+/* The Account view (connections, settings): the section takes the whole width, and the file picker
+   and the Run dock, which belong to code, step aside. */
+.studio.phone[data-phone-view="account"] .workbench > .trader-section-view:not([hidden]) {
+  display: block;
+  position: static;
+  flex: 1;
+  min-height: 0;
+}
+.studio.phone[data-phone-view="account"] :is(.phone-head, .phone-dock) {
+  display: none;
+}
+.studio.phone .trader-section-view :is(button, select, a.btn, .ac-input) {
+  min-height: 44px;
+}
+/* These open sections a phone does not show. */
+.studio.phone .ac-section a[href^="#trade/"] {
+  display: none;
+}
 .studio.phone .workbench > .center {
   grid-template-rows: minmax(0, 1fr);
 }

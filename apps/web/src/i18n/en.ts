@@ -59,6 +59,7 @@ export const en = {
   "phone.view.code": "Code",
   "phone.view.chart": "Chart",
   "phone.view.report": "Report",
+  "phone.view.account": "Account",
   "phone.viewOnly": "View only",
   "phone.notice":
     "Editing needs a bigger screen. On the phone you can read, run and backtest; open on a computer to edit.",

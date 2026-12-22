@@ -30,6 +30,11 @@ export interface TraderRail {
   show(id: SectionId): void;
   /** Called after a section is shown (also at start and on a role change). */
   onShow(fn: (id: SectionId) => void): void;
+  /**
+   * Phone layout: shows this section in any role, without changing the saved role or section;
+   * null goes back to what the role shows.
+   */
+  hold(id: SectionId | null): void;
 }
 
 function savedSection(): SectionId {
@@ -55,6 +60,7 @@ function sectionKey(e: KeyboardEvent): SectionId | null {
 export function mountTraderRail(layout: Layout, roles: RoleSource): TraderRail {
   const chip = mountAccountChip(layout.roles);
   let current = savedSection();
+  let held: SectionId | null = null;
   const views = new Map<SectionId, HTMLElement>();
   const shownSubs: ((id: SectionId) => void)[] = [];
   const view = h("div", { class: "trader-section-view", hidden: true });
@@ -95,17 +101,17 @@ export function mountTraderRail(layout: Layout, roles: RoleSource): TraderRail {
   }
 
   function apply(): void {
-    const trader = roles.role() === "trader";
-    if (trader) layout.workbench.dataset.section = current;
+    const at = held ?? (roles.role() === "trader" ? current : null);
+    if (at) layout.workbench.dataset.section = at;
     else delete layout.workbench.dataset.section;
-    const shown = trader ? viewFor(current) : null;
+    const shown = at ? viewFor(at) : null;
     view.hidden = !shown;
     for (const [, el] of views) el.hidden = el !== shown;
     for (const b of buttons) {
       if (b.dataset.section === current) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
     }
-    if (shown) for (const fn of shownSubs) fn(current);
+    if (at && shown) for (const fn of shownSubs) fn(at);
   }
 
   function show(id: SectionId): void {
@@ -139,9 +145,14 @@ export function mountTraderRail(layout: Layout, roles: RoleSource): TraderRail {
   return {
     chip,
     get current() {
-      return current;
+      return held ?? current;
     },
     show,
+    hold(id) {
+      if (id === held) return;
+      held = id;
+      apply();
+    },
     onShow: (fn) => void shownSubs.push(fn),
   };
 }
