@@ -59,7 +59,6 @@ export const enAccount = {
   "acct.conn.removed": "{name} removed from TradeGlot. Also delete the key at {name}.",
   "acct.conn.removeFailed": "{name} could not be removed right now. Try again in a minute.",
   "acct.conn.mt5Note": "no master password",
-  "acct.conn.brokerNote": "waiting for licensed brokers",
   "acct.conn.copyNote": "copy trading happens in FxBookCopy",
   "acct.conn.open": "Open",
   "acct.conn.signedOutNote": "Sign in to add venues and partners.",
@@ -68,7 +67,6 @@ export const enAccount = {
   "acct.state.notLinked": "Not linked",
   "acct.state.readOnly": "Read only",
   "acct.state.coming": "Coming",
-  "acct.state.country": "Not available in your country",
   "acct.state.external": "External link",
   "acct.state.notAvailable": "Not available yet",
   "acct.kind.partner": "AI analytics: signals, sizing",
@@ -81,7 +79,6 @@ export const enAccount = {
   "acct.how.oauth": "Sign in with the venue",
   "acct.how.ea": "Your EA",
   "acct.how.link": "External link",
-  "acct.how.broker": "Not available in your country",
   // Sharing switches
   "acct.share.title": "Sharing with {partner}",
   "acct.share.balance": "Balance and open orders",
@@ -174,6 +171,38 @@ export const enAccount = {
   "acct.result.unknown_venue": "This venue does not take API keys in TradeGlot.",
   "acct.result.signed_out": "Sign in again, then try once more.",
   "acct.result.failed": "Something went wrong. Try again in a minute.",
+  "acct.kind.forex": "Forex, gold, CFDs",
+  "acct.how.oanda": "Access token",
+  "acct.how.ibkr": "Read-only report",
+  "acct.key.oanda.title": "{name} · connect with an access token",
+  "acct.key.oanda.step1":
+    "In your {name} account page open Manage API Access and create a personal access token.",
+  "acct.key.oanda.step2":
+    "Copy the account number of the real account to read. Practice accounts are not taken.",
+  "acct.key.oanda.step3": "Paste the account number and token here and press Test.",
+  "acct.key.oanda.step4":
+    "TradeGlot only reads this one account. You can revoke the token at {name} any time.",
+  "acct.key.oanda.refuse":
+    "{name} has no read-only token: the token can also trade there, but it cannot withdraw. TradeGlot has no order code for {name}.",
+  "acct.key.oanda.apiKey": "Account number",
+  "acct.key.oanda.apiKeyPlaceholder": "001-011-1234567-001",
+  "acct.key.oanda.secret": "Access token",
+  "acct.key.ibkr.title": "{name} · connect with a report",
+  "acct.key.ibkr.step1":
+    "In Client Portal open Performance & Reports, then Flex Queries. Create an Activity Flex Query with the sections Account Information and Net Asset Value (NAV) in Base, format XML, period Last Business Day.",
+  "acct.key.ibkr.step2":
+    "On the same page turn on Flex Web Service and create a token. It lasts up to one year.",
+  "acct.key.ibkr.step3":
+    "Paste the query number and token here and press Test. The first report can take a minute.",
+  "acct.key.ibkr.step4": "Values are updated once a day after the market closes.",
+  "acct.key.ibkr.refuse":
+    "This token can only fetch your own reports. It can never trade or withdraw.",
+  "acct.key.ibkr.apiKey": "Flex Query number",
+  "acct.key.ibkr.apiKeyPlaceholder": "1234567",
+  "acct.key.ibkr.secret": "Flex Web Service token",
+  "acct.result.query_incomplete":
+    "The report is missing or lacks a section. It needs Account Information and Net Asset Value (NAV) in Base, in XML.",
+  "acct.result.report_pending": "The report is still being prepared. Try again in a minute.",
   "acct.oauth.title": "{name} · connect by signing in",
   "acct.oauth.text":
     "You sign in at {name} and allow read access only. TradeGlot never asks for withdrawal or trading access.",
@@ -235,7 +264,6 @@ export const enAccount = {
   "acct.mt5.col.stop": "Stop",
   "acct.mt5.col.target": "Target",
   "acct.mt5.col.profit": "P/L",
-  "acct.broker.text": "Brokers are not available in your country.",
   "acct.link.text": "Copy trading is not part of TradeGlot. FxBookCopy opens in a new tab.",
   // C24 Settings
   "acct.set.display": "Display",

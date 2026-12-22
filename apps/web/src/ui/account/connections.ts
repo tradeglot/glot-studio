@@ -5,7 +5,7 @@ import { accountApi } from "../../account/api";
 import { t, type MessageKey } from "../../i18n";
 import type { AccountData } from "../../trader/account-data";
 import type { PaperSession } from "../../trader/paper-session";
-import { CATALOG, SHARE_NAMES, type IdVenue, type ShareName } from "../../trader/venues";
+import { CATALOG, SHARE_NAMES, howKey, type IdVenue, type ShareName } from "../../trader/venues";
 import { h } from "../dom";
 import { HoldButton } from "../hold-button";
 import { card } from "../portfolio/parts";
@@ -58,6 +58,7 @@ const shareList = (d: AccountData) => {
 };
 
 function venueRow(v: IdVenue, deps: ConnectionsDeps): HTMLElement {
+  const known = CATALOG.find((e) => e.id === v.id);
   const remove = new HoldButton({
     label: t("acct.conn.remove"),
     ms: 1000,
@@ -76,7 +77,7 @@ function venueRow(v: IdVenue, deps: ConnectionsDeps): HTMLElement {
   return row(
     v.id,
     v.name,
-    `${t("acct.kind.crypto")} · ${t(v.kind === "key" ? "acct.how.key" : "acct.how.oauth")}`,
+    `${t(`acct.kind.${known?.kind ?? "crypto"}` as MessageKey)} · ${t(howKey(known ?? { how: v.kind }))}`,
     badge("muted", "acct.state.readOnly"),
     v.level,
     t("acct.conn.venueNote"),
@@ -221,15 +222,6 @@ function rows(deps: ConnectionsDeps): HTMLElement[] {
       ...d.venues.filter((v) => v.connected).map((v) => venueRow(v, deps)),
       ...(d.alerts ? [alertsRow(deps)] : []),
       ...(d.terminals.length ? d.terminals.map((x) => terminalRow(x, deps)) : [mt5Row(deps)]),
-      row(
-        "ibkr",
-        "Interactive Brokers",
-        t("acct.kind.broker"),
-        badge("muted", "acct.state.country"),
-        "–",
-        t("acct.conn.brokerNote"),
-        null,
-      ),
     );
   }
   const fx = CATALOG.find((c) => c.id === "fxbookcopy")!;

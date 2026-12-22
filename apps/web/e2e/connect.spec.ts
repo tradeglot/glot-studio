@@ -182,7 +182,7 @@ test("signed in: ID card, connections read only, no order buttons, remove needs 
   await expect(conn(page, "binance").locator("td").nth(2)).toHaveText("A0");
   await expect(conn(page, "binance")).toContainText("no withdrawal permission");
   await expect(conn(page, "mt5").locator(".ac-badge")).toHaveText("Not linked");
-  await expect(conn(page, "ibkr").locator(".ac-badge")).toHaveText("Not available in your country");
+  await expect(conn(page, "ibkr")).toHaveCount(0);
   await expect(section(page).getByRole("button", { name: /^(buy|sell|send)/i })).toHaveCount(0);
 
   await conn(page, "binance").locator(".ac-remove").click();
@@ -418,3 +418,23 @@ for (const theme of ["dark", "light"] as const) {
     await expect(dialog).toHaveCount(0);
   });
 }
+
+test("a venue with a token or a report has its own words and refuses the wrong shape", async ({
+  page,
+}) => {
+  await signedIn(page);
+  await section(page).locator(".ac-add").click();
+  await section(page).locator('.ac-venue-card[data-venue="oanda"]').click();
+  await expect(section(page).locator("#ac-venue-title")).toHaveText(
+    "OANDA · connect with an access token",
+  );
+  await expect(section(page).locator(".ac-refuse")).toContainText("no read-only token");
+  await section(page).locator('.ac-venue-card[data-venue="ibkr"]').click();
+  await expect(section(page).locator('label[for="ac-apiKey"]')).toHaveText("Flex Query number");
+  await expect(section(page).locator(".ac-refuse")).toContainText("never trade or withdraw");
+  await fillKey(page);
+  await section(page).locator(".ac-test").click();
+  await expect(result(page)).toHaveAttribute("data-tone", "problem");
+  await section(page).locator('.ac-venue-card[data-venue="ctrader"]').click();
+  await expect(section(page).locator(".ac-venue-body .ac-badge")).toHaveText("Not available yet");
+});

@@ -2,10 +2,11 @@
 // catalog of connections, the answers of TradeGlot ID's `/account/*` routes read into plain shapes,
 // and the words for a key test. Pure: no DOM, no network. Every venue is read only (A0); nothing
 // here can place an order or move funds.
+import type { MessageKey } from "../i18n";
 import { getPartner } from "../partner";
 
 /** How a connection is made. */
-export type VenueHow = "partner" | "key" | "oauth" | "ea" | "link" | "broker" | "webhook";
+export type VenueHow = "partner" | "key" | "oauth" | "ea" | "link" | "webhook";
 
 export interface CatalogEntry {
   id: string;
@@ -13,12 +14,14 @@ export interface CatalogEntry {
   how: VenueHow;
   /** `account.kind.*` key: what it is. */
   kind: string;
-  /** False until TradeGlot can connect it at all (brokers). */
+  /** False until TradeGlot can connect it at all. */
   available: boolean;
   /** External address for `link` entries. */
   url?: string;
   /** Its API keys also have a passphrase. */
   passphrase?: boolean;
+  /** Its own words for the key form (`acct.key.<words>.*`): it takes something other than a key pair. */
+  words?: "oanda" | "ibkr";
 }
 
 /** The static catalog, matching TradeGlot ID's `venues.mjs`, `key-venues/` and partners. */
@@ -35,7 +38,17 @@ export const CATALOG: readonly CatalogEntry[] = [
     kind: "alerts",
     available: true,
   },
-  { id: "ibkr", name: "Interactive Brokers", how: "broker", kind: "broker", available: false },
+  { id: "ctrader", name: "cTrader", how: "oauth", kind: "forex", available: true },
+  { id: "oanda", name: "OANDA", how: "key", kind: "forex", available: true, words: "oanda" },
+  {
+    id: "ibkr",
+    name: "Interactive Brokers",
+    how: "key",
+    kind: "broker",
+    available: true,
+    words: "ibkr",
+  },
+  { id: "alpaca", name: "Alpaca", how: "oauth", kind: "broker", available: true },
   { id: "mt5", name: "MT5 · GlotLink", how: "ea", kind: "mt5", available: true },
   {
     id: "fxbookcopy",
@@ -54,6 +67,10 @@ export function catalog(): readonly CatalogEntry[] {
     ? [{ id: p.id, name: p.name, how: "partner", kind: "partner", available: true }, ...CATALOG]
     : CATALOG;
 }
+
+/** Message key for how an entry is connected; a venue with its own form words has its own. */
+export const howKey = (e: Pick<CatalogEntry, "how" | "words">): MessageKey =>
+  `acct.how.${e.words ?? e.how}` as MessageKey;
 
 /** One venue from `GET /account/venues`. */
 export interface IdVenue {
@@ -146,6 +163,8 @@ const KEY_SHAPES: Record<string, { key: RegExp; secret: RegExp }> = {
   okx: { key: /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i, secret: /^[0-9A-F]{32}$/i },
   bybit: { key: /^[A-Za-z0-9]{16,40}$/, secret: /^[A-Za-z0-9]{32,64}$/ },
   kraken: { key: /^[A-Za-z0-9+/]{40,80}={0,2}$/, secret: /^[A-Za-z0-9+/]{80,100}={0,2}$/ },
+  oanda: { key: /^\d{3}-\d{3}-\d{4,12}-\d{3}$/, secret: /^[A-Za-z0-9-]{40,100}$/ },
+  ibkr: { key: /^\d{4,12}$/, secret: /^\d{15,40}$/ },
 };
 const ANY_KEY = /^\S{8,200}$/;
 
@@ -177,6 +196,8 @@ export const KEY_ERRORS = [
   "rate_limited",
   "region_blocked",
   "venue_unreachable",
+  "query_incomplete",
+  "report_pending",
   "too_many_tests",
   "unknown_venue",
   "signed_out",
