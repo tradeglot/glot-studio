@@ -3,7 +3,7 @@
 // engine (see editor/lsp.ts).
 import "./generated/monaco-features";
 import * as monaco from "monaco-esm/editor/editor.api.js";
-import EditorWorker from "monaco-esm/editor/editor.worker.js?worker";
+import EditorWorker from "./editor-worker?worker";
 import { registerGlot } from "@glot-studio/glot-language";
 
 self.MonacoEnvironment = {

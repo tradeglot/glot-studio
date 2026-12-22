@@ -12,11 +12,12 @@ You need Node.js 22 or later and pnpm 10 (`corepack enable` installs it).
 git clone https://github.com/tradeglot/glot-studio.git
 cd glot-studio
 pnpm install
-node scripts/fetch-engine.mjs   # downloads the Glot engine after you accept its license
-pnpm dev                        # open http://localhost:5173/
+pnpm dev                        # open http://localhost:5173/?engine=mock
 ```
 
-The engine is closed software under its own [engine license](engine/ENGINE-LICENSE.md) and is not part of this repository. `scripts/fetch-engine.mjs` downloads the version pinned in [`engine/engine.lock.json`](engine/engine.lock.json) and refuses a file whose SHA-256 does not match. Without it the Studio still runs on the mock engine: `http://localhost:5173/?engine=mock`.
+**The real Glot engine is not released yet.** Until it is, the Studio runs only on the mock engine (`?engine=mock`), a stand-in for trying the interface and for tests. It does not really compile or run your Glot code: its diagnostics, test results and backtest numbers are not real, so do not base any decision on them.
+
+The engine is closed software under its own [engine license](engine/ENGINE-LICENSE.md) (a draft today) and is not part of this repository. Once it is released, `node scripts/fetch-engine.mjs` will ask you to accept that license, download the version pinned in [`engine/engine.lock.json`](engine/engine.lock.json) and refuse a file whose SHA-256 does not match; then open `http://localhost:5173/`. Today that download fails with HTTP 404.
 
 For a production build, `pnpm build` writes a static site to `apps/web/dist/`; serve that folder with any web server. Converting Pine Script or MQL code uses the TradeGlot conversion service, so it needs a network connection.
 
