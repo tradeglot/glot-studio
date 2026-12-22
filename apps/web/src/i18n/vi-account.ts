@@ -361,4 +361,10 @@ export const viAccount: Record<keyof typeof enAccount, string> = {
   "acct.alert.removed": "Đã gỡ địa chỉ. Cảnh báo gửi tới đó sẽ bị bỏ qua.",
   "acct.alert.notAffiliated":
     "TradingView là nhãn hiệu của chủ sở hữu. TradeGlot không liên kết với TradingView.",
+  // Thông báo về dữ liệu tài khoản mới (ui/records-notice.ts)
+  "records.label": "Chính sách bảo mật thay đổi",
+  "records.text":
+    "Từ ngày 29/12/2026, TradeGlot lưu thêm dữ liệu của tài khoản đã đăng nhập: địa chỉ IP và thiết bị của mỗi lần đăng nhập trong 90 ngày, ghi chú của nhân viên, mức sử dụng từng tháng và giá trị các sàn bạn kết nối. Chính sách nêu rõ lý do và cách phản đối.",
+  "records.more": "Xem thay đổi",
+  "records.ok": "Đã hiểu",
 };

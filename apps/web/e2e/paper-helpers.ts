@@ -27,6 +27,8 @@ export async function openTrader(page: Page): Promise<void> {
 
 /** Presses on a hold button for `ms`, then lets go. */
 export async function hold(page: Page, selector: string, ms: number): Promise<void> {
+  // The mouse goes to raw coordinates, so a target below the fold is scrolled to first.
+  await page.locator(selector).scrollIntoViewIfNeeded();
   const box = await page.locator(selector).boundingBox();
   if (!box) throw new Error(`${selector} is not visible`);
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
