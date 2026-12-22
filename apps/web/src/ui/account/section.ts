@@ -101,6 +101,8 @@ export function mountAccountSection(
   }
 
   function show(view: AccountView, pick?: string): void {
+    // Until the account is read, an address that names Add connection is kept, not rewritten.
+    const waiting = view === "connect" && data === null;
     if (view === "connect" && !data?.signedIn) view = "account";
     current = view;
     const tab = view === "settings" ? "settings" : "account";
@@ -114,7 +116,7 @@ export function mountAccountSection(
     for (const [id, el] of Object.entries(panes)) if (id !== "settings") el.hidden = id !== view;
     if (view === "connect" && pick !== undefined) connect.pick(pick);
     if (view === "account") drawMain();
-    if (location.hash.startsWith("#trade/account")) {
+    if (!waiting && location.hash.startsWith("#trade/account")) {
       const want = view === "account" ? "#trade/account" : `#trade/account/${view}`;
       if (location.hash !== want) history.replaceState(history.state, "", want);
     }
