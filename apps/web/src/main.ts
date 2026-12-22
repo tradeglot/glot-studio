@@ -18,6 +18,7 @@ import "./styles/drawings.css";
 import "./styles/chart-tools.css";
 import "./styles/roles.css";
 import "./styles/check.css";
+import "./styles/library.css";
 import "./styles/phone.css";
 import { getLang, t } from "./i18n";
 import { chooseLang, syncLanguage } from "./i18n/sync";
@@ -70,6 +71,7 @@ import { GitDialog, syncProject } from "./ui/git-dialog";
 import { startExtensions } from "./ui/extensions-wire";
 import { Workspace } from "./workspace/workspace";
 import { mountCheck } from "./check/controller";
+import { mountLibrary } from "./library/mount";
 
 const PROJECT = "default";
 
@@ -335,6 +337,7 @@ async function main(): Promise<void> {
       t("ai.open"),
     ),
   );
+  mountLibrary({ layout, ws, chart, collapse, backtest });
   mountAccount(
     layout.headerActions,
     (message, error) => (error ? showError(message) : output.log(message)),

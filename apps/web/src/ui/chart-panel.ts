@@ -11,6 +11,7 @@ import { formatDecimal } from "../backtest/format";
 import { alertEvents, chartObjects, type AlertEvent } from "../run/objects";
 export { classify, drawing } from "../run/drawing";
 import { drawing, tradeMarks } from "../run/drawing";
+import { HostedStudies, isHosted } from "../run/hosted";
 import type { Recording, RunSession } from "../run/session";
 import { mergeStudies, studySeriesNames, studyTitle, type StudyDrawing } from "../run/studies";
 import { SAMPLE_SYMBOL, isSampleData } from "../workspace/sample-data";
@@ -33,6 +34,7 @@ import {
 } from "../run/live";
 import type { Workspace } from "../workspace/workspace";
 import { candleSelect } from "./candles";
+import { errorText, run as runShared } from "../library/api";
 import { CodePeek } from "./code-peek";
 import { clear, h } from "./dom";
 import { StudiesView, type Study, type StudyRow } from "./studies-view";
@@ -51,6 +53,8 @@ export class ChartPanel {
   private generation = 0;
   private addSelect = h("select", { class: "chart-add", "aria-label": t("studies.add") });
   readonly studies = new StudiesView();
+  /** Shared scripts with hidden code: they run on the server (`run/hosted.ts`). */
+  readonly hosted = new HostedStudies(runShared, errorText);
   readonly peek: CodePeek;
   private cache = new Map<string, { key: string; rec: Recording }>();
   private merged: ChartData | null = null;
@@ -72,6 +76,8 @@ export class ChartPanel {
   onRun: (entry: string, error: string | null) => void = () => undefined;
   /** After the data or timeframe changes (the trader bar shows and remembers it). */
   onPick: () => void = () => undefined;
+  /** The settings button of a shared script's row. */
+  onShared: (path: string) => void = () => undefined;
   /** After the chart draws new data, and when the bar under the pointer changes (`bar`). */
   onShown: () => void = () => undefined;
   onCursor: (bar: number) => void = () => undefined;
@@ -113,7 +119,7 @@ export class ChartPanel {
       this.syncFiles();
       this.refresh(0);
     };
-    this.studies.onCode = (p) => this.peek.toggle(p);
+    this.studies.onCode = (p) => (isHosted(p) ? this.onShared(p) : this.peek.toggle(p));
     this.addSelect.addEventListener("change", () => {
       if (this.addSelect.value) this.studies.pin(this.addSelect.value);
       this.addSelect.value = "";
@@ -245,7 +251,7 @@ export class ChartPanel {
     if (gen !== this.generation) return;
     const base: ChartData = { bars, series: [], trades: [], label };
     const live = entry?.endsWith(".glot") ? entry : null;
-    const list = this.studies.list(live, (p) => this.ws.files.has(p));
+    const list = this.studies.list(live, (p) => this.ws.files.has(p) || !!this.hosted.get(p));
     this.status.textContent =
       live && this.hasErrors(live) ? t("chart.fixErrors") : this.session ? t("chart.updating") : "";
     const others = [...this.ws.files.keys()].filter((f) => f.endsWith(".csv") && f !== dataFile);
@@ -257,6 +263,13 @@ export class ChartPanel {
       const source = this.ws.files.get(s.path) ?? "";
       const row: StudyRow = { ...s, title: studyTitle(s.path, source), series: [] };
       rows.push(row);
+      if (this.hosted.get(s.path)) {
+        const symbol = market ? this.live.symbol : SAMPLE_SYMBOL;
+        const key = `${picked} ${market ? this.live.timeframe : dataKey}`;
+        await this.hosted.draw(row, drawn, { key, symbol, csv, bars });
+        if (gen !== this.generation) return;
+        continue;
+      }
       if (!this.session || this.hasErrors(s.path)) {
         row.error = this.hasErrors(s.path) ? t("chart.fixErrors") : null;
         continue;

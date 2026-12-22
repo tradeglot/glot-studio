@@ -2,6 +2,7 @@
 import { EngineError } from "@glot-studio/engine-client";
 import type { Analyze } from "../backtest/analysis-view";
 import type { RunResult } from "../backtest/config";
+import type { GlotReport } from "../backtest/report";
 import { renderReport } from "../backtest/report-view";
 import { t } from "../i18n";
 import { clear, h } from "./dom";
@@ -47,6 +48,12 @@ export class BacktestView implements PanelView {
         ),
       ),
     );
+  }
+
+  /** The report of a shared script's run: its code is not here, so it has no further analyses. */
+  showShared(report: GlotReport): void {
+    this.last = null;
+    this.body.replaceChildren(renderReport(report, { sample: false }));
   }
 
   show(result: RunResult, sample: boolean): void {
