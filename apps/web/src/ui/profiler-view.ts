@@ -2,10 +2,9 @@
 // evaluations, not time, so a profile repeats exactly; shown against the local steps-per-bar
 // limit, with steps per bar over the run and the most expensive lines and functions.
 import { EngineError, type EngineClient, type ProfileResult } from "@glot-studio/engine-client";
-import { datasetName } from "../backtest/config";
 import { formatDecimal, formatTime } from "../backtest/format";
 import { t } from "../i18n";
-import { importSymbols, symbolFromFile } from "../run/symbols";
+import { datasetName, importSymbols, symbolFromFile } from "@glot-studio/run";
 import { isSampleData, SAMPLE_SYMBOL } from "../workspace/sample-data";
 import type { Workspace } from "../workspace/workspace";
 import { clear, h } from "./dom";

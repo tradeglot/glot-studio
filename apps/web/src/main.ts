@@ -34,7 +34,7 @@ import type { RunResult } from "./backtest/config";
 import { mountConvert } from "./convert/controller";
 import { exportButton } from "./convert/export";
 import { convertService } from "./convert/service";
-import { RunSession } from "./run/session";
+import { RunSession } from "@glot-studio/run";
 import { BacktestView } from "./ui/backtest-view";
 import { AiDrawer } from "./ui/ai-drawer";
 import { openSettings } from "./ui/settings-dialog";

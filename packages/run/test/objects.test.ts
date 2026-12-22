@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { alertEvents, barX, chartObjects } from "../src/run/objects";
-import type { RecordedPlot } from "../src/run/session";
+import { alertEvents, barX, chartObjects } from "../src";
+import type { RecordedPlot } from "../src";
 
 const bars = [{ time: 1000 }, { time: 2000 }, { time: 3000 }];
 

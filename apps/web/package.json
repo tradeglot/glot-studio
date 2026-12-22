@@ -22,6 +22,7 @@
     "@glot-studio/engine-mock": "workspace:*",
     "@glot-studio/glot-language": "workspace:*",
     "@glot-studio/paper": "workspace:*",
+    "@glot-studio/run": "workspace:*",
     "monaco-editor": "^0.58.0"
   },
   "devDependencies": {

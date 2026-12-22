@@ -1,0 +1,20 @@
+{
+  "name": "@glot-studio/run",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run --reporter=dot"
+  },
+  "dependencies": {
+    "@glot-studio/chart": "workspace:*",
+    "@glot-studio/engine-client": "workspace:*"
+  },
+  "devDependencies": {
+    "@glot-studio/engine-mock": "workspace:*"
+  }
+}

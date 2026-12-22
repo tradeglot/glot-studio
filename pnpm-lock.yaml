@@ -68,6 +68,9 @@ importers:
       '@glot-studio/paper':
         specifier: workspace:*
         version: link:../../packages/paper
+      '@glot-studio/run':
+        specifier: workspace:*
+        version: link:../../packages/run
       monaco-editor:
         specifier: ^0.58.0
         version: 0.58.0
@@ -101,6 +104,19 @@ importers:
         version: 0.58.0
 
   packages/paper: {}
+
+  packages/run:
+    dependencies:
+      '@glot-studio/chart':
+        specifier: workspace:*
+        version: link:../chart
+      '@glot-studio/engine-client':
+        specifier: workspace:*
+        version: link:../engine-client
+    devDependencies:
+      '@glot-studio/engine-mock':
+        specifier: workspace:*
+        version: link:../engine-mock
 
 packages:
 

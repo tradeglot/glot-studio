@@ -8,9 +8,7 @@ import type {
   FillSeries,
   LineSeries,
   ShapeSeries,
-  TradeMark,
 } from "@glot-studio/chart";
-import type { GlotReport } from "../backtest/report";
 import type { RecordedPlot } from "./session";
 
 export interface Drawn {
@@ -143,15 +141,4 @@ export function classify(
     const near = median !== undefined && median >= lo - (hi - lo) && median <= hi + (hi - lo);
     return { name: p.name, values: p.values, overlay: overlay && near, colors: p.colors };
   });
-}
-
-/** Backtest trades as chart marks. */
-export function tradeMarks(r: GlotReport): TradeMark[] {
-  return r.trades.map((tr) => ({
-    side: tr.side,
-    entryTime: tr.entry_time,
-    entryPrice: Number(tr.entry_price),
-    exitTime: tr.exit_time,
-    exitPrice: Number(tr.exit_price),
-  }));
 }

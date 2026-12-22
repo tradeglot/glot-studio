@@ -1,6 +1,6 @@
 // Backtest configuration and the engine calls for one run (data/import, then backtest/run).
 import type { BacktestParams, DataProfile, EngineClient } from "@glot-studio/engine-client";
-import { importSymbols } from "../run/symbols";
+import { datasetName, importSymbols } from "@glot-studio/run";
 import type { GlotReport } from "./report";
 
 /** In-sample share is a fixed rule (design §4.6.3: 70/30, shown, not editable). */
@@ -23,11 +23,6 @@ export function profileOf(c: BacktestConfig): DataProfile {
   if (c.costs.mode === "none") return { ...base, costs: "none" };
   const { spread, slippage, commissionPct } = c.costs;
   return { ...base, spread, slippage, commissionPct };
-}
-
-/** Dataset name: one per data file, so re-imports replace the profile. */
-export function datasetName(file: string): string {
-  return file.replace(/[^\w.-]+/g, "_");
 }
 
 export interface RunResult {

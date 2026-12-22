@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { RecordedPlot } from "../src/run/session";
+import type { RecordedPlot } from "@glot-studio/run";
 import { drawing } from "../src/ui/chart-panel";
 
 const bars = [

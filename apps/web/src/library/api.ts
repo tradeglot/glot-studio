@@ -5,7 +5,7 @@ import type { DataProfile } from "@glot-studio/engine-client";
 import { accountApi, AccountError } from "../account/api";
 import type { GlotReport } from "../backtest/report";
 import { t, type MessageKey } from "../i18n";
-import type { EngineDrawings, PlotInfo } from "../run/session";
+import type { EngineDrawings, PlotInfo } from "@glot-studio/run";
 
 export type Visibility = "open" | "protected" | "invite-only";
 export type InputValue = number | string | boolean;

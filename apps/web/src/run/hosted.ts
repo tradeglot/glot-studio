@@ -6,11 +6,14 @@ import type { DataProfile } from "@glot-studio/engine-client";
 import type { GlotReport } from "../backtest/report";
 import type { HostedRun, InputValue, RunRequest } from "../library/api";
 import { t } from "../i18n";
-import { drawing } from "./drawing";
-import { chartObjects } from "./objects";
-import type { RecordedPlot } from "./session";
+import {
+  drawing,
+  chartObjects,
+  type RecordedPlot,
+  studySeriesNames,
+  type StudyDrawing,
+} from "@glot-studio/run";
 import type { StudyRow } from "../ui/studies-view";
-import { studySeriesNames, type StudyDrawing } from "./studies";
 
 const HOSTED_PREFIX = "library:";
 export const isHosted = (path: string) => path.startsWith(HOSTED_PREFIX);

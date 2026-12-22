@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Drawn } from "../src/run/drawing";
-import { mergeStudies, studySeriesNames, studyTitle, type StudyDrawing } from "../src/run/studies";
+import type { Drawn } from "../src";
+import { mergeStudies, studySeriesNames, studyTitle, type StudyDrawing } from "../src";
 
 const empty = { labels: [], lines: [], boxes: [], tables: [] };
 function study(title: string, color: string | null = null): StudyDrawing {

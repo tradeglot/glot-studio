@@ -6,7 +6,7 @@ import { t, type MessageKey } from "../i18n";
 import { barTime } from "../run/candle-table";
 import { readCommands, type ChartCommand, type SideTab } from "../run/chart-commands";
 import { isLiveValue } from "../run/live";
-import { studyTitle } from "../run/studies";
+import { studyTitle } from "@glot-studio/run";
 import type { Workspace } from "../workspace/workspace";
 import { ChartCommandBox } from "./chart-command-box";
 import type { ChartPanel } from "./chart-panel";

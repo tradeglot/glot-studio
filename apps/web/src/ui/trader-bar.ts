@@ -5,7 +5,7 @@
 import type { Timeframe } from "@glot-studio/data-feed";
 import { t } from "../i18n";
 import { LIVE_PREFIX, directMarkets, isBrokerFx, referenceMarkets, sourceName } from "../run/live";
-import { symbolFromFile } from "../run/symbols";
+import { symbolFromFile } from "@glot-studio/run";
 import { isSampleData } from "../workspace/sample-data";
 import type { Workspace } from "../workspace/workspace";
 import { h } from "./dom";
