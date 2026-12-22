@@ -1,4 +1,4 @@
-// "Export" button: the active Glot file as Pine Script v6 or MQL5, written by the conversion
+// "Export" button: the active Glot file as Pine Script v6, MQL5 or MQL4, written by the conversion
 // service. The dialog shows the code, every line that is not exact on the target, and saves or
 // copies the file. While a TODO stands in the code the file does not run, and the dialog says so.
 import {
@@ -15,8 +15,9 @@ import type { Workspace } from "../workspace/workspace";
 const TARGETS: [ExportTarget, MessageKey][] = [
   ["pine-v6", "export.target.pine-v6"],
   ["mql5", "export.target.mql5"],
+  ["mql4", "export.target.mql4"],
 ];
-const EXTENSION: Record<ExportTarget, string> = { "pine-v6": "pine", mql5: "mq5" };
+const EXTENSION: Record<ExportTarget, string> = { "pine-v6": "pine", mql5: "mq5", mql4: "mq4" };
 
 /** `src/sma_cross.glot` to `sma_cross.pine` or `sma_cross.mq5`. */
 export function exportName(path: string, target: ExportTarget): string {

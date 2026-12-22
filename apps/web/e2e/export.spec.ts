@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
   await page.route("**/api/engine", (route) => {
     const { id, params } = route.request().postDataJSON();
     const none = params.source.includes("ml.load") ? 1 : 0;
-    const head = params.target === "mql5" ? "#property strict" : "//@version=6";
+    const head = params.target === "pine-v6" ? "//@version=6" : `#property ${params.target}`;
     return route.fulfill({
       json: {
         jsonrpc: "2.0",
@@ -32,7 +32,7 @@ async function open(page: Page) {
   return dialog;
 }
 
-test("exports the open file to Pine and MQL5 and downloads it", async ({ page }) => {
+test("exports the open file to Pine, MQL5 and MQL4 and downloads it", async ({ page }) => {
   const dialog = await open(page);
   await expect(dialog.locator("[data-state=complete]")).toBeVisible();
   await expect(dialog.locator(".export-code")).toContainText("//@version=6");
@@ -45,4 +45,10 @@ test("exports the open file to Pine and MQL5 and downloads it", async ({ page })
   saved = page.waitForEvent("download");
   await dialog.locator("[data-action=export-save]").click();
   expect((await saved).suggestedFilename()).toMatch(/\.mq5$/);
+
+  await dialog.locator("select[name=export-target]").selectOption("mql4");
+  await expect(dialog.locator(".export-code")).toContainText(/#property (strict|mql4)/);
+  saved = page.waitForEvent("download");
+  await dialog.locator("[data-action=export-save]").click();
+  expect((await saved).suggestedFilename()).toMatch(/\.mq4$/);
 });

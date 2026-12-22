@@ -1,7 +1,7 @@
 // `convert/export`: Glot source to another platform's language, answered by the same conversion
 // service as `convert/*`. The result carries the code and a report of every construct that is not
 // exact on the target.
-export type ExportTarget = "pine-v6" | "mql5";
+export type ExportTarget = "pine-v6" | "mql5" | "mql4";
 
 export interface ExportParams {
   source: string;

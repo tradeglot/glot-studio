@@ -1,11 +1,12 @@
-// English strings for exporting Glot to Pine Script and MQL5; spread into `en`.
+// English strings for exporting Glot to Pine Script, MQL5 and MQL4; spread into `en`.
 export const enExport = {
   "export.button": "Export",
-  "export.hint": "Export this Glot file to Pine Script v6 or MQL5",
+  "export.hint": "Export this Glot file to Pine Script v6, MQL5 or MQL4",
   "export.title": "Export {file}",
   "export.target": "Export to",
   "export.target.pine-v6": "Pine Script v6 (.pine)",
   "export.target.mql5": "MQL5 (.mq5)",
+  "export.target.mql4": "MQL4 (.mq4)",
   "export.running": "Exporting…",
   "export.needGlot": "Open a .glot file to export it.",
   "export.code": "Exported code",
@@ -24,6 +25,6 @@ export const enExport = {
   "export.save": "Download file",
   "export.saved": "Saved {file}.",
   "export.risk":
-    "Exported code runs outside TradeGlot: no risk gate and no check of its orders. Test it on a demo account first. Trading involves risk. Pine Script is a trademark of TradingView; MQL5 is a trademark of MetaQuotes.",
+    "Exported code runs outside TradeGlot: no risk gate and no check of its orders. Test it on a demo account first. Trading involves risk. Pine Script is a trademark of TradingView; MQL4 and MQL5 are trademarks of MetaQuotes.",
   "export.offline": "Export is not available in this copy of the Studio yet.",
 };

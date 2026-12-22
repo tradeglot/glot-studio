@@ -6,6 +6,7 @@ describe("exportName", () => {
   it("takes the file name and the target's extension", () => {
     expect(exportName("src/sma_cross.glot", "pine-v6")).toBe("sma_cross.pine");
     expect(exportName("a.b.glot", "mql5")).toBe("a.b.mq5");
+    expect(exportName("a.b.glot", "mql4")).toBe("a.b.mq4");
     expect(exportName("src/.glot", "mql5")).toBe("script.mq5");
   });
 });
