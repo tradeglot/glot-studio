@@ -59,7 +59,6 @@ export const viAccount: Record<keyof typeof enAccount, string> = {
   "acct.conn.removed": "Đã gỡ {name} khỏi TradeGlot. Bạn cũng nên xóa khóa ở {name}.",
   "acct.conn.removeFailed": "Chưa gỡ được {name}. Thử lại sau một phút.",
   "acct.conn.mt5Note": "không mật khẩu chính",
-  "acct.conn.brokerNote": "chờ broker có giấy phép",
   "acct.conn.copyNote": "copy ở FxBookCopy",
   "acct.conn.open": "Mở",
   "acct.conn.signedOutNote": "Đăng nhập để thêm sàn và đối tác.",
@@ -68,7 +67,6 @@ export const viAccount: Record<keyof typeof enAccount, string> = {
   "acct.state.notLinked": "Chưa liên kết",
   "acct.state.readOnly": "Chỉ đọc",
   "acct.state.coming": "Sắp có",
-  "acct.state.country": "Chưa mở ở nước bạn",
   "acct.state.external": "Liên kết ngoài",
   "acct.state.notAvailable": "Chưa có",
   "acct.kind.partner": "Bộ não AI: tín hiệu, tính vốn",
@@ -81,7 +79,6 @@ export const viAccount: Record<keyof typeof enAccount, string> = {
   "acct.how.oauth": "Đăng nhập ở sàn",
   "acct.how.ea": "EA của bạn",
   "acct.how.link": "Liên kết ngoài",
-  "acct.how.broker": "Chưa mở ở nước bạn",
   "acct.share.title": "Chia sẻ với {partner}",
   "acct.share.balance": "Số dư và lệnh mở",
   "acct.share.balanceNote": "để {partner} tính khối lượng theo vốn của bạn",
@@ -170,6 +167,37 @@ export const viAccount: Record<keyof typeof enAccount, string> = {
   "acct.result.unknown_venue": "Sàn này không nhận khóa API trong TradeGlot.",
   "acct.result.signed_out": "Hãy đăng nhập lại rồi thử lần nữa.",
   "acct.result.failed": "Có lỗi. Thử lại sau một phút.",
+  "acct.kind.forex": "Forex, vàng, CFD",
+  "acct.how.oanda": "Mã truy cập",
+  "acct.how.ibkr": "Báo cáo chỉ đọc",
+  "acct.key.oanda.title": "{name} · nối bằng mã truy cập",
+  "acct.key.oanda.step1":
+    "Trong trang tài khoản {name}, mở Manage API Access và tạo mã truy cập cá nhân (personal access token).",
+  "acct.key.oanda.step2": "Chép số tài khoản thật cần đọc. Tài khoản luyện tập không nhận.",
+  "acct.key.oanda.step3": "Dán số tài khoản và mã truy cập vào đây, bấm Kiểm tra.",
+  "acct.key.oanda.step4":
+    "TradeGlot chỉ đọc đúng tài khoản này. Bạn thu hồi mã ở {name} lúc nào cũng được.",
+  "acct.key.oanda.refuse":
+    "{name} không có mã chỉ đọc: mã này còn đặt lệnh được ở {name}, nhưng không rút tiền được. TradeGlot không có phần đặt lệnh cho {name}.",
+  "acct.key.oanda.apiKey": "Số tài khoản",
+  "acct.key.oanda.apiKeyPlaceholder": "001-011-1234567-001",
+  "acct.key.oanda.secret": "Mã truy cập",
+  "acct.key.ibkr.title": "{name} · nối bằng báo cáo",
+  "acct.key.ibkr.step1":
+    "Trong Client Portal mở Performance & Reports, rồi Flex Queries. Tạo Activity Flex Query có hai phần Account Information và Net Asset Value (NAV) in Base, định dạng XML, kỳ Last Business Day.",
+  "acct.key.ibkr.step2":
+    "Ở cùng trang, bật Flex Web Service và tạo mã (token). Mã dùng được tối đa một năm.",
+  "acct.key.ibkr.step3":
+    "Dán số của báo cáo và mã vào đây, bấm Kiểm tra. Lần đầu có thể mất một phút.",
+  "acct.key.ibkr.step4": "Số liệu cập nhật mỗi ngày một lần, sau khi thị trường đóng cửa.",
+  "acct.key.ibkr.refuse":
+    "Mã này chỉ tải được báo cáo của bạn. Không bao giờ đặt lệnh hay rút tiền được.",
+  "acct.key.ibkr.apiKey": "Số Flex Query",
+  "acct.key.ibkr.apiKeyPlaceholder": "1234567",
+  "acct.key.ibkr.secret": "Mã Flex Web Service",
+  "acct.result.query_incomplete":
+    "Không thấy báo cáo hoặc báo cáo thiếu phần. Cần Account Information và Net Asset Value (NAV) in Base, định dạng XML.",
+  "acct.result.report_pending": "Báo cáo đang được chuẩn bị. Thử lại sau một phút.",
   "acct.oauth.title": "{name} · nối bằng đăng nhập",
   "acct.oauth.text":
     "Bạn đăng nhập ở {name} và chỉ cho phép đọc. TradeGlot không bao giờ xin quyền rút tiền hay giao dịch.",
@@ -231,7 +259,6 @@ export const viAccount: Record<keyof typeof enAccount, string> = {
   "acct.mt5.col.stop": "Cắt lỗ",
   "acct.mt5.col.target": "Chốt lời",
   "acct.mt5.col.profit": "Lãi/lỗ",
-  "acct.broker.text": "Broker chưa mở ở nước bạn.",
   "acct.link.text": "Copy giao dịch không thuộc TradeGlot. FxBookCopy mở ở thẻ mới.",
   "acct.set.display": "Hiển thị",
   "acct.set.language": "Ngôn ngữ",

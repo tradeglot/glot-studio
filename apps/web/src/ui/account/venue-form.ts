@@ -170,13 +170,11 @@ function keyForm(entry: CatalogEntry, venue: IdVenue | undefined, deps: PanelDep
   const vars = { name: entry.name };
   const result = h("p", { class: "ac-result", role: "status", "aria-live": "polite" });
   const p = keyParts(entry, deps, result);
-  const [keyBox, apiKey] = field(
-    "apiKey",
-    "acct.key.apiKey",
-    "text",
-    t("acct.key.apiKeyPlaceholder"),
-  );
-  const [secretBox, apiSecret] = field("apiSecret", "acct.key.secret", "password");
+  // A venue that takes a token or a report number has its own words for the same two fields.
+  const word = (k: string) =>
+    (entry.words ? `acct.key.${entry.words}.${k}` : `acct.key.${k}`) as MessageKey;
+  const [keyBox, apiKey] = field("apiKey", word("apiKey"), "text", t(word("apiKeyPlaceholder")));
+  const [secretBox, apiSecret] = field("apiSecret", word("secret"), "password");
   p.apiKey = apiKey;
   p.apiSecret = apiSecret;
   const phrase =
@@ -184,18 +182,18 @@ function keyForm(entry: CatalogEntry, venue: IdVenue | undefined, deps: PanelDep
       ? field("passphrase", "acct.key.passphrase", "password")
       : null;
   p.passphrase = phrase?.[1] ?? null;
-  const steps = [1, 2, 3, 4].map((n) => t(`acct.key.step${n}` as MessageKey, vars));
+  const steps = [1, 2, 3, 4].map((n) => t(word(`step${n}`), vars));
   const cancel = () => {
     clearKey(p);
     deps.cancel();
   };
   return [
-    heading(t("acct.key.title", vars)),
+    heading(t(word("title"), vars)),
     h(
       "div",
       { class: "pf-card-body ac-venue-body" },
       h("ol", { class: "ac-steps" }, ...steps.map((s) => h("li", {}, s))),
-      h("p", { class: "ac-refuse" }, t("acct.key.refuse")),
+      h("p", { class: "ac-refuse" }, t(word("refuse"), vars)),
       venue && !venue.on ? h("p", { class: "ac-vault-off" }, t("acct.key.vaultOffNote")) : null,
       venue?.connected ? h("p", { class: "pf-note muted" }, t("acct.key.connected", vars)) : null,
       h("div", { class: "ac-fields" }, keyBox, secretBox, phrase?.[0] ?? null),
@@ -284,5 +282,5 @@ export function venuePanel(entry: CatalogEntry, deps: PanelDeps): HTMLElement[] 
       ),
     );
   if (entry.how === "ea") return [heading(entry.name), terminalPanel({ saved: deps.saved })];
-  return textPanel(entry.name, t("acct.broker.text"));
+  return textPanel(entry.name, t("acct.state.notAvailable"));
 }

@@ -3,7 +3,7 @@
 // `trader/venues.ts` plus any venue TradeGlot ID lists that the list does not know yet.
 import { t, type MessageKey } from "../../i18n";
 import type { AccountData } from "../../trader/account-data";
-import { catalogWith, filterCatalog, type CatalogEntry } from "../../trader/venues";
+import { catalogWith, filterCatalog, howKey, type CatalogEntry } from "../../trader/venues";
 import { h } from "../dom";
 import { venuePanel } from "./venue-form";
 
@@ -83,8 +83,7 @@ export class ConnectView {
   }
 
   private drawGrid(): void {
-    const words = (e: CatalogEntry) =>
-      `${t(`acct.kind.${e.kind}` as MessageKey)} ${t(`acct.how.${e.how}` as MessageKey)}`;
+    const words = (e: CatalogEntry) => `${t(`acct.kind.${e.kind}` as MessageKey)} ${t(howKey(e))}`;
     const list = filterCatalog(this.entries(), this.search.value, words);
     this.grid.replaceChildren(
       ...list.map((e) =>
@@ -105,7 +104,7 @@ export class ConnectView {
               ? h("span", { class: "ac-badge", "data-state": "linked" }, t("acct.add.linked"))
               : null,
             h("span", { class: "ac-venue-kind muted" }, t(`acct.kind.${e.kind}` as MessageKey)),
-            h("span", { class: "ac-venue-how muted" }, t(`acct.how.${e.how}` as MessageKey)),
+            h("span", { class: "ac-venue-how muted" }, t(howKey(e))),
           ),
         ),
       ),

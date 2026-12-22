@@ -87,9 +87,7 @@ describe("catalog", () => {
 
   it("offers no venue a way to trade: every key venue is read only", () => {
     expect(
-      CATALOG.every((e) =>
-        ["partner", "key", "oauth", "ea", "link", "webhook", "broker"].includes(e.how),
-      ),
+      CATALOG.every((e) => ["partner", "key", "oauth", "ea", "link", "webhook"].includes(e.how)),
     ).toBe(true);
   });
 });
@@ -111,6 +109,11 @@ describe("key form", () => {
     expect(keyLooksValid("bybit", "Ab3".repeat(6), "short")).toBe(false);
     expect(keyLooksValid("kraken", "a+/9".repeat(14), `${"a+/9".repeat(21)}ab==`)).toBe(true);
     expect(keyLooksValid("kraken", "a+/9".repeat(14), "a-_9".repeat(22))).toBe(false);
+    const token = `${"0a1b".repeat(8)}-${"2c3d".repeat(8)}`;
+    expect(keyLooksValid("oanda", "001-011-1234567-001", token)).toBe(true);
+    expect(keyLooksValid("oanda", token, token)).toBe(false);
+    expect(keyLooksValid("ibkr", "1234567", "123456789012345678901234")).toBe(true);
+    expect(keyLooksValid("ibkr", "1234567", token)).toBe(false);
   });
 
   it("names each refused permission once, whatever the venue calls it", () => {
