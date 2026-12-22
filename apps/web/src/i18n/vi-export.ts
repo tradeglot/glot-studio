@@ -1,11 +1,12 @@
-// Vietnamese strings for exporting Glot to Pine Script and MQL5; spread into `vi`.
+// Vietnamese strings for exporting Glot to Pine Script, MQL5 and MQL4; spread into `vi`.
 export const viExport = {
   "export.button": "Xuất",
-  "export.hint": "Xuất tệp Glot này sang Pine Script v6 hoặc MQL5",
+  "export.hint": "Xuất tệp Glot này sang Pine Script v6, MQL5 hoặc MQL4",
   "export.title": "Xuất {file}",
   "export.target": "Xuất sang",
   "export.target.pine-v6": "Pine Script v6 (.pine)",
   "export.target.mql5": "MQL5 (.mq5)",
+  "export.target.mql4": "MQL4 (.mq4)",
   "export.running": "Đang xuất…",
   "export.needGlot": "Hãy mở một tệp .glot để xuất.",
   "export.code": "Mã đã xuất",
@@ -24,6 +25,6 @@ export const viExport = {
   "export.save": "Tải tệp về",
   "export.saved": "Đã lưu {file}.",
   "export.risk":
-    "Mã đã xuất chạy bên ngoài TradeGlot: không có cổng rủi ro và lệnh không được kiểm tra. Hãy thử trên tài khoản demo trước. Giao dịch có rủi ro. Pine Script là nhãn hiệu của TradingView; MQL5 là nhãn hiệu của MetaQuotes.",
+    "Mã đã xuất chạy bên ngoài TradeGlot: không có cổng rủi ro và lệnh không được kiểm tra. Hãy thử trên tài khoản demo trước. Giao dịch có rủi ro. Pine Script là nhãn hiệu của TradingView; MQL4 và MQL5 là nhãn hiệu của MetaQuotes.",
   "export.offline": "Bản Studio này chưa có chức năng xuất mã.",
 };

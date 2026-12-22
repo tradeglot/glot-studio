@@ -18,7 +18,7 @@ import tempfile
 ENDPOINT = "/api/engine"
 MAX_SOURCE = 1_048_576  # ConvertParams.source maxLength
 LANGUAGES = {"pine"}
-TARGETS = {"pine-v6": "pine", "mql5": "mql5"}  # convert/export target to the CLI name
+TARGETS = {"pine-v6": "pine", "mql5": "mql5", "mql4": "mql4"}  # convert/export target to the CLI name
 
 
 def rpc_error(rid, code, message, glt=None):
