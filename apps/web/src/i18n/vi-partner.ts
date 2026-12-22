@@ -22,8 +22,6 @@ export const viPartner: Record<keyof typeof enPartner, string> = {
   "auto.partner.state.error": "Không đọc được các chiến lược của đối tác.",
   "auto.partner.openAccount": "Mở công tắc chia sẻ trong Tài khoản",
   "auto.partner.retry": "Thử lại",
-  "auto.partner.mandateNone":
-    "Bạn chưa ký giới hạn A3 cho tín hiệu đối tác trên {symbol}, nên chưa thể chạy phiên A3.",
   "auto.problem.strategy": "Hãy chọn một chiến lược đối tác.",
   "auto.partner.err.sharing":
     "Hãy bật chia sẻ quy tắc tiền với đối tác trước; phiên đối tác tính khối lượng lệnh theo quy tắc đó.",

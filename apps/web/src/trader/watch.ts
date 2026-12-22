@@ -57,7 +57,6 @@ export function watchForm(plan: WatchPlan, riskPct: number): FormValues {
     stopPct: "0.5",
     targetPct: "1",
     level: "A2",
-    mandateId: null,
   };
 }
 

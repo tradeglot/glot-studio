@@ -12,37 +12,17 @@
 .auto-banner strong {
   color: var(--tg-market-down-text);
 }
-.auto-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 12px;
-  align-items: start;
-}
-@media (max-width: 1100px) {
-  .auto-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.auto-main > div:not(:empty),
-.auto-side {
+.auto-main > div:not(:empty):not([hidden]) {
   display: grid;
   gap: 12px;
+}
+.auto-main > div:empty {
+  display: none;
 }
 .auto-main {
   display: grid;
   gap: 12px;
   min-width: 0;
-}
-.auto-strip {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 220px;
-  gap: 12px;
-  align-items: center;
-}
-@media (max-width: 800px) {
-  .auto-strip {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 .auto-badge {
   display: inline-block;
@@ -109,58 +89,10 @@
 .auto-empty {
   margin: 8px 0;
 }
-.auto-level-list,
-.auto-checks-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.auto-level {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--tg-border);
-  font-size: 12px;
-}
 .auto-level-name {
   color: var(--tg-text);
   font-size: 13px;
   font-weight: 600;
-}
-.auto-level-badge {
-  padding: 1px 6px;
-  border: 1px solid var(--tg-text-accent);
-  border-radius: var(--tg-radius-small);
-  color: var(--tg-text-accent);
-  font-family: var(--tg-font-mono);
-  font-size: 12px;
-}
-.auto-checks-list li {
-  display: flex;
-  gap: 10px;
-  padding: 8px 0;
-  font-size: 12px;
-}
-.auto-check-n {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 999px;
-  background: var(--tg-surface2);
-  font-size: 12px;
-}
-.auto-limit {
-  margin: 4px 0 8px;
-  font-size: 12px;
-  line-height: 1.45;
-}
-.auto-sign {
-  display: block;
-  text-align: center;
 }
 .auto-view-head {
   display: flex;
@@ -247,16 +179,6 @@
 .auto-hint {
   font-size: 11px;
 }
-.auto-mandate {
-  margin: 0;
-  font-size: 12px;
-}
-.auto-mandate[data-state="missing"] {
-  color: var(--tg-market-down-text);
-}
-.auto-mandate a {
-  color: var(--tg-text-accent);
-}
 .auto-compile {
   margin: 0;
   padding: 8px;
@@ -272,6 +194,148 @@
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+}
+
+.auto-form .alerts-field[hidden] {
+  display: none;
+}
+
+/* The start card (ui/auto/start-card.ts). */
+.auto-quick,
+.auto-new {
+  max-width: 600px;
+}
+.auto-quick .pf-card-body {
+  display: grid;
+  gap: 10px;
+}
+.auto-start-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.auto-start-note[data-state="past"] {
+  color: var(--tg-market-down-text);
+}
+.auto-start-q {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.auto-seg {
+  display: flex;
+  gap: 8px;
+}
+.auto-seg-item {
+  flex: 1;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-surface);
+  color: var(--tg-text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.auto-seg-item[hidden] {
+  display: none;
+}
+.auto-seg-item[aria-pressed="true"] {
+  border-color: var(--tg-text-accent);
+  box-shadow: inset 0 0 0 1px var(--tg-text-accent);
+  font-weight: 600;
+}
+.auto-seg-item:disabled {
+  color: var(--tg-muted);
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+.auto-start {
+  min-height: 44px;
+  background: var(--tg-action-primary-fill);
+  color: var(--tg-action-primary-on);
+}
+.auto-form-buttons .auto-start {
+  width: auto;
+  min-width: 180px;
+}
+.auto-custom {
+  justify-self: start;
+  color: var(--tg-text-accent);
+  font-size: 13px;
+}
+
+/* Your bots and other AI (ui/auto/ai-list.ts). */
+.auto-bots {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.auto-bot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--tg-border);
+  font-size: 13px;
+}
+.auto-bot:last-child {
+  border-bottom: 0;
+}
+.auto-bot-what {
+  flex: 1;
+  min-width: 200px;
+  display: grid;
+  gap: 2px;
+}
+.auto-may[data-ended="true"] {
+  color: var(--tg-market-down-text);
+}
+.auto-bot .hold-wrap {
+  width: auto;
+}
+.auto-renew,
+.auto-off {
+  width: auto;
+  min-height: 36px;
+  border: 1px solid var(--tg-border);
+  background: var(--tg-surface);
+  color: var(--tg-text);
+}
+.auto-switch {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.auto-switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.auto-switch[aria-checked="true"] .push-switch-knob {
+  background: var(--tg-accent);
+}
+.auto-switch[aria-checked="true"] .push-switch-knob::after {
+  left: 14px;
+  background: var(--tg-action-primary-on);
+}
+.auto-stop-all {
+  margin-top: 12px;
+  background: var(--tg-market-sell-fill);
+  color: var(--tg-market-sell-on);
+}
+.auto-stopped {
+  margin-top: 10px;
+  font-size: 13px;
+}
+.auto-stopped li {
+  padding: 6px 0;
 }
 
 /* Push notifications switch (Price alerts tab). */

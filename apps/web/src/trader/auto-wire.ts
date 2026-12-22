@@ -1,19 +1,19 @@
-// Automation wiring: reads TradeGlot ID when the section opens, after each action, on
-// focus and every minute while it is shown: the stop-all switch (`/api/account/automation`), the
-// sessions and the journals of the newest ones, active mandates and connected venues. A2
-// proposals come from the shared `ProposalFeed` (also shown in the Inbox); A3 limits are signed
-// in the mandate dialog (C17) with the person's passkey and revoked here. Partner strategies for
-// the new session form come from the hub bridge (`<partner>_list_strategies`) and the money rules
-// sharing switch, read when the person picks that kind. Signed out or with accounts off nothing is asked beyond `/api/me`.
-// Paper only: sessions trade the paper account on the server and never reach a venue or broker.
+// "Your AI" wiring: reads TradeGlot ID when the section opens, after each action, on focus and every
+// minute while it is shown: the stop-all switch (`/api/account/automation`), the bots (paper
+// sessions) and the journals of the newest ones, the limits self-running ones have, the money rules
+// and the outside apps the person connected. A2 proposals come from the shared `ProposalFeed` (also
+// shown in the Inbox). Starting, renewing for 7 days, turning off and disconnecting go back the same
+// way. Partner strategies for the session form come from the hub bridge
+// (`<partner>_list_strategies`) and the money rules sharing switch, read when the person picks that
+// kind. Signed out or with accounts off nothing is asked beyond `/api/me`. Paper only: bots trade the
+// paper account on the server and never reach a venue or broker.
 import { loadAccount } from "../account/account";
 import { AccountError, accountApi } from "../account/api";
-import { t } from "../i18n";
+import { t, type MessageKey } from "../i18n";
 import { referenceMarkets } from "../run/live";
-import { openMandateDialog } from "../ui/auto/mandate-dialog";
 import { ProposalCards } from "../ui/auto/proposal-cards";
+import type { SessionAction } from "../ui/auto/ai-list";
 import { AutoSection, type AutoData } from "../ui/auto/section";
-import type { SessionAction } from "../ui/auto/sessions-table";
 import { toast } from "../ui/toast";
 import { provideSection } from "../ui/trader-sections";
 import type { TraderRail } from "../ui/trader-rail";
@@ -23,11 +23,12 @@ import {
   parseMandates,
   parseSessions,
   refusal,
+  sessionBody,
   type JournalRow,
-  type Mandate,
 } from "./auto-sessions";
-import { loadSignContext, revokeMandate } from "./mandate-sign";
-import { signRefusal, termsFromMandate, termsFromSession, type SessionSeed } from "./mandates";
+import { parseApps } from "./connected-apps";
+import { capsOf, DEFAULT_CAPS, RENEW_DAYS } from "./mandates";
+import type { PaperSession } from "./paper-session";
 import type { ProposalFeed } from "./proposal-feed";
 import { paperSymbolOf } from "./paper-math";
 import { parseStrategies } from "./partner-strategies";
@@ -57,15 +58,6 @@ async function journals(ids: string[]): Promise<Map<string, JournalRow[]>> {
   return out;
 }
 
-async function venuesOf(): Promise<string[]> {
-  const r = await quiet(
-    accountApi<{ venues?: { name?: unknown; connected?: unknown }[] }>("account/connections"),
-  );
-  return (r?.venues ?? [])
-    .filter((v) => v.connected === true && typeof v.name === "string")
-    .map((v) => v.name as string);
-}
-
 export async function loadAutoData(): Promise<AutoData> {
   const me = await loadAccount().catch(() => null);
   const empty: AutoData = {
@@ -75,15 +67,17 @@ export async function loadAutoData(): Promise<AutoData> {
     maxRunning: 5,
     journals: new Map(),
     mandates: [],
-    venues: [],
+    apps: [],
+    caps: DEFAULT_CAPS,
     failed: false,
   };
   if (empty.signedIn !== true) return empty;
-  const [auto, list, mandates, venues] = await Promise.all([
+  const [auto, list, mandates, rules, apps] = await Promise.all([
     quiet(accountApi("account/automation")),
     quiet(accountApi("account/paper/sessions")),
     quiet(accountApi("account/mandates")),
-    venuesOf(),
+    quiet(accountApi("account/money-rules")),
+    quiet(accountApi("account/apps")),
   ]);
   const { sessions, maxRunning } = parseSessions(list);
   const ids = sessions
@@ -97,7 +91,8 @@ export async function loadAutoData(): Promise<AutoData> {
     maxRunning,
     journals: await journals(ids),
     mandates: parseMandates(mandates),
-    venues,
+    apps: parseApps(apps),
+    caps: capsOf(rules),
     failed: list === null,
   };
 }
@@ -124,18 +119,17 @@ export async function loadPartners(): Promise<PartnerList> {
   }
 }
 
-/** Opens the mandate dialog with terms from the session form or an earlier mandate. */
-async function openSign(from: { seed: SessionSeed } | { mandate: Mandate }, done: () => void) {
-  const ctx = await loadSignContext();
-  const now = Date.now();
-  const terms =
-    "seed" in from
-      ? termsFromSession(from.seed, ctx.caps, now)
-      : termsFromMandate(from.mandate, ctx.caps, now);
-  openMandateDialog({ terms, ctx, onSigned: done });
-}
+/** The paper account's equity and highest equity, for the start card's amounts. */
+const fundsOf = (s: PaperSession) => ({
+  equity: s.account.equity(),
+  peak: s.account.peakEquity(),
+});
 
-export function wireAutomation(deps: { rail: TraderRail; proposals: ProposalFeed }): void {
+export function wireAutomation(deps: {
+  rail: TraderRail;
+  proposals: ProposalFeed;
+  session: PaperSession;
+}): void {
   let section: AutoSection | null = null;
   let loading = false;
   const reload = () => {
@@ -149,8 +143,9 @@ export function wireAutomation(deps: { rail: TraderRail; proposals: ProposalFeed
     try {
       await accountApi(`account/paper/sessions/${encodeURIComponent(id)}/${action}`, {
         method: "POST",
+        ...(action === "renew" ? { body: { days: RENEW_DAYS } } : {}),
       });
-      toast(t(`auto.done.${action}`));
+      toast(t(`auto.done.${action}`, { n: RENEW_DAYS }));
     } catch (e) {
       const r = refusal(e);
       toast(r.detail ? `${t(r.key, r.vars)} ${r.detail}` : t(r.key, r.vars));
@@ -158,18 +153,35 @@ export function wireAutomation(deps: { rail: TraderRail; proposals: ProposalFeed
     reload();
   };
   const feed = deps.proposals;
-  const count = () => section?.setProposals(feed.available ? feed.pending.length : null);
-  feed.subscribe(count);
+  const takeBack = (path: string, done: MessageKey) => {
+    void accountApi(path, { method: "DELETE" })
+      .then(() => toast(t(done)))
+      .catch((e) => {
+        const r = refusal(e);
+        toast(t(r.key, r.vars));
+      })
+      .finally(reload);
+  };
+  /** Starts a bot; the refusal in words, or null once it runs. */
+  const start = async (body: Record<string, unknown>) => {
+    try {
+      await accountApi("account/paper/sessions", { method: "POST", body });
+    } catch (e) {
+      const r = refusal(e);
+      if (e instanceof AccountError && e.code === "automation_stopped") reload();
+      return { message: t(r.key, r.vars), detail: r.detail, sharing: r.sharing };
+    }
+    toast(t("auto.done.start"));
+    section?.add(null);
+    reload();
+    return null;
+  };
   provideSection("auto", (host) => {
     section = new AutoSection(host, {
       proposalCards: new ProposalCards(feed, "auto-proposals").el,
-      signLimits: (from) => void openSign(from, reload),
-      revoke: (m) => {
-        void revokeMandate(m.id)
-          .then(() => toast(t("auto.done.revoke")))
-          .catch((e) => toast(t(signRefusal(e).key)))
-          .finally(reload);
-      },
+      revoke: (m) => takeBack(`account/mandates/${encodeURIComponent(m.id)}`, "auto.done.revoke"),
+      disconnect: (a) => takeBack(`account/apps/${encodeURIComponent(a.id)}`, "auto.done.apps"),
+      funds: () => fundsOf(deps.session),
       symbols: () => [...new Set(referenceMarkets.map((m) => paperSymbolOf(m.query)))],
       act: (id, action) => void act(id, action),
       partners: loadPartners,
@@ -186,22 +198,18 @@ export function wireAutomation(deps: { rail: TraderRail; proposals: ProposalFeed
           reload();
         });
       },
-      start: async (body) => {
-        try {
-          await accountApi("account/paper/sessions", { method: "POST", body });
-          toast(t("auto.done.start"));
-          section?.openForm(false);
-          reload();
-          return null;
-        } catch (e) {
-          const r = refusal(e);
-          if (e instanceof AccountError && e.code === "automation_stopped") reload();
-          return { message: t(r.key, r.vars), detail: r.detail, sharing: r.sharing };
-        }
+      start,
+      startSimple: async (values) => {
+        const r = sessionBody(values);
+        if ("problem" in r) return t(`auto.problem.${r.problem}` as MessageKey);
+        const err = await start(r.body);
+        return err ? [err.message, err.detail].filter(Boolean).join(" ") : null;
       },
     });
-    count();
     reload();
+  });
+  deps.session.subscribe(() => {
+    if (deps.rail.current === "auto") section?.fundsChanged();
   });
   deps.rail.onShow((id) => {
     if (id !== "auto") return;

@@ -1,24 +1,17 @@
-// New session form (C16, server-run): name, symbol, timeframe, what decides (the built-in
-// moving-average cross, the person's Glot program, or a partner strategy whose signals become
-// paper order drafts; its timeframes are limited to the ones the strategy serves), risk per order, max open, stop (always),
-// target, and the level: A2 proposals only, or A3 within signed limits (needs an active mandate
-// for a Glot bot on that symbol; without one, "Sign A3 limits" opens the mandate dialog
-// prefilled from this form). Starting is refused while TradeGlot's stop-all switch is on.
-// The engine's first compile error is shown under the program. Paper only.
+// The session form behind "Another bot, or my own numbers" (C16, server-run): what decides (the
+// built-in moving-average cross, the person's Glot program, or a partner strategy whose signals
+// become paper order drafts; its timeframes are limited to the ones the strategy serves), symbol,
+// timeframe, asks first (A2) or runs by itself for some days (A3), and every number, prefilled from
+// the start card. A stop is always set. Holding the button gives the limits with the start; TradeGlot
+// ID keeps them within the money rules. Refused while TradeGlot's stop-all switch is on. The
+// engine's first compile error is shown under the program. Paper only.
 import { t, type MessageKey } from "../../i18n";
-import {
-  TIMEFRAMES,
-  mandateFor,
-  sessionBody,
-  type FormValues,
-  type Level,
-  type Mandate,
-} from "../../trader/auto-sessions";
-import type { SessionSeed } from "../../trader/mandates";
+import { TIMEFRAMES, sessionBody, type FormValues, type Level } from "../../trader/auto-sessions";
+import { DURATIONS } from "../../trader/mandates";
 import { allowedTimeframes, keepTimeframe } from "../../trader/partner-strategies";
 import { h } from "../dom";
+import { HoldButton } from "../hold-button";
 import { card } from "../portfolio/parts";
-import { pct } from "./parts";
 import { PartnerPicker, type PartnerList } from "./partner-picker";
 
 /** A refused start in words; `sharing` adds the link to Account's sharing switches. */
@@ -30,13 +23,10 @@ export interface StartError {
 
 export interface FormDeps {
   symbols: () => string[];
-  mandates: () => Mandate[];
   /** Starts the session; resolves to an error in words (and a compile detail), or null. */
   start: (body: Record<string, unknown>) => Promise<StartError | null>;
   /** The partner strategies, or why none can be offered. */
   partners: () => Promise<PartnerList>;
-  /** Opens the mandate dialog (C17) prefilled from the form. */
-  signLimits: (seed: SessionSeed) => void;
   cancel: () => void;
 }
 
@@ -97,17 +87,25 @@ export class SessionForm {
     maxPositions: input("maxPositions", { inputmode: "numeric", value: "2" }),
     stopPct: input("stopPct", { inputmode: "decimal", value: "1" }),
     targetPct: input("targetPct", { inputmode: "decimal", value: "" }),
+    dailyLossPct: input("dailyLossPct", { inputmode: "decimal" }),
+    pauseDrawdownPct: input("pauseDrawdownPct", { inputmode: "decimal" }),
+    days: h(
+      "select",
+      { class: "alerts-input", name: "days", id: "auto-days" },
+      ...DURATIONS.map((n) => h("option", { value: String(n) }, t("auto.form.daysN", { n }))),
+    ),
   };
   private readonly rule = h("div", { class: "auto-grid" });
   private readonly program = h("div", {});
-  private readonly mandateNote = h("p", { class: "auto-mandate", "aria-live": "polite" });
+  private readonly daysField = field("days", "auto.form.days", this.f.days);
   private readonly problem = h("p", { class: "alerts-problem", role: "alert" });
   private readonly detail = h("pre", { class: "auto-compile", hidden: true });
-  private readonly submit = h(
-    "button",
-    { type: "submit", class: "btn btn-primary auto-start" },
-    t("auto.form.start"),
-  );
+  private readonly submit = new HoldButton({
+    label: t("auto.start.hold"),
+    className: "auto-start",
+    onFire: () => void this.send(),
+  });
+  private busy = false;
   private blocked = false;
   private readonly picker: PartnerPicker;
   private tfList = "";
@@ -122,14 +120,6 @@ export class SessionForm {
     );
     this.program.append(field("source", "auto.form.source", this.f.source), this.detail);
     this.form.append(
-      field("name", "auto.form.name", this.f.name),
-      h(
-        "div",
-        { class: "auto-grid" },
-        field("symbol", "auto.form.symbol", this.f.symbol),
-        field("timeframe", "auto.form.timeframe", this.f.timeframe),
-      ),
-      list,
       h("h4", { class: "auto-form-label" }, t("auto.form.decider")),
       radios(
         "strategy",
@@ -143,23 +133,34 @@ export class SessionForm {
       this.rule,
       this.program,
       this.picker.el,
-      h("h4", { class: "auto-form-label" }, t("auto.form.account")),
-      radios(
-        "level",
-        [
-          ["A2", "auto.form.a2", "auto.form.a2Note"],
-          ["A3", "auto.form.a3", "auto.form.a3Note"],
-        ],
-        "A2",
-      ),
-      this.mandateNote,
       h(
         "div",
         { class: "auto-grid" },
+        field("symbol", "auto.form.symbol", this.f.symbol),
+        field("timeframe", "auto.form.timeframe", this.f.timeframe),
+      ),
+      list,
+      h("h4", { class: "auto-form-label" }, t("auto.start.levelLabel")),
+      radios(
+        "level",
+        [
+          ["A2", "auto.start.ask", "auto.start.askNote"],
+          ["A3", "auto.form.self", "auto.form.selfNote"],
+        ],
+        "A2",
+      ),
+      this.daysField,
+      h("h4", { class: "auto-form-label" }, t("auto.form.numbers")),
+      h(
+        "div",
+        { class: "auto-grid" },
+        field("pauseDrawdownPct", "auto.form.drawdown", this.f.pauseDrawdownPct, "%"),
+        field("dailyLossPct", "auto.form.daily", this.f.dailyLossPct, "%"),
         field("riskPct", "auto.form.risk", this.f.riskPct, "%"),
         field("stopPct", "auto.form.stop", this.f.stopPct, t("auto.form.stopHint")),
         field("targetPct", "auto.form.target", this.f.targetPct, t("auto.form.optional")),
         field("maxPositions", "auto.form.maxOpen", this.f.maxPositions),
+        field("name", "auto.form.name", this.f.name),
       ),
       h("p", { class: "pf-note muted" }, t("auto.form.where")),
       this.problem,
@@ -171,15 +172,16 @@ export class SessionForm {
           { type: "button", class: "btn btn-ghost", onclick: () => deps.cancel() },
           t("auto.form.cancel"),
         ),
-        this.submit,
+        this.submit.el,
       ),
     );
-    this.form.addEventListener("change", () => this.paint());
-    this.f.symbol.addEventListener("input", () => this.paint());
-    this.form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      void this.send();
+    this.form.addEventListener("change", (e) => {
+      if ((e.target as HTMLInputElement).name === "strategy") this.suggestStop();
+      this.paint();
     });
+    this.f.symbol.addEventListener("input", () => this.paint());
+    // Enter in a field never starts a bot: only the hold does.
+    this.form.addEventListener("submit", (e) => e.preventDefault());
     const c = card("auto-new", t("auto.form.title"));
     c.body.append(this.form);
     this.el = c.el;
@@ -192,11 +194,39 @@ export class SessionForm {
     this.paint();
   }
 
-  /** Picks a level (the signed limits card opens the form at A3). */
-  setLevel(level: Level): void {
-    const r = this.form.querySelector<HTMLInputElement>(`input[name=level][value="${level}"]`);
-    if (r) r.checked = true;
+  /** Fills the form with the start card's values. */
+  setValues(v: FormValues): void {
+    const text = [
+      "name",
+      "symbol",
+      "fast",
+      "slow",
+      "riskPct",
+      "maxPositions",
+      "stopPct",
+      "targetPct",
+      "dailyLossPct",
+      "pauseDrawdownPct",
+    ] as const;
+    for (const k of text) this.f[k].value = v[k] ?? "";
+    this.f.timeframe.value = v.timeframe;
+    this.f.days.value = String(v.days ?? DURATIONS[0]);
+    this.pick("level", v.level);
+    this.pick("strategy", v.strategy);
+    this.problem.textContent = "";
+    this.detail.hidden = true;
     this.paint();
+  }
+
+  /** A partner sets its own stops: the number is then the farthest one to accept, so it is wider. */
+  private suggestStop(): void {
+    const [from, to] = this.partner() ? ["0.5", "2"] : ["2", "0.5"];
+    if (this.f.stopPct.value === from) this.f.stopPct.value = to;
+  }
+
+  private pick(name: string, value: string): void {
+    const el = this.form.querySelector<HTMLInputElement>(`input[name=${name}][value="${value}"]`);
+    if (el) el.checked = true;
   }
 
   private choice(name: string): string {
@@ -205,12 +235,6 @@ export class SessionForm {
 
   private partner(): boolean {
     return this.choice("strategy") === "partner";
-  }
-
-  private mandate(): Mandate | null {
-    return this.choice("level") === "A3"
-      ? mandateFor(this.deps.mandates(), this.f.symbol.value, this.partner())
-      : null;
   }
 
   /** Offers only `list` in the timeframe picker, keeping the choice when it is still allowed. */
@@ -237,38 +261,10 @@ export class SessionForm {
     if (partner) this.picker.show();
     const chosen = partner ? this.picker.selected() : null;
     this.timeframes(chosen ? allowedTimeframes(chosen) : [...TIMEFRAMES]);
-    const a3 = this.choice("level") === "A3";
-    const m = this.mandate();
-    this.mandateNote.hidden = !a3;
-    this.mandateNote.dataset.state = m ? "ok" : "missing";
-    this.mandateNote.replaceChildren(
-      m
-        ? t("auto.form.mandateOk", { risk: pct(m.maxRiskPct), open: m.maxOpen })
-        : t(partner ? "auto.partner.mandateNone" : "auto.form.mandateNone", {
-            symbol: this.f.symbol.value.trim().toUpperCase() || "–",
-          }),
-      m ? "" : " ",
-      m
-        ? ""
-        : h(
-            "button",
-            {
-              type: "button",
-              class: "btn btn-small auto-sign-limits",
-              onclick: () =>
-                this.deps.signLimits({
-                  name: this.f.name.value,
-                  symbol: this.f.symbol.value,
-                  riskPct: this.f.riskPct.value,
-                  maxPositions: this.f.maxPositions.value,
-                  partner,
-                }),
-            },
-            t("auto.form.mandateSign"),
-          ),
-    );
-    this.submit.disabled = this.blocked || (a3 && !m) || (partner && !this.picker.ready());
-    this.submit.title = this.blocked ? t("auto.err.stopped") : "";
+    this.daysField.hidden = this.choice("level") !== "A3";
+    this.submit.setDisabled(this.blocked || this.busy || (partner && !this.picker.ready()));
+    this.submit.setLabel(t(this.busy ? "auto.form.starting" : "auto.start.hold"));
+    this.submit.button.title = this.blocked ? t("auto.err.stopped") : "";
   }
 
   private values(): FormValues {
@@ -292,7 +288,9 @@ export class SessionForm {
       stopPct: v(this.f.stopPct),
       targetPct: v(this.f.targetPct),
       level: this.choice("level") as Level,
-      mandateId: this.mandate()?.id ?? null,
+      dailyLossPct: v(this.f.dailyLossPct),
+      pauseDrawdownPct: v(this.f.pauseDrawdownPct),
+      days: Number(v(this.f.days)),
     };
   }
 
@@ -304,15 +302,12 @@ export class SessionForm {
       return;
     }
     this.problem.textContent = "";
-    this.submit.disabled = true;
-    this.submit.textContent = t("auto.form.starting");
-    const err = await this.deps.start(r.body);
-    this.submit.textContent = t("auto.form.start");
+    this.busy = true;
     this.paint();
-    if (!err) {
-      this.f.name.value = "";
-      return;
-    }
+    const err = await this.deps.start(r.body);
+    this.busy = false;
+    this.paint();
+    if (!err) return;
     this.problem.replaceChildren(
       err.message,
       err.sharing ? " " : "",

@@ -57,7 +57,7 @@ export class ProposalCards {
 
   private paint(): void {
     const list = this.feed.pending;
-    this.el.hidden = this.feed.available !== true;
+    this.el.hidden = this.feed.available !== true || !this.feed.pending.length;
     if (!list.length) {
       this.list.replaceChildren(h("p", { class: "auto-empty muted" }, t("prop.empty")));
     } else this.list.replaceChildren(...list.map((p) => this.cardOf(p)));

@@ -36,9 +36,7 @@ test("shows a pending proposal with prices, gate, countdown and the waiting tile
   await expect(c.locator(".prop-gate")).toHaveAttribute("data-ok", "true");
   await expect(c.locator(".prop-left time")).toHaveText(/^1[34]:\d\d$/);
   await expect(c.locator(".auto-badge[data-kind=paper]")).toBeVisible();
-  const tile = section(page).locator('.pf-tile[data-tile="proposals"]');
-  await expect(tile).toBeVisible();
-  await expect(tile.locator(".pf-tile-value")).toHaveText("2");
+  await expect(section(page).locator(".auto-proposals .prop-item")).toHaveCount(2);
 });
 
 test("approve needs a 1 s hold and fills on paper", async ({ page }) => {
@@ -51,9 +49,7 @@ test("approve needs a 1 s hold and fills on paper", async ({ page }) => {
   await expect.poll(() => m.decisions).toEqual(["account/proposals/p1/approve"]);
   await expect(page.locator(".toast").last()).toHaveText("Approved: filled on paper at 97,400.00.");
   await expect(card(page, "p1")).toHaveCount(0);
-  await expect(section(page).locator(".auto-proposals .auto-empty")).toContainText(
-    "No proposals waiting.",
-  );
+  await expect(section(page).locator(".auto-proposals")).toBeHidden();
 });
 
 test("reject is one press", async ({ page }) => {

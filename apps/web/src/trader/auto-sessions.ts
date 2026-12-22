@@ -4,7 +4,6 @@
 // DOM, no network. Paper only: a session never reaches a venue or broker.
 import { AccountError } from "../account/api";
 import type { MessageKey } from "../i18n";
-import { partnerId } from "../partner";
 
 export const MAX_RUNNING = 5;
 export const TIMEFRAMES = ["M1", "M5", "M15", "H1", "H4", "D1"] as const;
@@ -128,16 +127,6 @@ export function parseMandates(body: unknown): Mandate[] {
     }));
 }
 
-/**
- * The active mandate a session on `symbol` can run under, or null: decider `bot:…` for a Glot bot,
- * The partner's id (its decider id in TradeGlot ID) for a partner strategy.
- */
-export function mandateFor(mandates: Mandate[], symbol: string, partner = false): Mandate | null {
-  const want = symbol.trim().toUpperCase();
-  const fits = (d: string) => (partner ? !!d && d === partnerId() : d.startsWith("bot:"));
-  return mandates.find((m) => fits(m.decider) && m.symbols.includes(want)) ?? null;
-}
-
 const PNL = /P\/L (-?[\d,]+(?:\.\d+)?)/;
 
 /** Session P/L summed from its journal's closes (ID writes "P/L 12.34"), or null when none. */
@@ -179,7 +168,11 @@ export interface FormValues {
   stopPct: string;
   targetPct: string;
   level: Level;
-  mandateId: string | null;
+  /** Loss limits of this bot; optional at A2, the limits themselves at A3. */
+  dailyLossPct?: string;
+  pauseDrawdownPct?: string;
+  /** How long an A3 bot may run by itself, in days (1 to 30). */
+  days?: number;
 }
 
 export type FormProblem =
@@ -193,7 +186,9 @@ export type FormProblem =
   | "maxPositions"
   | "stopPct"
   | "targetPct"
-  | "mandate";
+  | "dailyLossPct"
+  | "pauseDrawdownPct"
+  | "days";
 
 const numText = (s: string): number | null => {
   const v = Number(s.trim().replace(/,/g, "").replace(/%$/, ""));
@@ -220,6 +215,22 @@ function strategyOf(f: FormValues): Record<string, unknown> | FormProblem {
   return { rule: { type: "ma_cross", fast, slow } };
 }
 
+/** The loss limits that were filled in (both are required at A3), or the first one that is wrong. */
+function lossLimits(f: FormValues): Record<string, number> | FormProblem {
+  const out: Record<string, number> = {};
+  for (const [k, min, max] of [
+    ["dailyLossPct", 0.1, 20],
+    ["pauseDrawdownPct", 1, 50],
+  ] as const) {
+    const text = (f[k] ?? "").trim();
+    if (!text && f.level !== "A3") continue;
+    const v = numText(text);
+    if (!within(v, min, max)) return k;
+    out[k] = v!;
+  }
+  return out;
+}
+
 /** The POST body for a new session (fields as ID checks them), or the first field that is wrong. */
 export function sessionBody(
   f: FormValues,
@@ -239,12 +250,16 @@ export function sessionBody(
   if (!within(stopPct, 0.05, 20)) return { problem: "stopPct" };
   const targetPct = f.targetPct.trim() ? numText(f.targetPct) : null;
   if (f.targetPct.trim() && !within(targetPct, 0.05, 100)) return { problem: "targetPct" };
-  if (f.level === "A3" && !f.mandateId) return { problem: "mandate" };
+  const loss = lossLimits(f);
+  if (typeof loss === "string") return { problem: loss };
+  const a3 = f.level === "A3";
+  if (a3 && !intWithin(f.days ?? null, 1, 30)) return { problem: "days" };
   const config = {
     riskPct,
     maxPositions,
     stopPct,
     ...(targetPct ? { targetPct } : {}),
+    ...(a3 ? {} : loss),
     ...strategy,
   };
   const body: Record<string, unknown> = {
@@ -255,7 +270,7 @@ export function sessionBody(
     level: f.level,
     config,
   };
-  if (f.level === "A3") body.mandateId = f.mandateId;
+  if (a3) body.grant = { ...loss, days: f.days };
   return { body };
 }
 
@@ -279,6 +294,10 @@ export function refusal(e: unknown): Outcome & { detail?: string } {
       return { key: "auto.err.stopped" };
     case "too_many_running":
       return { key: "auto.err.tooMany", vars: { n: num(b.max) ?? MAX_RUNNING } };
+    case "above_money_rules":
+      return { key: "auto.err.moneyRules" };
+    case "too_many_mandates":
+      return { key: "auto.err.tooManyLimits", vars: { n: num(b.max) ?? 10 } };
     case "mandate_required":
     case "mandate_decider":
     case "mandate_symbol":

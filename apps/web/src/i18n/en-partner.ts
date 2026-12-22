@@ -20,8 +20,6 @@ export const enPartner = {
   "auto.partner.state.error": "The partner's strategies could not be read.",
   "auto.partner.openAccount": "Open sharing switches in Account",
   "auto.partner.retry": "Try again",
-  "auto.partner.mandateNone":
-    "You have no signed A3 limits for partner signals on {symbol}, so an A3 session cannot start.",
   "auto.problem.strategy": "Choose a partner strategy.",
   "auto.partner.err.sharing":
     "Turn on sharing your money rules with the partner first; partner sessions size orders with them.",

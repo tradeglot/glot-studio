@@ -4,6 +4,7 @@
 // (`auto-helpers.ts`, made-up strategies); no live host is asked and nothing reaches a venue.
 import { expect, test, type Page } from "@playwright/test";
 import { json, openAuto, row, section, type Opts } from "./auto-helpers";
+import { hold } from "./paper-helpers";
 
 const STRATEGIES = {
   strategies: [
@@ -47,6 +48,7 @@ async function open(page: Page, p: Partner = {}, o: Opts = {}) {
     json(r, { shares: { balance: false, rules: p.rules ?? true, lexicon: false } }),
   );
   await section(page).locator(".auto-new-btn").click();
+  await section(page).locator(".auto-custom").click();
   await section(page).locator('input[name=strategy][value="partner"]').check();
   return { calls, asked };
 }
@@ -67,7 +69,7 @@ test("picks a partner strategy, offers only its timeframes and starts a partner 
     "Swing B",
   ]);
   expect(asked.filter((a) => a.endsWith("/acme_list_strategies"))).toHaveLength(1);
-  await expect(section(page).locator(".auto-start")).toBeDisabled();
+  await expect(section(page).locator(".auto-new .auto-start")).toBeDisabled();
   await page.locator("#auto-strategyId").selectOption("swing_b");
   await expect.poll(() => options(page)).toEqual(["H1", "H4"]);
   await expect(page.locator("#auto-timeframe")).toHaveValue("H1");
@@ -76,8 +78,8 @@ test("picks a partner strategy, offers only its timeframes and starts a partner 
   await expect(page.locator("#auto-timeframe")).toHaveValue("M15");
   await expect(section(page).locator("#auto-fast")).toBeHidden();
   await page.locator("#auto-name").fill("Partner gold");
-  await section(page).locator(".auto-start").click();
-  await expect(page.locator(".toast").last()).toContainText("Session started on paper.");
+  await hold(page, ".auto-new .auto-start", 700);
+  await expect(page.locator(".toast").last()).toContainText("Bot turned on");
   expect(calls.posts[0]).toEqual({
     path: "account/paper/sessions",
     body: {
@@ -86,7 +88,15 @@ test("picks a partner strategy, offers only its timeframes and starts a partner 
       symbol: "XAUUSD",
       timeframe: "M15",
       level: "A2",
-      config: { riskPct: 0.5, maxPositions: 2, stopPct: 1, strategyId: "trend_a" },
+      config: {
+        riskPct: 0.25,
+        maxPositions: 1,
+        stopPct: 2,
+        targetPct: 1,
+        dailyLossPct: 1,
+        pauseDrawdownPct: 3,
+        strategyId: "trend_a",
+      },
     },
   });
 });
@@ -106,7 +116,7 @@ test("money rules sharing off: says why, links to Account and keeps Start off", 
   await expect(status).toContainText("sharing your money rules with the partner must be on");
   await expect(status.locator("a")).toHaveAttribute("href", "#trade/account");
   await expect(page.locator("#auto-strategyId")).toBeDisabled();
-  await expect(section(page).locator(".auto-start")).toBeDisabled();
+  await expect(section(page).locator(".auto-new .auto-start")).toBeDisabled();
 });
 
 test("partner not linked is named with the Account link", async ({ page }) => {
@@ -116,7 +126,7 @@ test("partner not linked is named with the Account link", async ({ page }) => {
   const status = section(page).locator(".auto-partner-status");
   await expect(status).toContainText("Link the partner to your TradeGlot account first.");
   await expect(status.locator("a")).toHaveAttribute("href", "#trade/account");
-  await expect(section(page).locator(".auto-start")).toBeDisabled();
+  await expect(section(page).locator(".auto-new .auto-start")).toBeDisabled();
 });
 
 test("a failing hub offers Try again, which reads the list again", async ({ page }) => {
@@ -145,7 +155,7 @@ for (const [code, status, extra, text] of REFUSALS) {
     await open(page, {}, { start: [status, { error: code, ...extra }] });
     await page.locator("#auto-strategyId").selectOption("trend_a");
     await page.locator("#auto-name").fill("Partner gold");
-    await section(page).locator(".auto-start").click();
+    await hold(page, ".auto-new .auto-start", 700);
     const problem = section(page).locator(".auto-new .alerts-problem");
     await expect(problem).toContainText(text);
     if (code === "partner_sharing_off")
