@@ -438,3 +438,38 @@ test("a venue with a token or a report has its own words and refuses the wrong s
   await section(page).locator('.ac-venue-card[data-venue="ctrader"]').click();
   await expect(section(page).locator(".ac-venue-body .ac-badge")).toHaveText("Not available yet");
 });
+
+test("AI on my machine: shown to license owners, says what happens when the machine is off", async ({
+  page,
+}) => {
+  const license = {
+    licensed: true,
+    plan: "personal",
+    expiresAt: 1_830_000_000_000,
+    machines: [{ id: "node_1", name: "Mac Studio", class: "B", online: false }],
+  };
+  let on = false;
+  const puts: unknown[] = [];
+  await signedIn(page);
+  const box = section(page).locator(".ac-own-ai");
+  await expect(box).toHaveCount(0); // no license: nothing new to see
+  await page.route("**/api/account/own-ai", (r) => {
+    if (r.request().method() === "PUT") {
+      puts.push(r.request().postDataJSON());
+      on = (r.request().postDataJSON() as { on: boolean }).on;
+    }
+    return json(r, { on, ...license });
+  });
+  await page.reload();
+  await expect(box).toContainText("Mac Studio: not connected");
+  await expect(box).toContainText("Off. The assistant uses TradeGlot's AI.");
+  await box.getByRole("switch", { name: "Run AI on my machine" }).check();
+  await expect(box).toContainText("your machine is not connected, so the assistant cannot answer");
+  license.machines[0]!.online = true;
+  await box.getByRole("switch").uncheck();
+  await expect(box).toContainText("Mac Studio: connected");
+  await expect(box).toContainText("Off. The assistant uses TradeGlot's AI.");
+  expect(puts).toEqual([{ on: true }, { on: false }]);
+  const axe = await new AxeBuilder({ page }).include(".ac-own-ai").analyze();
+  expect(axe.violations).toEqual([]);
+});

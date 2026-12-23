@@ -15,6 +15,7 @@ import {
   type IdVenue,
   type Shares,
 } from "./venues";
+import { parseOwnAi, type OwnAi } from "./own-ai";
 import { partnerId } from "../partner";
 import { parseTerminals, type Terminal } from "./terminals";
 
@@ -39,6 +40,8 @@ export interface AccountData {
   mandate: boolean;
   /** True when the person has an address for TradingView alerts. */
   alerts: boolean;
+  /** The "Run AI on my machine" switch; null for people without a Glot Local license. */
+  ownAi: OwnAi | null;
 }
 
 const quiet = async <T>(p: Promise<T>): Promise<T | null> => {
@@ -76,22 +79,25 @@ export async function loadAccountData(): Promise<AccountData> {
     shares: parseShares(null),
     mandate: false,
     alerts: false,
+    ownAi: null,
   };
   if (!state.user) return empty;
-  const [ids, profile, venues, partners, shares, mandates, alerts, terminals] = await Promise.all([
-    quiet(
-      accountApi<{ identities?: { provider?: unknown }[]; passkeys?: unknown }>(
-        "account/identities",
+  const [ids, profile, venues, partners, shares, mandates, alerts, terminals, own] =
+    await Promise.all([
+      quiet(
+        accountApi<{ identities?: { provider?: unknown }[]; passkeys?: unknown }>(
+          "account/identities",
+        ),
       ),
-    ),
-    quiet(accountApi("account/profile")),
-    quiet(accountApi("account/venues")),
-    quiet(accountApi("account/partners")),
-    quiet(accountApi(`account/partners/${partnerId() || "none"}/shares`)),
-    quiet(accountApi("account/mandates")),
-    quiet(accountApi("account/alert-source")),
-    quiet(accountApi("account/terminals")),
-  ]);
+      quiet(accountApi("account/profile")),
+      quiet(accountApi("account/venues")),
+      quiet(accountApi("account/partners")),
+      quiet(accountApi(`account/partners/${partnerId() || "none"}/shares`)),
+      quiet(accountApi("account/mandates")),
+      quiet(accountApi("account/alert-source")),
+      quiet(accountApi("account/terminals")),
+      quiet(accountApi("account/own-ai")),
+    ]);
   const country = countryOf(profile);
   return {
     ...empty,
@@ -107,6 +113,7 @@ export async function loadAccountData(): Promise<AccountData> {
     shares: parseShares(shares),
     mandate: hasMandate(mandates),
     alerts: Boolean(parseAlertData(alerts)?.source),
+    ownAi: parseOwnAi(own),
   };
 }
 
