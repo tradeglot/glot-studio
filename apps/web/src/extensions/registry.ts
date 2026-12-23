@@ -2,6 +2,7 @@
 // by scripts/build-extensions.mjs from the extensions in apps/web/public/extensions/) with a
 // SHA-256 for every file, and the user's installed list in localStorage. Files whose hash does not
 // match are refused; an extension the index marks revoked is disabled.
+import { THEME_TOKENS } from "@tradeglotnpm/extension-api";
 import { checkManifest, type Manifest } from "./manifest";
 
 export const REGISTRY_URL = "/extensions/index.json";
@@ -13,6 +14,8 @@ export interface RegistryEntry {
   /** path -> SHA-256 hex of the file. */
   files: Record<string, string>;
   revoked?: boolean;
+  /** Contents of a folder loaded from this computer (local.ts); it is not in the registry. */
+  local?: Map<string, string>;
 }
 
 export interface Installed {
@@ -39,6 +42,11 @@ async function sha256(bytes: ArrayBuffer): Promise<string> {
 
 /** One file of an entry, checked against the index hash. */
 export async function loadFile(entry: RegistryEntry, path: string): Promise<string> {
+  if (entry.local) {
+    const text = entry.local.get(path);
+    if (text === undefined) throw new Error(`${path} is not in the folder`);
+    return text;
+  }
   const want = entry.files[path];
   if (!want) throw new Error(`${path} is not in the package`);
   const r = await fetch(entry.base + path);
@@ -65,17 +73,6 @@ export function saveInstalled(list: Installed[]): void {
   }
 }
 
-/** Interface colors a theme may set: surfaces and text only. Buy, sell, paper and real-money
- * colors stay the brand's, so a theme can never make a sell look like a buy. */
-export const THEME_TOKENS = [
-  "bg",
-  "surface",
-  "surface2",
-  "border",
-  "text",
-  "muted",
-  "accent",
-] as const;
 const COLOR = /^#[0-9a-fA-F]{6}$/;
 
 let watching = false;

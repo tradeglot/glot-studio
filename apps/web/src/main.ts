@@ -275,7 +275,10 @@ async function main(): Promise<void> {
     account: (on) => trader.rail.hold(on ? "account" : null),
   });
 
-  mountExplorer(
+  const extensions = shared
+    ? null
+    : startExtensions(ws, editor, chart, panel, (m) => output.log(m));
+  const explorer = mountExplorer(
     layout.explorer,
     ws,
     showError,
@@ -284,8 +287,9 @@ async function main(): Promise<void> {
       output.log(t("prices.loaded", { bars: bars.toLocaleString("en-US"), file: path }));
     },
     (p, l, c) => editor.reveal(p, l, c),
-    shared ? null : startExtensions(ws, editor, chart, panel, (m) => output.log(m)),
+    extensions?.view ?? null,
   );
+  extensions?.start(explorer);
   layout.explorer.querySelector(".explorer-head")?.append(
     h(
       "button",

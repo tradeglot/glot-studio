@@ -312,6 +312,11 @@ export const vi: Record<MessageKey, string> = {
   "ext.title": "Tiện ích",
   "ext.note":
     "Được TradeGlot duyệt. Mỗi tiện ích chạy trong hộp cát riêng, chỉ thấy những gì bạn cho phép, và không bao giờ đặt lệnh hay đọc tài khoản broker.",
+  "ext.local": "Từ máy của bạn",
+  "ext.local.title": "Chạy tiện ích từ máy của bạn",
+  "ext.local.note":
+    "Bạn đang viết tiện ích? Hãy chạy thử từ một thư mục trên máy này. TradeGlot chưa duyệt nó, nên chỉ chạy mã bạn tin tưởng. Tải lại trang là tiện ích biến mất.",
+  "ext.local.load": "Nạp từ thư mục",
   "ext.empty": "Chưa có tiện ích nào trong kho.",
   "ext.install": "Cài đặt",
   "ext.cancel": "Huỷ",

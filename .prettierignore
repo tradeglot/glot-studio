@@ -8,3 +8,4 @@ apps/web/public/extensions/
 apps/web/e2e/fixtures/
 **/target/**
 apps/desktop/gen/
+vendor/

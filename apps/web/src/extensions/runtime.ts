@@ -72,6 +72,11 @@ const BRIDGE = String.raw`
     post({ t: "register", kind, id });
     return disposable(kind, id);
   };
+  const setColors = (colors) => {
+    for (const [k, v] of Object.entries(colors || {}))
+      document.documentElement.style.setProperty("--tg-" + k, v);
+  };
+  let module = null;
   let ext = { id: "", version: "" };
   const ctx = {
     get extension() { return ext; },
@@ -106,7 +111,19 @@ const BRIDGE = String.raw`
     if (m.t === "result" && pending.has(m.n)) {
       const p = pending.get(m.n);
       pending.delete(m.n);
-      m.ok ? p.resolve(m.value) : p.reject(new Error(m.error));
+      if (m.ok) return p.resolve(m.value);
+      const error = new Error(m.error);
+      if (m.error.startsWith("PermissionDenied")) error.name = "PermissionDenied";
+      p.reject(error);
+    } else if (m.t === "colors") {
+      setColors(m.colors);
+    } else if (m.t === "deactivate") {
+      try {
+        await module?.deactivate?.();
+      } catch (err) {
+        ctx.log("deactivate: " + String(err && err.message || err));
+      }
+      post({ t: "deactivated" });
     } else if (m.t === "invoke") {
       try {
         const value = await invoke(m.kind, m.id, m.args);
@@ -121,11 +138,11 @@ const BRIDGE = String.raw`
         const mod = await import(url);
         const def = mod.default || mod;
         if (typeof def.activate !== "function") throw new Error("the module has no activate()");
+        module = def;
         await def.activate(ctx);
         if (m.panel) {
           // A panel frame: style it from the Studio's colors and let the provider render.
-          for (const [k, v] of Object.entries(m.colors || {}))
-            document.documentElement.style.setProperty("--tg-" + k, v);
+          setColors(m.colors);
           document.body.style.cssText =
             "margin:0;padding:8px;font:13px system-ui,sans-serif;background:var(--tg-bg);color:var(--tg-text)";
           const provider = handlers.panel.get(m.panel);
