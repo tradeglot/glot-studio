@@ -46,8 +46,6 @@ export const enMarket = {
   "market.detail.why": "Why",
   "market.detail.plan": "Order plan",
   "market.detail.source": "Price and chart from",
-  "market.detail.receiver": "Order goes to",
-  "market.detail.receiverValue": "Paper account, filled at the {venue} price",
   "market.detail.entry": "Entry",
   "market.detail.stop": "Stop",
   "market.detail.target": "Target",

@@ -49,8 +49,6 @@ export const viMarket: Record<keyof typeof enMarket, string> = {
   "market.detail.why": "Vì sao",
   "market.detail.plan": "Kế hoạch lệnh",
   "market.detail.source": "Giá và chart từ",
-  "market.detail.receiver": "Lệnh vào",
-  "market.detail.receiverValue": "Tài khoản Giấy, khớp theo giá {venue}",
   "market.detail.entry": "Vào",
   "market.detail.stop": "Cắt lỗ",
   "market.detail.target": "Chốt lời",

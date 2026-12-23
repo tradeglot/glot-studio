@@ -139,15 +139,11 @@ export class SuggestionDetail {
     body.append(this.buttons(pick, draft));
   }
 
-  /** Whose price the plan and the chart use, and where Fill ticket sends the order. */
+  /** Whose price the plan and the chart use. */
   private sourceRows(value: string): HTMLElement[] {
     const m = liveMarket(value);
     if (!m) return [];
-    const venue = sourceName(m.source);
-    return [
-      row(t("market.detail.source"), venue),
-      row(t("market.detail.receiver"), t("market.detail.receiverValue", { venue })),
-    ];
+    return [row(t("market.detail.source"), sourceName(m.source))];
   }
 
   private lotsText(plan: Plan): string {

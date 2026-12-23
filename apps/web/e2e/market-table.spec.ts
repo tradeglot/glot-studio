@@ -102,9 +102,7 @@ test("linked: watchlist score, table with Acme columns, detail fills the paper t
   await expect(detail(page).locator(".mk-big")).toHaveText("74");
   await expect(detail(page)).toContainText("Example reason one");
   await expect(detail(page)).toContainText("broker server time");
-  await expect(detail(page).locator(".mk-plan")).toContainText(
-    "Paper account, filled at the Binance price",
-  );
+  await expect(detail(page).locator(".mk-plan")).toContainText("Binance");
   await expect(detail(page).locator(".mk-plan")).toContainText("90.00");
   await expect(detail(page).locator(".mk-plan")).toContainText("130.00");
   await expect(detail(page).locator(".mk-gate")).toBeVisible();
