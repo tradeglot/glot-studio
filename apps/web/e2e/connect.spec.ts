@@ -186,6 +186,9 @@ test("signed in: ID card, connections read only, no order buttons, remove needs 
   await expect(section(page).getByRole("button", { name: /^(buy|sell|send)/i })).toHaveCount(0);
 
   await conn(page, "binance").locator(".ac-remove").click();
+  // A short click says how long to hold, then the label comes back.
+  await expect(conn(page, "binance").locator(".ac-remove")).toHaveText("Hold for 1 seconds");
+  await expect(conn(page, "binance").locator(".ac-remove")).toHaveText("Remove");
   expect(mock.deletes).toEqual([]);
   await hold(page, 'tr[data-conn="binance"] .ac-remove', 1200);
   await expect.poll(() => mock.deletes).toEqual(["binance"]);
