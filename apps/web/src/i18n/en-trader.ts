@@ -2,7 +2,7 @@
 // ui/account-chip.ts); spread into `en`.
 export const enTrader = {
   "trader.rail": "Trader sections",
-  "trader.section.market": "Market",
+  "trader.section.market": "Trade",
   "trader.section.assistant": "Assistant",
   "trader.section.auto": "Automation",
   "trader.section.portfolio": "Portfolio",
@@ -15,8 +15,8 @@ export const enTrader = {
   "trader.empty.portfolio": "Your paper orders, journal and money rules will be here.",
   "trader.empty.account":
     "Your TradeGlot ID, read-only venue connections and settings will be here.",
-  "trader.empty.note": "Not built yet. The Market section works today.",
-  "trader.empty.back": "Go to Market",
+  "trader.empty.note": "Not built yet. The Trade section works today.",
+  "trader.empty.back": "Go to Trade",
   "trader.chip.paper": "Paper · {balance}",
   "trader.chip.label": "Account: paper, balance {balance}. Open the account menu",
   "trader.chip.menu": "Accounts",

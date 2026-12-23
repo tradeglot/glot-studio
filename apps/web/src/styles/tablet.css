@@ -1,5 +1,4 @@
-/* Trader workspace on tablets, 701–1199 px wide, portrait and landscape (tradeglotC01, TB01). The rail stays; the header takes two
-   rows (account and bell on the first, symbol and timeframes on the second); controls are at
+/* Trader workspace on tablets, 701–1199 px wide, portrait and landscape (tradeglotC01, TB01). The rail stays; controls are at
    least 44 px for touch. Below 1024 px the ticket has no column: the quick bar under the chart
    opens it as a sheet (ui/ticket/ticket-sheet.ts). Phones (700 px and below) and the Developer
    role are untouched. */
@@ -10,20 +9,11 @@
 }
 
 @media (min-width: 701px) and (max-width: 1199px) {
-  /* Header: two rows. The role area's children join the header row: brand, status badge, role
-     menu, account chip and bell first; symbol, timeframes and the header actions (scrolling
-     sideways) on the second row. */
+  /* Header: one row. The brand keeps its mark only; the other actions are in the Menu. */
   body[data-role="trader"] .studio:not(.phone) > .header {
     height: auto;
-    min-height: 48px;
-    flex-wrap: wrap;
-    row-gap: 4px;
+    min-height: 52px;
     padding-block: 4px;
-  }
-  body[data-role="trader"] .studio:not(.phone) > .header::after {
-    content: "";
-    order: 6;
-    flex-basis: 100%;
   }
   body[data-role="trader"] .studio:not(.phone) .header .wordmark {
     display: none;
@@ -33,27 +23,15 @@
     min-height: 44px;
     justify-content: center;
   }
-  body[data-role="trader"] .studio:not(.phone) .header-roles {
-    display: contents;
+  body[data-role="trader"] .studio:not(.phone) .header > .header-menu {
+    width: 44px;
+    height: 44px;
   }
-  body[data-role="trader"] .studio:not(.phone) .header-roles > .account-chip-wrap {
-    order: 4;
-    margin-left: auto;
-  }
-  body[data-role="trader"] .studio:not(.phone) .header-roles > .trader-bell {
-    order: 5;
-  }
-  body[data-role="trader"] .studio:not(.phone) .header-roles > .trader-bar {
-    order: 7;
-    flex: 0 1 auto;
-    min-width: 0;
-  }
-  body[data-role="trader"] .studio:not(.phone) .header > .header-actions {
-    order: 8;
-    flex: 1 1 0;
-    min-width: 0;
+  body[data-role="trader"] .studio:not(.phone) .header > :is(.header-actions, .header-account) {
+    min-height: 44px;
   }
   body[data-role="trader"] .studio:not(.phone) .header > .header-actions > * {
+    flex: none;
     min-height: 44px;
   }
   body[data-role="trader"] .studio:not(.phone) .trader-tfs {
@@ -112,6 +90,16 @@
     :is(.trader-ticket, .positions-panel, .trader-section-view)
     :is(button, a.btn) {
     min-width: 44px;
+  }
+  /* Three 44 px levels fit half the ticket; lots come from typing or the risk levels. */
+  .ticket-grid {
+    column-gap: 4px;
+  }
+  .ticket-col > .ticket-quick-row {
+    gap: 2px;
+  }
+  .ticket-step {
+    display: none;
   }
   body[data-role="trader"] .studio:not(.phone) .positions-bar {
     min-height: 48px;

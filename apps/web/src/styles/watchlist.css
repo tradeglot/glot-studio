@@ -1,4 +1,4 @@
-/* Watchlist (ui/watchlist.ts): Trader role only. A column right of the chart on wide windows,
+/* Watchlist (ui/watchlist.ts): Trader role only. A column left of the chart on wide windows,
    a panel over the chart at 1279 px and below (opened from the toolbar), hidden on phones. */
 .watchlist,
 .watchlist-toggle {
@@ -30,34 +30,35 @@ body[data-role="trader"] .chart-panel[data-watch="open"] > .watchlist {
   min-height: 0;
   overflow: auto;
   background: var(--tg-surface);
-  border-left: 1px solid var(--tg-border);
+  border-right: 1px solid var(--tg-border);
   font-size: 13px;
 }
 @media (min-width: 1280px) {
   body[data-role="trader"] .chart-panel[data-watch="open"] {
-    grid-template-columns: minmax(0, 1fr) var(--watch-col, 280px);
+    grid-template-columns: var(--watch-col, 248px) minmax(0, 1fr);
   }
   body[data-role="trader"] .chart-panel[data-watch="open"] > .chart-toolbar {
-    grid-column: 1 / -1;
+    grid-column: 2;
+    grid-row: 1;
   }
   body[data-role="trader"] .chart-panel[data-watch="open"] > .chart-body {
-    grid-column: 1;
+    grid-column: 2;
     grid-row: 2;
   }
   body[data-role="trader"] .chart-panel[data-watch="open"] > .watchlist {
-    grid-column: 2;
-    grid-row: 2;
+    grid-column: 1;
+    grid-row: 1 / 4;
   }
 }
 @media (max-width: 1279px) {
   .watchlist {
     position: absolute;
     top: 40px;
-    right: 0;
+    left: 0;
     bottom: 0;
     width: min(280px, 85%);
     z-index: 15;
-    box-shadow: -8px 0 24px rgb(0 0 0 / 0.25);
+    box-shadow: 8px 0 24px rgb(0 0 0 / 0.25);
   }
 }
 @media (max-width: 700px) {
@@ -131,6 +132,7 @@ body[data-role="trader"] .chart-panel[data-watch="open"] > .watchlist {
   padding: 0;
 }
 .watch-row {
+  position: relative;
   display: flex;
   align-items: center;
   border-bottom: 1px solid var(--tg-border);
@@ -212,10 +214,27 @@ body[data-role="trader"] .chart-panel[data-watch="open"] > .watchlist {
 .watch-row[data-dir="down"] .watch-spark {
   color: var(--tg-market-down-text);
 }
+/* Order and remove buttons lie over the end of the row while it is pointed at or focused, so the
+   symbol and its price have the whole width the rest of the time. */
 .watch-tools {
+  position: absolute;
+  inset: 0 0 0 auto;
   display: flex;
-  flex: none;
-  padding-right: 4px;
+  align-items: center;
+  padding: 0 4px;
+  background: var(--tg-surface2);
+  opacity: 0;
+}
+.watch-row:hover > .watch-tools,
+.watch-tools:focus-within {
+  opacity: 1;
+}
+@media (hover: none) {
+  .watch-tools {
+    position: static;
+    background: none;
+    opacity: 1;
+  }
 }
 .watch-empty {
   padding: 12px;

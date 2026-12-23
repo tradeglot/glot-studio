@@ -25,6 +25,10 @@ function field(label: string, el: HTMLInputElement, ...after: HTMLElement[]): HT
   );
 }
 
+/** A row of one-press choices under a field; `ticket.ts` fills it and handles the presses. */
+const quickRow = (kind: "stop" | "target" | "risk", label: string) =>
+  h("div", { class: "ticket-quick-row", role: "group", "data-quick": kind, "aria-label": label });
+
 export function buildTicketDom(onFire: () => void) {
   const sideBtn = (side: "SELL" | "BUY") =>
     h(
@@ -64,6 +68,10 @@ export function buildTicketDom(onFire: () => void) {
   const slDist = h("span", { class: "ticket-dist", "data-for": "sl" });
   const tpDist = h("span", { class: "ticket-dist", "data-for": "tp" });
   const priceField = field(t("trader.ticket.price"), price);
+  const quickRisk = quickRow("risk", t("trader.ticket.quickRisk"));
+  const quickStop = quickRow("stop", t("trader.ticket.quickStop"));
+  const quickTarget = quickRow("target", t("trader.ticket.quickTarget"));
+  const ratio = h("span", { class: "ticket-ratio muted" });
   const gate = new GateBox();
   const maxLoss = h("span", { class: "ticket-loss" });
   const gain = h("span", { class: "ticket-gain" });
@@ -79,23 +87,24 @@ export function buildTicketDom(onFire: () => void) {
       { class: "ticket-types", role: "group", "aria-label": t("trader.ticket.typeGroup") },
       ...types,
     ),
-    refNote,
     priceField,
     h(
       "div",
       { class: "ticket-grid" },
+      h("div", { class: "ticket-col" }, field(t("trader.ticket.stop"), sl, slDist), quickStop),
+      h("div", { class: "ticket-col" }, field(t("trader.ticket.target"), tp, tpDist), quickTarget),
       field(t("trader.ticket.lots"), lots, minus, plus),
       field(
         t("trader.ticket.risk"),
         risk,
         h("span", { class: "ticket-unit" }, t("trader.ticket.riskUnit")),
       ),
-      field(t("trader.ticket.stop"), sl, slDist),
-      field(t("trader.ticket.target"), tp, tpDist),
     ),
-    gate.el,
-    h("div", { class: "ticket-outcome" }, maxLoss, gain),
+    quickRisk,
+    h("div", { class: "ticket-outcome" }, maxLoss, ratio, gain),
     hold.el,
+    gate.el,
+    refNote,
     h("p", { class: "ticket-hint muted" }, t("trader.ticket.hint")),
   );
   const el = h(
@@ -127,7 +136,11 @@ export function buildTicketDom(onFire: () => void) {
     slDist,
     tpDist,
     gate,
+    quickRisk,
+    quickStop,
+    quickTarget,
     maxLoss,
+    ratio,
     gain,
     hold,
     viewOnly,

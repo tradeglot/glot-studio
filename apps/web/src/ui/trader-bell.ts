@@ -1,5 +1,5 @@
 // Bell in the Trader top bar, right of the account chip: the number of unread "Needs you" inbox items; a click opens the
-// Assistant section on the Inbox tab (`#trade/assistant/inbox`).
+// Alerts section on its Inbox tab (`#trade/inbox`).
 import { t } from "../i18n";
 import type { Inbox } from "../trader/inbox";
 import { h } from "./dom";

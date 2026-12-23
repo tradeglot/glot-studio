@@ -1,19 +1,16 @@
-// Assistant section of the Trader rail (DT02, DT10): Chat, Inbox, Price alerts and Dictionary
-// tabs on the left; a right column with the morning report (C12), the compact inbox card (C13)
-// and the "Just learned" card. `#trade/assistant/<tab>` opens a tab (the bell uses `inbox`).
+// Assistant section of the Trader rail (DT02, DT10): Chat and Dictionary tabs on the left (the
+// inbox and price alerts are the Alerts section, `ui/inbox-section.ts`); a right column with the morning report (C12), the compact inbox card (C13)
+// and the "Just learned" card. `#trade/assistant/<tab>` opens a tab.
 import { t } from "../../i18n";
 import type { Lexicon } from "../../trader/lexicon";
 import { clear, h } from "../dom";
 import { ChatView, type ChatDeps } from "./chat";
 import { DictionaryView, layerText, meaningText } from "./dictionary";
 
-export type AssistantTab = "chat" | "inbox" | "alerts" | "dictionary";
-type Tab = AssistantTab;
-const TABS: readonly Tab[] = ["chat", "inbox", "alerts", "dictionary"];
+type Tab = "chat" | "dictionary";
+const TABS: readonly Tab[] = ["chat", "dictionary"];
 const TAB_LABEL = {
   chat: "assistant.chat",
-  inbox: "assistant.tab.inbox",
-  alerts: "assistant.tab.alerts",
   dictionary: "assistant.dict.tab",
 } as const;
 
@@ -25,9 +22,7 @@ export function tabFromHash(hash: string): Tab | null {
 
 /** Views made by the inbox wiring (`trader/inbox-wire.ts`), placed by this section. */
 export interface AssistantExtras {
-  inbox: HTMLElement;
   inboxCard: HTMLElement;
-  alerts: HTMLElement;
   /** Built when the section first opens (it starts a few price feeds). */
   report: () => HTMLElement;
 }
@@ -112,8 +107,6 @@ export function mountAssistant(
     );
   const bodies: Record<Tab, HTMLElement> = {
     chat: chat.el,
-    inbox: extras.inbox,
-    alerts: extras.alerts,
     dictionary: dictionary.el,
   };
   const panes = TABS.map((id) => pane(id, bodies[id]));
@@ -124,7 +117,7 @@ export function mountAssistant(
       b.tabIndex = on ? 0 : -1;
       panes[i]!.hidden = !on;
     });
-    // Keep the address in step without a new history entry, so the bell can open the tab again.
+    // Keep the address in step without a new history entry.
     if (location.hash.startsWith("#trade/assistant")) {
       const want = id === "chat" ? "#trade/assistant" : `#trade/assistant/${id}`;
       if (location.hash !== want) history.replaceState(history.state, "", want);

@@ -1,27 +1,17 @@
 /* Market table and partner scores (ui/market/*, C05 score column, C09). Buy and up blue, sell
    and down orange; the Ready state and the score in accent; teal only for the paper gate line. */
 .market-table-view {
-  display: none;
-}
-body[data-role="trader"]
-  .studio:not(.phone)
-  .workbench[data-section="market"]
-  > .market-table-view:not([hidden]) {
-  position: absolute;
-  inset: 0 0 0 var(--rail-col, 48px);
-  z-index: 20;
+  flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
   gap: 12px;
-  padding: 12px;
-  overflow: auto;
-  background: var(--tg-bg);
+}
+.market-table-view[hidden] {
+  display: none;
 }
 @media (max-width: 1023px) {
-  body[data-role="trader"]
-    .studio:not(.phone)
-    .workbench[data-section="market"]
-    > .market-table-view:not([hidden]) {
+  .market-table-view {
     grid-template-columns: minmax(0, 1fr);
   }
 }

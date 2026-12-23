@@ -2,6 +2,7 @@
 // Builders only; the panel decides when to draw and handles the actions.
 import {
   exitPrice,
+  onLossSide,
   pnlAt,
   type Closed,
   type JournalEntry,
@@ -18,7 +19,10 @@ import { h } from "../dom";
 export interface TableContext {
   scale(symbol: string): number;
   quote(symbol: string): Quote | null;
-  close(id: number): void;
+  /** Closes the position, or `lots` of it. */
+  close(id: number, lots?: number): void;
+  /** Moves the stop to the entry. */
+  breakEven(id: number): void;
   cancel(id: number): void;
   /** Turns a Stop or Target cell into a field. */
   edit(id: number, field: "sl" | "tp", cell: HTMLElement): void;
@@ -64,6 +68,12 @@ export function openPnl(p: Position, quote: Quote | null): number | null {
   return price === null ? null : pnlAt(p, price);
 }
 
+/** True in profit with the stop still short of the entry: only then can the stop move there. */
+export function canBreakEven(p: Position, now: number | null): boolean {
+  if (now === null || !onLossSide(p.side, now, p.entry)) return false;
+  return p.sl === null || onLossSide(p.side, p.entry, p.sl);
+}
+
 export function openTable(rows: readonly Position[], ctx: TableContext): HTMLElement {
   const trs = rows.map((p) => {
     const s = ctx.scale(p.symbol);
@@ -87,16 +97,29 @@ export function openTable(rows: readonly Position[], ctx: TableContext): HTMLEle
       cell.append(btn);
       return cell;
     };
-    const close = h(
-      "button",
-      {
-        type: "button",
-        class: "btn btn-ghost row-action",
-        "aria-label": t("trader.positions.closeOne", { symbol: p.symbol }),
-      },
-      t("trader.positions.close"),
-    );
-    close.addEventListener("click", (e) => (e.stopPropagation(), ctx.close(p.id)));
+    const action = (kind: string, run: () => void, off = false) => {
+      const label = t(`trader.positions.${kind}One` as MessageKey, { symbol: p.symbol });
+      const btn = h(
+        "button",
+        {
+          type: "button",
+          class: "btn btn-ghost row-action",
+          "data-act": kind,
+          disabled: off,
+          "aria-label": label,
+          title: label,
+        },
+        t(`trader.positions.${kind}` as MessageKey),
+      );
+      btn.addEventListener("click", (e) => (e.stopPropagation(), run()));
+      return btn;
+    };
+    const half = Math.floor(p.lots * 50 + 1e-9) / 100;
+    const actions = [
+      action("half", () => ctx.close(p.id, half), half < 0.01),
+      action("even", () => ctx.breakEven(p.id), !canBreakEven(p, now)),
+      action("close", () => ctx.close(p.id)),
+    ];
     const tr = h(
       "tr",
       { "data-id": p.id, "data-symbol": p.symbol, class: "pick-row" },
@@ -109,7 +132,7 @@ export function openTable(rows: readonly Position[], ctx: TableContext): HTMLEle
       levelCell("tp"),
       h("td", { class: "num cell-pnl", "data-dir": dirOf(pnl) }, fmtMoney(pnl, true)),
       td("", sourceBadge(p.source)),
-      td("act", close),
+      td("act", ...actions),
     );
     tr.addEventListener("click", () => ctx.pick(p.symbol));
     return tr;

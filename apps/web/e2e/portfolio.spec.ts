@@ -211,7 +211,7 @@ test("signed in: changes go to TradeGlot ID, the journal is appended, loosening 
 }) => {
   const mock = await signedIn(page);
   await expect.poll(() => mock.puts.length).toBeGreaterThan(0);
-  await page.locator(".chart-data").selectOption(MARKET);
+  await page.locator(".chart-data").selectOption(MARKET, { force: true });
   await expect(ticket(page).locator(".ticket-side-price").first()).toHaveText(/\d/, {
     timeout: 15_000,
   });

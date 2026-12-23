@@ -4,7 +4,7 @@ import { t, type MessageKey } from "../../i18n";
 import type { PaperSession } from "../../trader/paper-session";
 import { h } from "../dom";
 import type { TableContext } from "../positions/tables";
-import { toast } from "../toast";
+import { positionActions } from "../positions/actions";
 import { editLevel } from "../positions/edit-cell";
 
 export const dirOf = (x: number | null) => (x === null || x === 0 ? "flat" : x > 0 ? "up" : "down");
@@ -73,15 +73,8 @@ export function tableContext(
   editing: (on: boolean) => void,
   redraw: () => void,
 ): TableContext {
-  const account = session.account;
   return {
-    scale: (s) => session.scale(s),
-    quote: (s) => account.quote(s),
-    close: (id) => {
-      const r = account.close(id);
-      if (!r.ok) toast(t(`trader.positions.closeError.${r.error ?? "notOpen"}`), "problem");
-    },
-    cancel: (id) => void account.cancel(id),
+    ...positionActions(session),
     edit: (id, field, cell) => {
       const on = editLevel(session, id, field, cell, () => {
         editing(false);

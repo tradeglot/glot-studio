@@ -4,7 +4,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { field, MARKET, send, ticket } from "./paper-helpers";
 
-const SECTIONS = ["market", "assistant", "auto", "portfolio", "account"] as const;
+const SECTIONS = ["market", "scan", "portfolio", "inbox", "auto", "assistant", "account"] as const;
 
 async function openTablet(page: Page, width: number, height: number, refs = false) {
   await page.addInitScript(() => localStorage.setItem("glot-studio.role", "trader"));
@@ -16,7 +16,7 @@ async function openTablet(page: Page, width: number, height: number, refs = fals
 }
 
 async function pickMarket(page: Page) {
-  await page.locator(".chart-data").selectOption(MARKET);
+  await page.locator(".chart-data").selectOption(MARKET, { force: true });
   await expect(page.locator(".ticket-quick-side[data-side=BUY] .ticket-quick-price")).toHaveText(
     /^\d{2,3}\.\d{2}$/,
     { timeout: 15_000 },
@@ -52,7 +52,7 @@ for (const [width, height] of [
       await openTablet(page, width, height);
       await expect(rail(page)).toBeVisible();
       const items = rail(page).locator(".trader-rail-item");
-      await expect(items).toHaveCount(5);
+      await expect(items).toHaveCount(7);
       for (const [i, id] of SECTIONS.entries()) {
         const item = items.nth(i);
         const box = await item.boundingBox();
@@ -75,7 +75,7 @@ test("1024×768: the ticket is a column beside the chart and the quick bar is hi
   page,
 }) => {
   await openTablet(page, 1024, 768);
-  await page.locator(".chart-data").selectOption(MARKET);
+  await page.locator(".chart-data").selectOption(MARKET, { force: true });
   await expect(ticket(page)).toBeVisible();
   await expect(page.locator(".ticket-quick")).toBeHidden();
   await expect(ticket(page).locator(".ticket-close")).toBeHidden();
@@ -155,10 +155,12 @@ test("1024×768 in Vietnamese: the rail and the ticket read in Vietnamese", asyn
   await page.addInitScript(() => localStorage.setItem("glot-studio.lang", "vi"));
   await openTablet(page, 1024, 768);
   await expect(rail(page).locator(".trader-rail-item")).toHaveText([
+    "Giao dịch",
     "Thị trường",
-    "Trợ lý",
-    "Tự động",
     "Danh mục",
+    "Cảnh báo",
+    "Tự động",
+    "Trợ lý",
     "Tài khoản",
   ]);
   await expect(ticket(page).locator(".ticket-title")).toHaveText("Phiếu lệnh");

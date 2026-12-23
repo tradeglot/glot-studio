@@ -1,5 +1,5 @@
-// Economic calendar of the Market section: a button in the strip under the chart that names the
-// next high-impact release, and the view it opens over the chart (days, figures, filters,
+// Economic calendar: a button in the strip under the chart that names the next high-impact
+// release, and the view it opens, a tab of the Markets section (days, figures, filters,
 // sources). Times are the browser's. Published figures only, no forecasts; nothing here trades.
 import { getLang, t, type MessageKey } from "../../i18n";
 import { enCalendar } from "../../i18n/en-calendar";
@@ -97,8 +97,11 @@ export class CalendarView {
   readonly opener = h("button", {
     type: "button",
     class: "cal-open",
-    onclick: () => this.open(),
+    onclick: () => this.onOpen(),
   });
+  /** The opener was pressed; the Close button or Esc was used (`trader/market-wire.ts`). */
+  onOpen: () => void = () => undefined;
+  onClose: () => void = () => undefined;
   private filter = savedFilter();
   private past = false; // not remembered: the calendar opens on what comes next
   private readonly filters = h("div", {
@@ -123,7 +126,7 @@ export class CalendarView {
         this.filters,
         h(
           "button",
-          { type: "button", class: "btn btn-ghost mk-close", onclick: () => this.close(true) },
+          { type: "button", class: "btn btn-ghost mk-close", onclick: () => this.onClose() },
           t("market.close"),
         ),
       ),
@@ -131,7 +134,7 @@ export class CalendarView {
       this.list,
     );
     this.el.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !e.defaultPrevented) this.close(true);
+      if (e.key === "Escape" && !e.defaultPrevented) this.onClose();
     });
     feed.subscribe(() => this.render());
     this.render();
@@ -141,12 +144,15 @@ export class CalendarView {
     this.el.hidden = false;
     void this.feed.refresh();
     this.render();
-    this.filters.querySelector("button")?.focus();
   }
 
-  close(focus = false): void {
+  close(): void {
     this.el.hidden = true;
-    if (focus) this.opener.focus();
+  }
+
+  /** Puts the focus on the first filter (after the opener was pressed). */
+  focus(): void {
+    this.filters.querySelector("button")?.focus();
   }
 
   render(): void {

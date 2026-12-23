@@ -1,5 +1,5 @@
-/* Economic calendar (ui/market/calendar-view.ts): opener in the session strip and the view over
-   the Market section. Impact uses the accent only: blue and orange stay for buy and sell. */
+/* Economic calendar (ui/market/calendar-view.ts): opener in the session strip and the view, a
+   tab of the Markets section. Impact uses the accent only: blue and orange stay for buy and sell. */
 .cal-open {
   flex: none;
   max-width: 50%;
@@ -19,18 +19,16 @@
   background: var(--tg-surface2);
 }
 .calendar-view {
-  display: none;
-}
-body[data-role="trader"]
-  .studio:not(.phone)
-  .workbench[data-section="market"]
-  > .calendar-view:not([hidden]) {
-  position: absolute;
-  inset: 0 0 0 var(--rail-col, 48px);
-  z-index: 20;
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   background: var(--tg-surface);
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-card);
+}
+.calendar-view[hidden] {
+  display: none;
 }
 .cal-filters {
   display: flex;

@@ -7,6 +7,8 @@ import { h } from "./dom";
 export interface Layout {
   root: HTMLElement;
   headerActions: HTMLElement;
+  /** Sign in or the person's name; stays in the bar in every role. */
+  headerAccount: HTMLElement;
   /** Role switch and mode label (`roles.ts`). */
   roles: HTMLElement;
   explorer: HTMLElement;
@@ -30,6 +32,7 @@ export interface Layout {
 
 export function buildLayout(): Layout {
   const headerActions = h("div", { class: "header-actions" });
+  const headerAccount = h("div", { class: "header-account" });
   const roles = h("div", { class: "header-roles" });
   const header = h(
     "header",
@@ -46,6 +49,7 @@ export function buildLayout(): Layout {
       t("app.status.beta"),
     ),
     roles,
+    headerAccount,
     headerActions,
   );
   // Toggles for the explorer, editor, bottom panel and chart are added by `collapse.ts`;
@@ -74,6 +78,7 @@ export function buildLayout(): Layout {
   return {
     root,
     headerActions,
+    headerAccount,
     roles,
     explorer,
     tabs,

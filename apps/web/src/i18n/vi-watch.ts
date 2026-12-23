@@ -1,11 +1,11 @@
 // Vietnamese strings for the watchlist; spread into `vi`.
 export const viWatch = {
-  "watch.title": "Danh sách theo dõi",
+  "watch.title": "Theo dõi",
   "watch.show": "Hiện danh sách theo dõi",
   "watch.hide": "Ẩn danh sách theo dõi",
   "watch.add": "Thêm mã vào danh sách theo dõi",
   "watch.addPlaceholder": "Thêm: BTC, vàng…",
-  "watch.count": "{n} / {max}",
+  "watch.count": "{n}/{max}",
   "watch.full": "Danh sách theo dõi giữ tối đa {n} mã. Hãy bỏ một mã để thêm mã khác.",
   "watch.empty": "Chưa có mã nào. Thêm thị trường trực tiếp bằng ô phía trên.",
   "watch.foot": "Giá chỉ để xem từ nguồn trực tiếp, nến 15 phút. Không đặt lệnh từ đây.",

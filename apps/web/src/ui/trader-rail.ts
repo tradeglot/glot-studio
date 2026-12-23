@@ -1,8 +1,8 @@
 // Trader rail: in the Trader role a
-// rail of five sections replaces the activity bar; the Developer role keeps the activity bar as it
-// is. Market is the workbench; the other sections cover it with their own view. The section is
+// rail of sections (`trader-sections.ts`) replaces the activity bar; the Developer role keeps the activity bar as it
+// is. Trade is the workbench; the other sections cover it with their own view. The section is
 // in the address (`#trade/<id>`, read at start and on back/forward), remembered in this browser,
-// and reachable with Alt+1…5.
+// and reachable with Alt+1…7.
 import { t } from "../i18n";
 import { mountAccountChip, type AccountChip } from "./account-chip";
 import { h } from "./dom";
@@ -11,6 +11,7 @@ import type { Role } from "./roles";
 import {
   HASH_PREFIX,
   SECTIONS,
+  currentHash,
   isSection,
   sectionFromHash,
   type SectionId,
@@ -44,12 +45,12 @@ function savedSection(): SectionId {
     const saved = localStorage.getItem(SECTION_KEY);
     if (isSection(saved)) return saved;
   } catch {
-    // storage blocked: start on Market
+    // storage blocked: start on Trade
   }
   return "market";
 }
 
-/** Alt+1…5 by physical key, so it works where Alt+digit types a symbol (macOS). */
+/** Alt+1…7 by physical key, so it works where Alt+digit types a symbol (macOS). */
 function sectionKey(e: KeyboardEvent): SectionId | null {
   if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return null;
   const m = /^Digit([1-9])$/.exec(e.code);
@@ -71,6 +72,7 @@ export function mountTraderRail(layout: Layout, roles: RoleSource): TraderRail {
         type: "button",
         class: "trader-rail-item",
         "data-section": s.id,
+        "data-group": s.group ?? "",
         title: `${t(s.label)} (${t("trader.shortcut", { n: i + 1 })})`,
         "aria-keyshortcuts": `Alt+${i + 1}`,
         onclick: () => show(s.id),
@@ -111,7 +113,7 @@ export function mountTraderRail(layout: Layout, roles: RoleSource): TraderRail {
       if (b.dataset.section === current) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
     }
-    if (at && shown) for (const fn of shownSubs) fn(at);
+    if (at) for (const fn of shownSubs) fn(at);
   }
 
   function show(id: SectionId): void {
@@ -128,7 +130,14 @@ export function mountTraderRail(layout: Layout, roles: RoleSource): TraderRail {
     apply();
   }
 
+  // An address from before a section moved is rewritten, so every view reads today's form.
+  const modernize = () => {
+    const now = currentHash(location.hash);
+    if (now !== location.hash) history.replaceState(history.state, "", now);
+  };
+  modernize();
   window.addEventListener("hashchange", () => {
+    modernize();
     const id = sectionFromHash(location.hash);
     if (id && id !== current) show(id);
   });

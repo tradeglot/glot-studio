@@ -43,6 +43,7 @@ import { ChartPanel } from "./ui/chart-panel";
 import { ConvertView } from "./ui/convert-view";
 import { DebugView } from "./ui/debug-view";
 import { h } from "./ui/dom";
+import { mountHeaderMenu } from "./ui/header-menu";
 import { mountExplorer } from "./ui/explorer";
 import { Collapse } from "./ui/collapse";
 import { mountRoleSwitch } from "./ui/roles";
@@ -160,7 +161,7 @@ async function main(): Promise<void> {
   const chart = new ChartPanel(layout.chart, ws, session, (p) => problems.hasErrors(p));
   const collapse = new Collapse(layout, panel);
   const roles = mountRoleSwitch(layout.roles, collapse);
-  const traderBar = mountTraderBar(layout.roles, chart, ws);
+  const traderBar = mountTraderBar({ toolbar: chart.toolbar, header: layout.roles }, chart, ws);
   const trader = mountTrader(layout, roles, chart, traderBar);
   const { watchlist } = wireMarket({ layout, trader, chart, ws });
   const drawingRail = mountDrawingRail(chart, layout.chart, ws);
@@ -349,8 +350,9 @@ async function main(): Promise<void> {
     ),
   );
   mountLibrary({ layout, ws, chart, collapse, backtest });
+  mountHeaderMenu(layout.headerActions);
   mountAccount(
-    layout.headerActions,
+    layout.headerAccount,
     (message, error) => (error ? showError(message) : output.log(message)),
     shared ? null : ws,
   );

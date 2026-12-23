@@ -72,6 +72,7 @@ function row(
 }
 
 export interface AccountChip {
+  readonly el: HTMLElement;
   /** Shows the paper equity (the caller throttles; see `trader/mount.ts`). */
   setEquity(equity: number): void;
 }
@@ -175,6 +176,7 @@ export function mountAccountChip(host: HTMLElement): AccountChip {
     if (!wrap.contains(e.target as Node)) close(false);
   });
   return {
+    el: wrap,
     setEquity(equity) {
       const value = formatDecimal(equity.toFixed(2), 2);
       const next = t("trader.chip.paper", { balance: value });

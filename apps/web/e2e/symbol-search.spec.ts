@@ -11,7 +11,7 @@ const open = async (page: Page) => {
 test("the trader bar searches symbols, switches timeframes and remembers both", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1680, height: 900 });
   await open(page);
   // Only the Trader role shows the bar.
   await expect(page.locator(".trader-bar")).toBeHidden();
@@ -157,7 +157,7 @@ test("action words add an Actions section that works on the highlighted symbol",
   await box.press("Enter");
   await expect(dialog).toBeHidden();
   await expect(page.locator(".chart-data")).toHaveValue("live:binance:SOLUSDT");
-  await expect(page).toHaveURL(/#trade\/assistant\/alerts$/);
+  await expect(page).toHaveURL(/#trade\/inbox\/alerts$/);
   await expect(page.locator("#alert-symbol")).toHaveValue("live:binance:SOLUSDT");
   await page.locator('.trader-rail-item[data-section="market"]').click();
 
@@ -242,7 +242,7 @@ test("on a phone the trader bar stays out of the header", async ({ page }) => {
 
 for (const theme of ["dark", "light"] as const) {
   test(`trader bar and search dialog have no WCAG AA violations (${theme})`, async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.setViewportSize({ width: 1680, height: 900 });
     await page.addInitScript((th) => {
       localStorage.setItem("glot-studio.theme", th);
       localStorage.setItem("glot-studio.role", "trader");
