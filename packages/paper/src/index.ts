@@ -27,7 +27,7 @@ export {
   type ModifyResult,
   type PlaceResult,
 } from "./account";
-export { mergeAccounts } from "./merge";
+export { mergeAccounts, uncountedCloses } from "./merge";
 export { Journal, mergeJournals, type NewEntry } from "./journal";
 export {
   OLD_KEY,

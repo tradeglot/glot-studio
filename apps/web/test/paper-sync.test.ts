@@ -146,6 +146,41 @@ describe("PaperSync", () => {
     }
   });
 
+  it("a close made here on an old copy, after a bot closed the order, is not in the journal", async () => {
+    const id = new FakeId();
+    const { sync, account, t } = setup(id);
+    await sync.start();
+    account.place(order);
+    await sync.sync();
+    // The bot closes it on the server while this tab sleeps.
+    const there = structuredClone(id.state!);
+    const [p] = there.positions.splice(0);
+    const end = { exit: 1995, pnl: -50, closedAt: t.now + 60_000, reason: "stop" as const };
+    there.history.push({ ...p!, ...end });
+    there.balance = 9950;
+    const line = { id: 9, at: end.closedAt, kind: "close" as const, source: "bot" as const };
+    there.journal.push({ ...line, text: "Paper close (stop)", symbol: "XAUUSD", ref: p!.id });
+    id.state = there;
+    id.updatedAt = ++id.clock;
+    // The tab wakes hours later with the order still open and closes it too; a new order is real.
+    t.now += 3_600_000;
+    account.onQuote("XAUUSD", { bid: 1994, ask: 1994, last: 1994, at: t.now });
+    account.place({ ...order, lots: 0.02, sl: 1980 });
+    await sync.sync();
+    const kinds = () => id.journal.map((e) => (e as { kind: string }).kind);
+    expect(kinds()).toEqual(["fill", "fill"]);
+    expect(account.state().balance).toBe(9950);
+    const closes = (list: readonly { kind: string; text: string }[]) =>
+      list.filter((e) => e.kind === "close").map((e) => e.text);
+    expect(closes(account.journal())).toEqual(["Paper close (stop)"]);
+    expect(closes(id.state.journal)).toEqual(["Paper close (stop)"]);
+    // A close that counts is still sent, once.
+    account.close(account.state().positions[0]!.id);
+    await sync.sync();
+    await sync.sync();
+    expect(kinds()).toEqual(["fill", "fill", "close"]);
+  });
+
   it("keeps what a bot or the phone adds to an order", async () => {
     const id = new FakeId();
     const a = setup(id);

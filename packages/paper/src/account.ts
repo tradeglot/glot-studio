@@ -117,10 +117,12 @@ export class PaperAccount {
   /**
    * Replace the state with one saved elsewhere (another device); subscribers hear it. Nothing
    * leaves the journal: entries this account has that `state` lacks stay, the others are added.
-   * `keepRules` keeps the rules in use (they come from TradeGlot ID when signed in).
+   * `keepRules` keeps the rules in use (they come from TradeGlot ID when signed in). `without`:
+   * ids of lines never sent whose close did not count (`uncountedCloses`); only those go.
    */
-  restore(state: PaperState, keepRules = false): void {
-    const merged = mergeJournals(this.#journal.entries(), state.journal);
+  restore(state: PaperState, keepRules = false, without: ReadonlySet<number> = new Set()): void {
+    const kept = this.#journal.entries().filter((e) => !without.has(e.id));
+    const merged = mergeJournals(kept, state.journal);
     const rules = keepRules ? this.#state.rules : { ...this.#state.rules, ...state.rules };
     this.#state = { ...structuredClone(state), rules, journal: [] };
     this.#journal = new Journal(merged);

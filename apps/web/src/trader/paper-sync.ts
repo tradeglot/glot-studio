@@ -3,9 +3,10 @@
 // an older `updatedAt` gets 409 with the stored state) and every journal entry is appended to
 // `/api/account/paper/journal`, which keeps it for good. Sync runs after a change (debounced) and
 // when the window gets focus. The phone app and the paper bots write the same copy, so changes made
-// apart are joined (`mergeAccounts`), never overwritten; journal entries are added, none go.
+// apart are joined (`mergeAccounts`), never overwritten; journal entries are added, and only an
+// unsent line about a close that did not count (the order was already closed there) is left out.
 // Signed out, or with ID unreachable, the account stays in this browser and nothing complains.
-import { mergeAccounts } from "@glot-studio/paper";
+import { mergeAccounts, uncountedCloses } from "@glot-studio/paper";
 import type {
   JournalEntry,
   JournalKind,
@@ -202,8 +203,11 @@ export class PaperSync {
   private async run(): Promise<void> {
     this.set("syncing");
     try {
-      await this.flushJournal();
-      await this.join(await this.deps.api<Remote>("account/paper"));
+      // The account is read first: it tells which closes made here on an old copy do not count.
+      const remote = await this.deps.api<Remote>("account/paper");
+      const without = this.uncounted(remote.state);
+      await this.post(this.unsent(without));
+      await this.join(remote, without);
       this.at = this.now();
       this.set("synced");
     } catch (e) {
@@ -212,14 +216,15 @@ export class PaperSync {
     }
   }
 
-  private async join(first: Remote): Promise<void> {
+  private async join(first: Remote, without: Set<number>): Promise<void> {
     let remote = first;
     for (let i = 0; i < TRIES; i++) {
       // Nothing waits between reading the account and taking the joined one, so no order is missed.
       const mine = this.account.state();
       const joined = mergeAccounts(this.baseFor(remote, mine), mine, remote.state, this.now());
-      const unsent = this.unsent();
-      if (!same(joined, mine)) this.take(joined);
+      for (const id of this.uncounted(remote.state)) without.add(id);
+      const unsent = this.unsent(without);
+      if (!same(joined, mine)) this.take(joined, without);
       const now = this.account.state();
       if (remote.state && same(now, remote.state) && !hasNew(now, remote.state)) {
         this.agree(remote.state, remote.updatedAt);
@@ -245,13 +250,14 @@ export class PaperSync {
     return remote.updatedAt === this.saved.base ? remote.state : mine;
   }
 
-  private take(state: PaperState): void {
+  private take(state: PaperState, without: Set<number>): void {
     this.applying = true;
     try {
-      this.account.restore(state, this.deps.keepRules());
+      this.account.restore(state, this.deps.keepRules(), without);
     } finally {
       this.applying = false;
     }
+    without.clear(); // those lines are gone, and a later one may get their number
     const last = this.account.journal().at(-1)?.id ?? 0;
     this.write({ ...this.saved, posted: Math.max(this.saved.posted, last) });
   }
@@ -289,12 +295,18 @@ export class PaperSync {
     }
   }
 
-  private unsent(): JournalEntry[] {
-    return this.account.journal().filter((e) => e.id > this.saved.posted);
+  private unsent(without: ReadonlySet<number>): JournalEntry[] {
+    return this.account.journal().filter((e) => e.id > this.saved.posted && !without.has(e.id));
   }
 
-  private flushJournal(): Promise<void> {
-    return this.post(this.unsent());
+  /** Unsent lines about closes the account already had, by their number here. */
+  private uncounted(theirs: PaperState | null): Set<number> {
+    const twice = uncountedCloses(this.account.state(), theirs);
+    const about = (e: JournalEntry) =>
+      e.kind === "close" &&
+      twice.some((h) => h.id === e.ref && h.exit === e.price && h.lots === e.lots);
+    const lines = this.account.journal().filter((e) => e.id > this.saved.posted && about(e));
+    return new Set(lines.map((e) => e.id));
   }
 
   private async post(fresh: JournalEntry[]): Promise<void> {

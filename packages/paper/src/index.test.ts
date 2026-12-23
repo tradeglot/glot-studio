@@ -29,6 +29,7 @@ describe("public API", () => {
         "referencePrice",
         "saveAccount",
         "targetLine",
+        "uncountedCloses",
         "unitsPerLot",
       ].sort(),
     );
