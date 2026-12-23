@@ -22,6 +22,8 @@ describe("paper symbols and numbers", () => {
     expect(paperSymbolOf("TG:CR:BTCUSDT")).toBe("BTCUSDT");
     expect(paperSymbolOf("TG:FX:EURUSD")).toBe("EURUSD");
     expect(paperSymbolOf("xbt/usd")).toBe("XBTUSD");
+    expect(paperSymbolOf("BTCUSD", "kraken")).toBe("BTCUSD.KRAKEN");
+    expect(paperSymbolOf("TG:CR:BTCUSD", "tradeglot")).toBe("BTCUSD");
   });
 
   it("reads typed numbers with separators and the minus sign", () => {

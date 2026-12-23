@@ -95,7 +95,8 @@ describe("hub answers", () => {
   it("matches paper symbols to Acme's", () => {
     const listed = ["XAUUSD", "BTCUSD"];
     expect(partnerSymbolFor("XAUUSD", listed)).toBe("XAUUSD");
-    expect(partnerSymbolFor("BTCUSDT", listed)).toBe("BTCUSD");
+    expect(partnerSymbolFor("BTCUSDT", listed)).toBeNull(); // another market, another price
+    expect(partnerSymbolFor("BTCUSD.KRAKEN", listed)).toBeNull();
     expect(partnerSymbolFor("SOLUSDT", listed)).toBeNull();
   });
 });
@@ -174,7 +175,7 @@ describe("ScoreFeed", () => {
     const calls: [string, Record<string, unknown>][] = [];
     const hub = async (tool: string, args: Record<string, unknown>) => {
       calls.push([tool, args]);
-      if (tool === "acme_list_symbols") return result({ symbols: [{ symbol: "BTCUSD" }] });
+      if (tool === "acme_list_symbols") return result({ symbols: [{ symbol: "BTCUSDT" }] });
       return result({ signals: [signal()] });
     };
     const feed = new ScoreFeed(
@@ -189,7 +190,7 @@ describe("ScoreFeed", () => {
     expect(feed.signals.get("BTCUSDT")?.score).toBe(74);
     expect(feed.signals.has("SOLUSDT")).toBe(false);
     expect(calls.map((c) => c[0])).toEqual(["acme_list_symbols", "acme_get_signals"]);
-    expect(calls[1]![1]).toMatchObject({ symbol: "BTCUSD", tf: "M15" });
+    expect(calls[1]![1]).toMatchObject({ symbol: "BTCUSDT", tf: "M15" });
     expect(seen).toBe(1);
     await feed.refresh();
     expect(calls.filter((c) => c[0] === "acme_list_symbols")).toHaveLength(1);

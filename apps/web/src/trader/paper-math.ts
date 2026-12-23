@@ -2,12 +2,17 @@
 // formatting, the lots/risk link, and a throttle. No DOM, no storage, no clock of their own.
 import { formatDecimal } from "../backtest/format";
 
-/** Paper symbol of a live market query: `TG:CR:BTCUSDT` → `BTCUSDT`, `XBT/USD` → `XBTUSD`. */
-export function paperSymbolOf(query: string): string {
-  return query
+/**
+ * Paper symbol of a live market: `TG:CR:BTCUSDT` → `BTCUSDT`, `XBT/USD` → `XBTUSD`. Kraken's pairs
+ * carry its name (`BTCUSD.KRAKEN`), so a position is never priced by the TradeGlot pair of the same
+ * name. Binance and TradeGlot keep the plain name, as in the phone app.
+ */
+export function paperSymbolOf(query: string, source?: string): string {
+  const pair = query
     .replace(/^TG:[A-Z]+:/, "")
     .replace(/[^A-Za-z0-9]/g, "")
     .toUpperCase();
+  return source === "kraken" ? `${pair}.KRAKEN` : pair;
 }
 
 /** A number typed by a person: "4,116.40", " 0.02 ", "−20" (U+2212). Empty or not a number: null. */

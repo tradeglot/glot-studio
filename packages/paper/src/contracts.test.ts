@@ -9,6 +9,7 @@ describe("unitsPerLot", () => {
     expect(unitsPerLot("BTCUSD")).toBe(1);
     expect(unitsPerLot("ETHUSD")).toBe(1);
     expect(unitsPerLot("EURUSD")).toBe(100_000);
+    expect(unitsPerLot("BTCUSD.KRAKEN")).toBe(1);
     expect(unitsPerLot("eurjpy")).toBe(100_000);
   });
 
