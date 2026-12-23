@@ -45,9 +45,9 @@ async function open(page: Page, user: unknown, hub: Hub = "linked"): Promise<str
     if (hub === "notLinked")
       return json(r, text("Acme is not linked yet. Link it in your TradeGlot account.", true));
     if (tool === "acme_list_symbols")
-      return json(r, text({ symbols: [{ symbol: "BTCUSD" }, { symbol: "XAUUSD" }] }));
+      return json(r, text({ symbols: [{ symbol: "BTCUSDT" }, { symbol: "XAUUSD" }] }));
     const args = (r.request().postDataJSON() as { arguments: { symbol: string } }).arguments;
-    if (args.symbol !== "BTCUSD") return json(r, text({ signals: [] }));
+    if (args.symbol !== "BTCUSDT") return json(r, text({ signals: [] }));
     return json(
       r,
       text({
@@ -55,7 +55,7 @@ async function open(page: Page, user: unknown, hub: Hub = "linked"): Promise<str
         signals: [
           {
             time: 1000,
-            symbol: "BTCUSD",
+            symbol: "BTCUSDT",
             tf: "M15",
             direction: "BUY",
             price: 100,
@@ -102,6 +102,9 @@ test("linked: watchlist score, table with Acme columns, detail fills the paper t
   await expect(detail(page).locator(".mk-big")).toHaveText("74");
   await expect(detail(page)).toContainText("Example reason one");
   await expect(detail(page)).toContainText("broker server time");
+  await expect(detail(page).locator(".mk-plan")).toContainText(
+    "Paper account, filled at the Binance price",
+  );
   await expect(detail(page).locator(".mk-plan")).toContainText("90.00");
   await expect(detail(page).locator(".mk-plan")).toContainText("130.00");
   await expect(detail(page).locator(".mk-gate")).toBeVisible();

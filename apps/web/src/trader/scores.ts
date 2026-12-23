@@ -118,11 +118,12 @@ export function latestSignal(result: unknown): Signal | null {
   return best;
 }
 
-/** The partner's name for a paper symbol: exact, else `…USDT` read as `…USD`; null when not listed. */
+/**
+ * The partner's name for a paper symbol, or null when not listed. Exact only: a suggestion computed
+ * on one market's price is never shown for another (BTCUSDT is not BTCUSD).
+ */
 export function partnerSymbolFor(paper: string, listed: readonly string[]): string | null {
-  if (listed.includes(paper)) return paper;
-  const usd = paper.replace(/USDT$/, "USD");
-  return listed.includes(usd) ? usd : null;
+  return listed.includes(paper) ? paper : null;
 }
 
 /**

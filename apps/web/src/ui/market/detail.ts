@@ -3,6 +3,7 @@
 // ticket; the person still holds the send button. Footer: partner analytics, not advice.
 import { unitsPerLot, type Draft } from "@glot-studio/paper";
 import { t } from "../../i18n";
+import { liveMarket, sourceName } from "../../run/live";
 import { fmtLots, fmtPrice } from "../../trader/paper-math";
 import type { PaperSession } from "../../trader/paper-session";
 import type { ScoreStatus } from "../../trader/score-feed";
@@ -118,6 +119,7 @@ export class SuggestionDetail {
       h(
         "dl",
         { class: "mk-plan" },
+        ...this.sourceRows(pick.value),
         row(t("market.detail.entry"), fmtPrice(s.entry, scale)),
         row(t("market.detail.stop"), s.sl === null ? "–" : fmtPrice(s.sl, scale), stopDir),
         row(
@@ -135,6 +137,17 @@ export class SuggestionDetail {
       body.append(h("p", { class: "mk-gate", "data-ok": String(gate.ok), role: "status" }, text));
     }
     body.append(this.buttons(pick, draft));
+  }
+
+  /** Whose price the plan and the chart use, and where Fill ticket sends the order. */
+  private sourceRows(value: string): HTMLElement[] {
+    const m = liveMarket(value);
+    if (!m) return [];
+    const venue = sourceName(m.source);
+    return [
+      row(t("market.detail.source"), venue),
+      row(t("market.detail.receiver"), t("market.detail.receiverValue", { venue })),
+    ];
   }
 
   private lotsText(plan: Plan): string {
