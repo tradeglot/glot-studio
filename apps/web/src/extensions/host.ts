@@ -1,6 +1,7 @@
 // Runs installed extensions, one sandboxed iframe each (runtime.ts), and answers their calls.
 // Every call is checked against the extension's manifest: a contribution must be declared, and
 // data or editor access needs its permission. There is no trading, account or deploy call at all.
+import { LIMITS } from "@tradeglotnpm/extension-api";
 import type { Manifest } from "./manifest";
 import { sandboxDocument } from "./runtime";
 
@@ -40,17 +41,24 @@ const KIND_KEY = {
   panel: "panels",
   overlay: "chartOverlays",
 } as const;
-const TIMEOUT = 5000;
 
 interface Running {
   manifest: Manifest;
   frame: HTMLIFrameElement;
-  /** Visible panel frames: frame -> its panel id and the Studio colors it gets. */
-  panels: Map<HTMLIFrameElement, { panel: string; colors: Record<string, string> }>;
+  /** Visible panel frames and the panel each one shows. */
+  panels: Map<HTMLIFrameElement, string>;
   calls: Map<number, { resolve: (v: unknown) => void; reject: (e: Error) => void }>;
   seq: number;
   code: string;
   settle: { resolve: () => void; reject: (e: Error) => void };
+}
+
+/** Bars whose open time is in the asked range, both ends included. */
+export function inRange<T extends { time: number }>(bars: T[], range: unknown): T[] {
+  const { from, to } = (range ?? {}) as { from?: unknown; to?: unknown };
+  const lo = typeof from === "number" ? from : -Infinity;
+  const hi = typeof to === "number" ? to : Infinity;
+  return bars.filter((b) => b.time >= lo && b.time <= hi);
 }
 
 export class ExtensionHost {
@@ -61,6 +69,8 @@ export class ExtensionHost {
   constructor(
     private readonly services: HostServices,
     private readonly parent: HTMLElement = document.body,
+    /** The Studio's color tokens, given to panels for styling. */
+    private readonly colors: () => Record<string, string> = () => ({}),
   ) {
     window.addEventListener("message", (e) => this.onMessage(e));
   }
@@ -113,16 +123,16 @@ export class ExtensionHost {
     this.parent.append(frame);
     const timer = setTimeout(
       () => settle.reject(new Error("the extension did not start")),
-      TIMEOUT,
+      LIMITS.answerMs,
     );
     return ready.finally(() => clearTimeout(timer));
   }
 
   /**
    * A visible frame for one of the extension's panels: the extension runs again inside it and its
-   * provider renders into the frame's body. `colors` are the Studio's tokens for styling.
+   * provider renders into the frame's body.
    */
-  panelFrame(ext: string, panel: string, colors: Record<string, string>): HTMLIFrameElement | null {
+  panelFrame(ext: string, panel: string): HTMLIFrameElement | null {
     const run = this.running.get(ext);
     if (!run) return null;
     const frame = document.createElement("iframe");
@@ -130,14 +140,51 @@ export class ExtensionHost {
     frame.setAttribute("title", `${ext} ${panel}`);
     frame.className = "ext-panel-frame";
     frame.srcdoc = sandboxDocument(run.manifest.permissions?.network ?? []);
-    run.panels.set(frame, { panel, colors });
+    run.panels.set(frame, panel);
     return frame;
+  }
+
+  /** Forgets a panel frame that will not be shown again. */
+  closePanelFrame(ext: string, frame: HTMLIFrameElement): void {
+    frame.remove();
+    this.running.get(ext)?.panels.delete(frame);
+  }
+
+  /** Sends the current colors to every panel (the theme changed). */
+  refreshColors(): void {
+    for (const run of this.running.values())
+      for (const frame of run.panels.keys())
+        frame.contentWindow?.postMessage({ t: "colors", colors: this.colors() }, "*");
+  }
+
+  /** Lets the extension's `deactivate` finish, for a moment, then removes its sandbox. Only its
+   * log lines are still heard. */
+  private retire(id: string, frame: HTMLIFrameElement): void {
+    const win = frame.contentWindow;
+    const done = () => {
+      window.removeEventListener("message", hear);
+      clearTimeout(timer);
+      frame.remove();
+    };
+    const hear = (e: MessageEvent) => {
+      if (e.source !== win) return;
+      const m = (e.data ?? {}) as { t?: string; text?: unknown };
+      if (m.t === "log") this.log(id, m.text);
+      else if (m.t === "deactivated") done();
+    };
+    const timer = setTimeout(done, LIMITS.deactivateMs);
+    window.addEventListener("message", hear);
+    win?.postMessage({ t: "deactivate" }, "*");
+  }
+
+  private log(id: string, text: unknown): void {
+    this.services.log(id, String(text).slice(0, LIMITS.logCharacters));
   }
 
   stop(id: string): void {
     const run = this.running.get(id);
     if (!run) return;
-    run.frame.remove();
+    this.retire(id, run.frame);
     run.panels.clear();
     for (const c of run.calls.values()) c.reject(new Error("the extension stopped"));
     this.running.delete(id);
@@ -146,7 +193,8 @@ export class ExtensionHost {
     this.changed();
   }
 
-  /** Runs a command or renders a report section inside the extension. */
+  /** Runs a command, renders a report section or draws an overlay inside the extension. A command
+   * may take as long as it needs: the user can be reading the diff it proposed. */
   invoke(
     ext: string,
     kind: "command" | "report" | "overlay",
@@ -157,10 +205,13 @@ export class ExtensionHost {
     if (!run) return Promise.reject(new Error(`${ext} is not running`));
     const n = ++run.seq;
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
-        run.calls.delete(n);
-        reject(new Error(`${ext} did not answer`));
-      }, TIMEOUT);
+      const timer =
+        kind === "command"
+          ? undefined
+          : setTimeout(() => {
+              run.calls.delete(n);
+              reject(new Error(`${ext} did not answer`));
+            }, LIMITS.answerMs);
       run.calls.set(n, {
         resolve: (v) => (clearTimeout(timer), resolve(v)),
         reject: (e) => (clearTimeout(timer), reject(e)),
@@ -193,7 +244,7 @@ export class ExtensionHost {
       post({ t: "init", id, version: run.manifest.extension.version, code: r.code });
     else if (m.t === "ready") r.settle.resolve();
     else if (m.t === "failed") r.settle.reject(new Error(String(m.error)));
-    else if (m.t === "log") this.services.log(id, String(m.text).slice(0, 2000));
+    else if (m.t === "log") this.log(id, m.text);
     else if (m.t === "register")
       this.register(id, run.manifest, m.kind as Registered["kind"], String(m.id));
     else if (m.t === "unregister") this.unregister(id, String(m.kind), String(m.id));
@@ -217,17 +268,17 @@ export class ExtensionHost {
     frame: HTMLIFrameElement,
     m: Record<string, unknown>,
   ): void {
-    const p = run.panels.get(frame)!;
+    const panel = run.panels.get(frame)!;
     const win = frame.contentWindow;
     if (!win) return;
     if (m.t === "loaded") {
       const v = run.manifest.extension.version;
       win.postMessage(
-        { t: "init", id, version: v, code: run.code, panel: p.panel, colors: p.colors },
+        { t: "init", id, version: v, code: run.code, panel, colors: this.colors() },
         "*",
       );
-    } else if (m.t === "log") this.services.log(id, String(m.text).slice(0, 2000));
-    else if (m.t === "failed") this.services.log(id, `panel ${p.panel}: ${String(m.error)}`);
+    } else if (m.t === "log") this.log(id, m.text);
+    else if (m.t === "failed") this.services.log(id, `panel ${panel}: ${String(m.error)}`);
     else if (m.t === "call")
       this.answer(id, run.manifest, String(m.method), m.args).then(
         (value) => win.postMessage({ t: "result", n: m.n, ok: true, value }, "*"),
@@ -263,7 +314,7 @@ export class ExtensionHost {
     switch (method) {
       case "candles":
         if (!reads.includes("candles")) deny("data.read candles");
-        return this.services.candles();
+        return inRange(this.services.candles(), args);
       case "series":
         if (!reads.includes("series")) deny("data.read series");
         return this.services.series();

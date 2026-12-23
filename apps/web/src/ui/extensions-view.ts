@@ -56,7 +56,7 @@ export function askConsent(m: Manifest, title: string): Promise<boolean> {
 
 export function extensionsView(mgr: ExtensionManager): HTMLElement {
   const list = h("div", { class: "ext-list" });
-  const status = h("p", { class: "muted", role: "status" });
+  const status = h("p", { class: "muted ext-status", role: "status" });
   const act = async (work: () => Promise<void> | void) => {
     status.textContent = "";
     try {
@@ -145,6 +145,7 @@ export function extensionsView(mgr: ExtensionManager): HTMLElement {
         "div",
         { class: "ext-title" },
         h("strong", {}, m.extension.name),
+        mgr.isLocal(id) ? h("span", { class: "ext-local" }, t("ext.local")) : "",
         h("span", { class: "muted" }, ` ${m.extension.version} · ${m.extension.publisher}`),
       ),
       h("p", { class: "muted" }, m.extension.description),
@@ -165,6 +166,21 @@ export function extensionsView(mgr: ExtensionManager): HTMLElement {
     if (!mgr.entries.length) list.append(h("p", { class: "muted" }, t("ext.empty")));
     for (const e of mgr.entries) list.append(card(e.manifest));
   };
+  // A folder under development. The input is made fresh so picking the same folder reads it again.
+  const loadFolder = () => {
+    const input = h("input", { type: "file" });
+    input.webkitdirectory = true;
+    input.addEventListener(
+      "change",
+      () =>
+        void act(async () => {
+          const { byPath, readFolder } = await import("../extensions/local");
+          const entry = await readFolder(byPath(input.files ?? []));
+          if (await askConsent(entry.manifest, t("ext.local.title"))) await mgr.installLocal(entry);
+        }),
+    );
+    input.click();
+  };
   mgr.onChange(render);
   render();
   return h(
@@ -174,5 +190,11 @@ export function extensionsView(mgr: ExtensionManager): HTMLElement {
     h("p", { class: "muted ext-note" }, t("ext.note")),
     status,
     list,
+    h(
+      "div",
+      { class: "ext-dev" },
+      h("p", { class: "muted" }, t("ext.local.note")),
+      btn(t("ext.local.load"), "ext-load-folder", loadFolder),
+    ),
   );
 }

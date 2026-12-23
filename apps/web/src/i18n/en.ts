@@ -310,6 +310,11 @@ export const en = {
   "ext.title": "Extensions",
   "ext.note":
     "Reviewed by TradeGlot. Each extension runs in its own sandbox, sees only what you allow, and can never place orders or read broker accounts.",
+  "ext.local": "From your computer",
+  "ext.local.title": "Run an extension from your computer",
+  "ext.local.note":
+    "Building an extension? Try it from a folder on this computer. TradeGlot has not reviewed it, so run only code you trust. It is gone when you reload the page.",
+  "ext.local.load": "Load from a folder",
   "ext.empty": "No extensions in the registry yet.",
   "ext.install": "Install",
   "ext.cancel": "Cancel",

@@ -5,7 +5,10 @@ import {
   permissionList,
   type Manifest,
 } from "../src/extensions/manifest";
+import { inRange } from "../src/extensions/host";
+import { byPath, readFolder } from "../src/extensions/local";
 import { sandboxCsp } from "../src/extensions/runtime";
+import { matchesKeybinding } from "../src/ui/extension-commands";
 import { replay } from "../src/ui/extension-points";
 
 const base = (): Manifest => ({
@@ -84,5 +87,87 @@ describe("overlay replay", () => {
     expect(props.fillStyle).toBe("rgba(0,0,0,0.1)");
     expect(props.filter).toBeUndefined();
     expect(calls).toEqual(["fillRect(1,2,3,4)", "save()", "restore()"]);
+  });
+});
+
+describe("candle range", () => {
+  it("keeps bars inside the range, both ends included", () => {
+    const bars = [1, 2, 3].map((time) => ({ time }));
+    expect(inRange(bars, { from: 2, to: 3 })).toEqual([{ time: 2 }, { time: 3 }]);
+    expect(inRange(bars, null)).toHaveLength(3);
+    expect(inRange(bars, { from: "2" })).toHaveLength(3);
+  });
+});
+
+describe("keybindings", () => {
+  const press = (code: string, mods: Partial<KeyboardEvent> = {}) => ({
+    ctrlKey: false,
+    metaKey: false,
+    altKey: false,
+    shiftKey: false,
+    code,
+    ...mods,
+  });
+  it("needs exactly the keys of the binding", () => {
+    const e = press("KeyR", { ctrlKey: true, altKey: true });
+    expect(matchesKeybinding(e, "ctrl+alt+r", false)).toBe(true);
+    expect(matchesKeybinding(e, "ctrl+r", false)).toBe(false);
+    expect(matchesKeybinding(e, "ctrl+alt+shift+r", false)).toBe(false);
+    expect(matchesKeybinding(press("Digit1", { ctrlKey: true }), "ctrl+1", false)).toBe(true);
+  });
+  it("reads ctrl as Command on a Mac", () => {
+    const e = press("KeyR", { metaKey: true, altKey: true });
+    expect(matchesKeybinding(e, "ctrl+alt+r", true)).toBe(true);
+    expect(matchesKeybinding(e, "ctrl+alt+r", false)).toBe(false);
+    expect(matchesKeybinding(e, "cmd+alt+r", false)).toBe(true);
+  });
+  it("leaves characters typed with AltGr alone", () => {
+    const e = press("KeyR", { ctrlKey: true, altKey: true, getModifierState: () => true });
+    expect(matchesKeybinding(e, "ctrl+alt+r", false)).toBe(false);
+  });
+});
+
+describe("load from a folder", () => {
+  const TOML = `[extension]
+id = "me.tool"
+name = "Tool"
+version = "1.0.0"
+publisher = "me"
+description = "A tool"
+license = "MIT"
+api = "^1.0"
+main = "index.js"
+
+[[contributes.commands]]
+id = "run"
+title = "Run"
+`;
+  const folder = (files: Record<string, string>) =>
+    byPath(
+      Object.entries(files).map(([path, text]) => {
+        const f = new File([text], path.split("/").pop()!);
+        Object.defineProperty(f, "webkitRelativePath", { value: `picked/${path}` });
+        return f;
+      }),
+    );
+  it("reads the files the manifest names", async () => {
+    const entry = await readFolder(
+      folder({ "glot-extension.toml": TOML, "index.js": "1", "src/x.ts": "2" }),
+    );
+    expect([...entry.local!.keys()]).toEqual(["index.js"]);
+  });
+  it("names what is wrong", async () => {
+    await expect(readFolder(folder({}))).rejects.toThrow(/glot-extension.toml is missing/);
+    await expect(readFolder(folder({ "glot-extension.toml": TOML }))).rejects.toThrow(
+      /index.js: missing/,
+    );
+    const future = TOML.replace("^1.0", "^1.7");
+    await expect(
+      readFolder(folder({ "glot-extension.toml": future, "index.js": "1" })),
+    ).rejects.toThrow(/runs API/);
+    const trade = `${TOML}\n[permissions]\norders.place = true\n`;
+    await expect(
+      readFolder(folder({ "glot-extension.toml": trade, "index.js": "1" })),
+    ).rejects.toThrow(/permissions/);
   });
 });

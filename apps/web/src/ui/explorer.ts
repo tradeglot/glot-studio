@@ -7,6 +7,13 @@ import { clear, h } from "./dom";
 import { outlineView } from "./outline-view";
 import { searchView } from "./search-view";
 
+/** Tabs that extensions add to the explorer (`location = "side"`). */
+export interface SidePanes {
+  /** `onShow` runs with true when the tab is opened and false when another one is. */
+  add(id: string, title: string, body: HTMLElement, onShow: (visible: boolean) => void): void;
+  remove(id: string): void;
+}
+
 export function mountExplorer(
   host: HTMLElement,
   ws: Workspace,
@@ -14,7 +21,7 @@ export function mountExplorer(
   onPrices: (path: string, bars: number) => void = () => undefined,
   reveal: (path: string, line: number, col: number) => void = () => undefined,
   extensions: HTMLElement | null = null,
-) {
+): SidePanes {
   const list = h("ul", { class: "file-list", role: "tree" });
   const newFile = h(
     "button",
@@ -49,8 +56,17 @@ export function mountExplorer(
   );
   const extPane = h("div", { class: "explorer-pane", "data-pane": "extensions", hidden: true });
   if (extensions) extPane.append(extensions);
-  type Pane = "files" | "search" | "extensions";
-  const tab = (pane: Pane, label: string) =>
+  interface Pane {
+    el: HTMLElement;
+    onShow?: (visible: boolean) => void;
+  }
+  const panes = new Map<string, Pane>([
+    ["files", { el: filesPane }],
+    ["search", { el: searchPane, onShow: (on) => on && search.focus() }],
+    ["extensions", { el: extPane }],
+  ]);
+  let shown = "files";
+  const tab = (pane: string, label: string) =>
     h(
       "button",
       {
@@ -69,14 +85,15 @@ export function mountExplorer(
     tab("search", t("search.title")),
     extensions ? tab("extensions", t("ext.title")) : null,
   );
-  const show = (pane: Pane) => {
-    filesPane.hidden = pane !== "files";
-    searchPane.hidden = pane !== "search";
-    extPane.hidden = pane !== "extensions";
+  const show = (pane: string) => {
+    if (pane !== shown) panes.get(shown)?.onShow?.(false);
+    for (const [id, p] of panes) p.el.hidden = id !== pane;
     tabs.querySelectorAll<HTMLElement>(".explorer-tab").forEach((b) => {
       b.setAttribute("aria-selected", String(b.dataset.pane === pane));
     });
-    if (pane === "search") search.focus();
+    // Search takes the focus every time; the others only need to know when they open.
+    if (pane !== shown || pane === "search") panes.get(pane)?.onShow?.(true);
+    shown = pane;
   };
   // Ctrl/Cmd+Shift+F opens Search, as in VS Code.
   document.addEventListener("keydown", (e) => {
@@ -119,4 +136,19 @@ export function mountExplorer(
   };
   ws.onChange(render);
   render();
+
+  return {
+    add(id, title, body, onShow) {
+      const el = h("div", { class: "explorer-pane", "data-pane": id, hidden: true }, body);
+      panes.set(id, { el, onShow });
+      tabs.append(tab(id, title));
+      host.append(el);
+    },
+    remove(id) {
+      if (shown === id) show("extensions");
+      panes.get(id)?.el.remove();
+      panes.delete(id);
+      tabs.querySelector(`[data-pane="${CSS.escape(id)}"]`)?.remove();
+    },
+  };
 }

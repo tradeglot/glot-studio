@@ -1,14 +1,16 @@
 // Connects the extension host to the Studio: chart bars and plotted series, the active file,
 // proposed edits shown as a diff with Accept / Reject, chart overlays, panels, and logs in Output.
 import type { CodeEditor } from "../editor/editor";
-import { ExtensionHost } from "../extensions/host";
+import { ExtensionHost, type HostServices } from "../extensions/host";
 import { ExtensionManager } from "../extensions/manager";
 import { t } from "../i18n";
 import type { Workspace } from "../workspace/workspace";
 import { diffCard } from "./ai-diff";
 import type { ChartPanel } from "./chart-panel";
 import { h } from "./dom";
-import { wireOverlays, wirePanels } from "./extension-points";
+import type { SidePanes } from "./explorer";
+import { wireCommands } from "./extension-commands";
+import { themeColors, wireOverlays, wirePanels } from "./extension-points";
 import { extensionsView } from "./extensions-view";
 import type { Panel } from "./panel";
 import { useReportExtensions } from "./report-extensions";
@@ -62,14 +64,20 @@ function proposeDialog(
   });
 }
 
+/** The Extensions tab, and what connects once the explorer that holds it is on the page. */
+export interface Extensions {
+  view: HTMLElement;
+  start(side: SidePanes): void;
+}
+
 export function startExtensions(
   ws: Workspace,
   editor: CodeEditor,
   chart: ChartPanel,
   panel: Panel,
   log: (m: string) => void,
-): HTMLElement {
-  const host = new ExtensionHost({
+): Extensions {
+  const services: HostServices = {
     candles: () => (chart.shown?.bars ?? []).map((b) => ({ ...b, time: ms(b.time) })),
     series: () => Object.fromEntries((chart.shown?.series ?? []).map((s) => [s.name, s.values])),
     activeText: () => {
@@ -79,12 +87,17 @@ export function startExtensions(
     },
     proposeEdit: (ext, edit) => proposeDialog(ws, editor, ext, edit),
     log: (ext, text) => log(`[${ext}] ${text}`),
-  });
+  };
+  const host = new ExtensionHost(services, document.body, themeColors);
   useReportExtensions(host);
   wireOverlays(host, chart);
-  wirePanels(host, panel);
+  wireCommands(host, editor, log);
   const mgr = new ExtensionManager(host);
-  const view = extensionsView(mgr);
-  mgr.boot().catch((e: Error) => log(t("ext.registryFailed", { error: e.message })));
-  return view;
+  return {
+    view: extensionsView(mgr),
+    start(side) {
+      wirePanels(host, panel, side);
+      mgr.boot().catch((e: Error) => log(t("ext.registryFailed", { error: e.message })));
+    },
+  };
 }

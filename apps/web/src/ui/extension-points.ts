@@ -1,12 +1,13 @@
 // Chart overlays and panels from extensions. Overlays draw in the extension's sandbox on a
 // recording surface; the chart replays the last operations every frame and asks again when the
-// view changes, so panning never waits for an extension. Panels are tabs in the bottom panel,
-// each a visible sandboxed frame where the extension renders.
+// view changes, so panning never waits for an extension. Panels are tabs in the bottom panel or
+// the explorer, each a visible sandboxed frame where the extension renders.
 import type { OverlayView } from "@glot-studio/chart";
+import { LIMITS } from "@tradeglotnpm/extension-api";
 import type { ExtensionHost } from "../extensions/host";
-import { t } from "../i18n";
 import type { ChartPanel } from "./chart-panel";
 import { h } from "./dom";
+import type { SidePanes } from "./explorer";
 import type { Panel } from "./panel";
 
 type Op = [string, ...unknown[]];
@@ -28,7 +29,7 @@ const ms = (time: number) => (time < 1e12 ? time * 1000 : time);
 /** Replays recorded operations; anything that is not a known call with plain values is skipped. */
 export function replay(ctx: CanvasRenderingContext2D, ops: Op[]): void {
   let depth = 0;
-  for (const [name, ...args] of ops.slice(0, 5000)) {
+  for (const [name, ...args] of ops.slice(0, LIMITS.overlayOperations)) {
     if (name.startsWith("=")) {
       const prop = name.slice(1);
       const v = args[0];
@@ -48,7 +49,7 @@ export function replay(ctx: CanvasRenderingContext2D, ops: Op[]): void {
   while (depth-- > 0) ctx.restore();
 }
 
-function themeColors(): Record<string, string> {
+export function themeColors(): Record<string, string> {
   const css = getComputedStyle(document.documentElement);
   const out: Record<string, string> = {};
   for (const k of ["bg", "surface", "surface2", "border", "text", "muted", "accent", "up", "down"])
@@ -106,25 +107,43 @@ export function wireOverlays(host: ExtensionHost, chart: ChartPanel): void {
   });
 }
 
-export function wirePanels(host: ExtensionHost, panel: Panel): void {
-  const shown = new Set<string>();
+/** Where a panel is shown, from its manifest. */
+const isSide = (host: ExtensionHost, ext: string, id: string) =>
+  host.manifest(ext)?.contributes.panels?.find((p) => p.id === id)?.location === "side";
+
+export function wirePanels(host: ExtensionHost, panel: Panel, side: SidePanes): void {
+  const shown = new Map<string, () => void>();
   host.onChange(() => {
     const now = new Set<string>();
     for (const c of host.contributions("panel")) {
       const id = `ext:${c.ext}:${c.id}`;
       now.add(id);
       if (shown.has(id)) continue;
-      shown.add(id);
       const body = h("div", { class: "ext-panel", "data-ext": c.ext });
-      const frame = host.panelFrame(c.ext, c.id, themeColors());
-      if (frame) body.append(frame);
-      else body.append(h("p", { class: "muted" }, t("ext.failed", { error: c.ext })));
-      panel.add({ id, title: () => c.title, body });
+      if (isSide(host, c.ext, c.id)) {
+        let frame: HTMLIFrameElement | null = null;
+        side.add(id, c.title, body, (visible) => {
+          if (frame) host.closePanelFrame(c.ext, frame);
+          frame = visible ? host.panelFrame(c.ext, c.id) : null;
+          if (frame) body.append(frame);
+        });
+        shown.set(id, () => side.remove(id));
+      } else {
+        const frame = host.panelFrame(c.ext, c.id);
+        if (frame) body.append(frame);
+        panel.add({ id, title: () => c.title, body });
+        shown.set(id, () => panel.remove(id));
+      }
     }
-    for (const id of [...shown])
+    for (const [id, remove] of shown)
       if (!now.has(id)) {
         shown.delete(id);
-        panel.remove(id);
+        remove();
       }
+  });
+  // Panels follow the user's theme, dark or light or from a theme extension.
+  new MutationObserver(() => host.refreshColors()).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme", "style"],
   });
 }
