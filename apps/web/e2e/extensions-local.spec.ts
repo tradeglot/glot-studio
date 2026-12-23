@@ -33,7 +33,7 @@ test("runs a folder from this computer until the page is reloaded", async ({ pag
   await expect(page.locator(".glot-chart-legend").first()).toContainText("85.41");
 
   // Its keybinding runs the command; the range and the denied call follow the API.
-  await page.keyboard.press("Control+Alt+p");
+  await page.keyboard.press("ControlOrMeta+Alt+p"); // Command on a Mac, as the API says
   await output(page).click();
   await expect(page.locator("#app")).toContainText("range 1 of many, PermissionDenied");
 
