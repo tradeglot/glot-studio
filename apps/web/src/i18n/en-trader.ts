@@ -25,7 +25,7 @@ export const enTrader = {
   "trader.chip.readOnly": "Read only",
   "trader.chip.real": "Real money",
   "trader.chip.realOff": "Not switched on in your country",
-  "trader.chip.realLater": "Not available in this Studio yet",
+  "trader.chip.realLater": "Only on an account added with a trade pass",
   "trader.chip.signIn": "Sign in",
   "trader.chip.signInNote": "To see your connected venues",
   "trader.paper": "Paper",

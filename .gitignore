@@ -1,5 +1,6 @@
 node_modules/
 dist/
+!vendor/extension-api/dist/
 *.tsbuildinfo
 apps/web/public/engine/
 test-results/

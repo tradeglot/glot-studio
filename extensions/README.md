@@ -1,6 +1,6 @@
 # Glot Studio extensions registry
 
-The reviewed extensions the Studio offers (Glot Extension API 1.0, draft 0.1:
+The reviewed extensions the Studio offers (Glot Extension API 1.0:
 [tradeglot/glot-extension-api](https://github.com/tradeglot/glot-extension-api)). Each folder holds
 one extension: `glot-extension.toml`, its `main` module (plain ES module JavaScript) and data files.
 

@@ -1,5 +1,6 @@
-// Connections list (C22, DT05) and the sharing switches with the partner. Every venue is read only
-// (A0): there is no order button anywhere here. Removing a venue and resetting paper need a 1 s
+// Connections list (C22, DT05) and the sharing switches with the partner. Venues are read only
+// (A0) and there is no order button here; an account opened with a trade pass (`pass-row.ts`) links to
+// the page where each real order is signed. Removing a venue and resetting paper need a 1 s
 // hold. Sharing switches are all off until the person turns one on (TradeGlot ID, K8).
 import { accountApi } from "../../account/api";
 import { t, type MessageKey } from "../../i18n";
@@ -10,6 +11,7 @@ import { h } from "../dom";
 import { HoldButton } from "../hold-button";
 import { card } from "../portfolio/parts";
 import type { Terminal } from "../../trader/terminals";
+import { passRow } from "./pass-row";
 import { openTerminal, terminalNote } from "./terminal";
 import { openVenuePnl } from "./venue-pnl";
 import { toast } from "../toast";
@@ -23,13 +25,13 @@ export interface ConnectionsDeps {
   reload: () => void;
 }
 
-type State = "paper" | "linked" | "muted" | "coming" | "external";
+export type State = "paper" | "real" | "linked" | "muted" | "coming" | "external";
 
-function badge(state: State, key: MessageKey): HTMLElement {
+export function badge(state: State, key: MessageKey): HTMLElement {
   return h("span", { class: "ac-badge", "data-state": state }, t(key));
 }
 
-function row(
+export function row(
   id: string,
   name: string,
   what: string,
@@ -221,6 +223,7 @@ function rows(deps: ConnectionsDeps): HTMLElement[] {
       ...(getPartner() ? [partnerRow(d, deps)] : []),
       ...d.venues.filter((v) => v.connected).map((v) => venueRow(v, deps)),
       ...(d.alerts ? [alertsRow(deps)] : []),
+      ...d.passAccounts.map((a) => passRow(a, d, deps.reload)),
       ...(d.terminals.length ? d.terminals.map((x) => terminalRow(x, deps)) : [mt5Row(deps)]),
     );
   }
@@ -234,9 +237,20 @@ function rows(deps: ConnectionsDeps): HTMLElement[] {
       "–",
       t("acct.conn.copyNote"),
       h(
-        "a",
-        { class: "btn", href: fx.url!, target: "_blank", rel: "noopener noreferrer" },
-        t("acct.conn.open"),
+        "span",
+        { class: "ac-actions" },
+        d?.signedIn
+          ? h(
+              "button",
+              { type: "button", class: "btn ac-pass-add", onclick: () => deps.add(fx.id) },
+              t("acct.pass.addShort"),
+            )
+          : null,
+        h(
+          "a",
+          { class: "btn", href: fx.url!, target: "_blank", rel: "noopener noreferrer" },
+          t("acct.conn.open"),
+        ),
       ),
     ),
   );

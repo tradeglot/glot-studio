@@ -1,8 +1,9 @@
 // Account section of the Trader rail: the Account tab (TradeGlot ID card, connections, sharing with the partner, money rules and
 // dictionary cards), Add connection (`#trade/account/connect`) and Settings
-// (`#trade/account/settings`). Venues are read only; nothing here places an order.
+// (`#trade/account/settings`). Nothing here places an order; a real one is signed on TradeGlot ID.
 import { t } from "../../i18n";
 import type { AccountData } from "../../trader/account-data";
+import { PASS_VENUE } from "../../trader/pass-accounts";
 import type { PaperSession } from "../../trader/paper-session";
 import { h } from "../dom";
 import { ConnectView } from "./connect";
@@ -14,9 +15,14 @@ import { settingsView } from "./settings";
 export type AccountView = "account" | "connect" | "settings";
 const TABS = ["account", "settings"] as const;
 
+/** Add connection with the "ID and pass" form open (linked from the account menu). */
+export const PASS_HASH = "#trade/account/pass";
+const pickFromHash = () => (location.hash === PASS_HASH ? PASS_VENUE : undefined);
+
 /** The view named by `#trade/account/<view>`, `account` for `#trade/account`, else null. */
 export function accountViewFromHash(hash: string): AccountView | null {
   if (hash === "#trade/account") return "account";
+  if (hash === PASS_HASH) return "connect";
   const m = /^#trade\/account\/([a-z]+)$/.exec(hash);
   return m && ["account", "connect", "settings"].includes(m[1]!) ? (m[1] as AccountView) : null;
 }
@@ -139,14 +145,14 @@ export function mountAccountSection(
   show(accountViewFromHash(location.hash) ?? "account");
   window.addEventListener("hashchange", () => {
     const v = accountViewFromHash(location.hash);
-    if (v) show(v);
+    if (v) show(v, pickFromHash());
   });
   return {
     setData(d) {
       data = d;
       connect.setData(d);
       drawMain();
-      show(accountViewFromHash(location.hash) ?? current);
+      show(accountViewFromHash(location.hash) ?? current, pickFromHash());
     },
     show,
   };

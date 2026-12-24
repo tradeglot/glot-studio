@@ -14,6 +14,7 @@ import { enPartner } from "./en-partner";
 import { enWatch } from "./en-watch";
 import { enAppBack } from "./en-app-back";
 import { enDesktop } from "./en-desktop";
+import { enPass } from "./en-pass";
 import { enCalendar } from "./en-calendar";
 import { enConvert } from "./en-convert";
 import { enExport } from "./en-export";
@@ -36,6 +37,7 @@ export const en = {
   ...enWatch,
   ...enAppBack,
   ...enDesktop,
+  ...enPass,
   ...enCalendar,
   ...enConvert,
   ...enExport,
@@ -59,7 +61,7 @@ export const en = {
     "Partner workspace (TGS conformance, API keys, webhooks) comes in a later phase.",
   "mode.paper": "Paper",
   "mode.paper.note":
-    "Paper mode: backtests and live prices are for testing only. Glot Studio has no real-money trading in this phase.",
+    "Paper mode: backtests and live prices are for testing only. A real order is only ever signed by you on TradeGlot ID.",
   "phone.file": "File to view",
   "phone.views": "Views",
   "phone.view.code": "Code",
@@ -310,6 +312,11 @@ export const en = {
   "ext.title": "Extensions",
   "ext.note":
     "Reviewed by TradeGlot. Each extension runs in its own sandbox, sees only what you allow, and can never place orders or read broker accounts.",
+  "ext.local": "From your computer",
+  "ext.local.title": "Run an extension from your computer",
+  "ext.local.note":
+    "Building an extension? Try it from a folder on this computer. TradeGlot has not reviewed it, so run only code you trust. It is gone when you reload the page.",
+  "ext.local.load": "Load from a folder",
   "ext.empty": "No extensions in the registry yet.",
   "ext.install": "Install",
   "ext.cancel": "Cancel",

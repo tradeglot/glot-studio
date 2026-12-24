@@ -1,6 +1,7 @@
 // Installed extensions: install after consent, enable, disable, update, uninstall, and start the
 // enabled ones in the host at boot. Code and theme files always come from the registry index with
-// their hashes checked; a revoked or no longer listed extension is not started.
+// their hashes checked; a revoked or no longer listed extension is not started. A folder loaded
+// from this computer (local.ts) goes through the same steps but is never saved.
 import type { ExtensionHost } from "./host";
 import { addedPermissions } from "./manifest";
 import {
@@ -14,8 +15,11 @@ import {
   type RegistryEntry,
 } from "./registry";
 
+const idOf = (e: RegistryEntry) => e.manifest.extension.id;
+
 export class ExtensionManager {
-  entries: RegistryEntry[] = [];
+  private registry: RegistryEntry[] = [];
+  private readonly local = new Map<string, RegistryEntry>();
   installed: Installed[] = loadInstalled();
   /** Last start error per extension id. */
   readonly errors = new Map<string, string>();
@@ -32,12 +36,25 @@ export class ExtensionManager {
     this.listeners.add(fn);
   }
 
+  private save(): void {
+    saveInstalled(this.installed.filter((i) => !this.local.has(i.id)));
+  }
+
+  /** Folders loaded from this computer first, then the registry. */
+  get entries(): RegistryEntry[] {
+    return [...this.local.values(), ...this.registry.filter((e) => !this.local.has(idOf(e)))];
+  }
+
+  isLocal(id: string): boolean {
+    return this.local.has(id);
+  }
+
   private changed(): void {
     for (const fn of this.listeners) fn();
   }
 
   entry(id: string): RegistryEntry | undefined {
-    return this.entries.find((e) => e.manifest.extension.id === id);
+    return this.local.get(id) ?? this.registry.find((e) => idOf(e) === id);
   }
 
   mine(id: string): Installed | undefined {
@@ -46,7 +63,7 @@ export class ExtensionManager {
 
   /** Loads the index and starts every enabled extension that is still listed and not revoked. */
   async boot(): Promise<void> {
-    this.entries = await loadRegistry(this.registryUrl);
+    this.registry = await loadRegistry(this.registryUrl);
     const theme = loadActiveTheme();
     if (theme && !this.mine(theme.ext)?.enabled) saveActiveTheme(null);
     else if (theme) saveActiveTheme(theme);
@@ -69,16 +86,26 @@ export class ExtensionManager {
       ...rest,
       { id, version: e.manifest.extension.version, enabled: true, manifest: e.manifest },
     ];
-    saveInstalled(this.installed);
+    this.save();
     await this.run(id);
     this.changed();
+  }
+
+  /** Runs a folder from this computer until the page is reloaded; loading it again replaces it.
+   * The caller has asked for consent. */
+  async installLocal(entry: RegistryEntry): Promise<void> {
+    const id = idOf(entry);
+    if (this.mine(id) && !this.local.has(id)) throw new Error(`Uninstall ${id} first.`);
+    this.uninstall(id);
+    this.local.set(id, entry);
+    await this.install(id);
   }
 
   async setEnabled(id: string, enabled: boolean): Promise<void> {
     const i = this.mine(id);
     if (!i) return;
     i.enabled = enabled;
-    saveInstalled(this.installed);
+    this.save();
     if (enabled) await this.run(id);
     else {
       this.host.stop(id);
@@ -91,7 +118,8 @@ export class ExtensionManager {
     this.host.stop(id);
     if (loadActiveTheme()?.ext === id) saveActiveTheme(null);
     this.installed = this.installed.filter((i) => i.id !== id);
-    saveInstalled(this.installed);
+    this.save();
+    this.local.delete(id);
     this.errors.delete(id);
     this.changed();
   }
@@ -114,7 +142,7 @@ export class ExtensionManager {
     if (e.revoked) {
       this.errors.set(id, "revoked");
       i.enabled = false;
-      saveInstalled(this.installed);
+      this.save();
       return;
     }
     if (addedPermissions(i.manifest, e.manifest).length) {
@@ -125,7 +153,7 @@ export class ExtensionManager {
     if (i.version !== e.manifest.extension.version) {
       i.version = e.manifest.extension.version;
       i.manifest = e.manifest;
-      saveInstalled(this.installed);
+      this.save();
     }
     const main = e.manifest.extension.main;
     if (!main) return;

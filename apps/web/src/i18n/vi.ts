@@ -15,6 +15,7 @@ import { viPartner } from "./vi-partner";
 import { viWatch } from "./vi-watch";
 import { viAppBack } from "./vi-app-back";
 import { viDesktop } from "./vi-desktop";
+import { viPass } from "./vi-pass";
 import { viCalendar } from "./vi-calendar";
 import { viConvert } from "./vi-convert";
 import { viExport } from "./vi-export";
@@ -37,6 +38,7 @@ export const vi: Record<MessageKey, string> = {
   ...viWatch,
   ...viAppBack,
   ...viDesktop,
+  ...viPass,
   ...viCalendar,
   ...viConvert,
   ...viExport,
@@ -60,7 +62,7 @@ export const vi: Record<MessageKey, string> = {
     "Không gian đối tác (kiểm chuẩn TGS, khoá API, webhook) có ở giai đoạn sau.",
   "mode.paper": "Paper",
   "mode.paper.note":
-    "Chế độ Paper: backtest và giá trực tiếp chỉ để thử. Glot Studio chưa có giao dịch tiền thật ở giai đoạn này.",
+    "Chế độ Paper: backtest và giá trực tiếp chỉ để thử. Lệnh thật chỉ có khi bạn tự ký ở trang TradeGlot ID.",
   "phone.file": "Tệp để xem",
   "phone.views": "Chế độ xem",
   "phone.view.code": "Mã",
@@ -312,6 +314,11 @@ export const vi: Record<MessageKey, string> = {
   "ext.title": "Tiện ích",
   "ext.note":
     "Được TradeGlot duyệt. Mỗi tiện ích chạy trong hộp cát riêng, chỉ thấy những gì bạn cho phép, và không bao giờ đặt lệnh hay đọc tài khoản broker.",
+  "ext.local": "Từ máy của bạn",
+  "ext.local.title": "Chạy tiện ích từ máy của bạn",
+  "ext.local.note":
+    "Bạn đang viết tiện ích? Hãy chạy thử từ một thư mục trên máy này. TradeGlot chưa duyệt nó, nên chỉ chạy mã bạn tin tưởng. Tải lại trang là tiện ích biến mất.",
+  "ext.local.load": "Nạp từ thư mục",
   "ext.empty": "Chưa có tiện ích nào trong kho.",
   "ext.install": "Cài đặt",
   "ext.cancel": "Huỷ",

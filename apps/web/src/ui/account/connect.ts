@@ -87,6 +87,7 @@ export class ConnectView {
     if (!d) return false;
     if (e.how === "webhook") return d.alerts;
     if (e.how === "ea") return d.terminals.length > 0;
+    if (e.how === "pass") return d.passAccounts.length > 0;
     return e.how === "partner"
       ? d.partners.includes(e.id)
       : d.venues.some((v) => v.id === e.id && v.connected);

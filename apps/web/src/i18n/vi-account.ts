@@ -13,7 +13,7 @@ export const viAccount: Record<keyof typeof enAccount, string> = {
   "acct.id.country": "Nước: {country}",
   "acct.id.countryNone": "Nước: chưa chọn",
   "acct.id.realOff": "tiền thật: chưa mở ở nước bạn",
-  "acct.id.realLater": "tiền thật: chưa có trong Studio này",
+  "acct.id.realLater": "tiền thật: chỉ với pass giao dịch",
   "acct.id.manage": "Quản lý ở TradeGlot ID",
   "acct.id.signOut": "Đăng xuất",
   "acct.id.signedOut":

@@ -26,7 +26,9 @@ const COMMON = ["XAUUSD", "XAGUSD", "BTCUSDT", "ETHUSDT", "EURUSD"];
 
 /** Paper symbols of every live market the Studio offers now. */
 export function knownSymbols(): Set<string> {
-  return new Set([...referenceMarkets, ...directMarkets()].map((m) => paperSymbolOf(m.query)));
+  return new Set(
+    [...referenceMarkets, ...directMarkets()].map((m) => paperSymbolOf(m.query, m.source)),
+  );
 }
 
 export interface AssistantDeps {

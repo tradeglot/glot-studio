@@ -1,6 +1,7 @@
 // Report sections from extensions (Extension API §1): each running extension's section renders
 // the open glot-report as declarative blocks (text, metrics, tables) that the Studio draws in the
 // report's own style. A section that fails or is slow shows a short note instead.
+import { LIMITS } from "@tradeglotnpm/extension-api";
 import type { ExtensionHost, ReportBlock } from "../extensions/host";
 import { t } from "../i18n";
 import { h } from "./dom";
@@ -29,7 +30,7 @@ function block(b: ReportBlock): HTMLElement {
         "tbody",
         {},
         ...(b.rows ?? [])
-          .slice(0, 200)
+          .slice(0, LIMITS.tableRows)
           .map((r) => h("tr", {}, ...r.map((c) => h("td", {}, String(c))))),
       ),
     );
@@ -55,7 +56,9 @@ export function reportExtensionSections(report: unknown): HTMLElement | null {
       run.invoke(s.ext, "report", s.id, allowed ? report : null).then(
         (blocks) => {
           body.replaceChildren(
-            ...(Array.isArray(blocks) ? (blocks as ReportBlock[]).slice(0, 50).map(block) : []),
+            ...(Array.isArray(blocks)
+              ? (blocks as ReportBlock[]).slice(0, LIMITS.reportBlocks).map(block)
+              : []),
           );
         },
         (e: Error) =>

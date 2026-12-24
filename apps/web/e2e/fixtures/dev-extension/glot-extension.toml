@@ -1,0 +1,26 @@
+[extension]
+id = "test.dev-extension"
+name = "Dev extension"
+version = "0.1.0"
+publisher = "test"
+description = "Exercises the parts of the Extension API the registry's extensions do not use."
+license = "Apache-2.0"
+api = "^1.0"
+main = "index.js"
+
+[permissions]
+data.read = ["candles"]
+
+[[contributes.commands]]
+id = "probe"
+title = "Probe"
+keybinding = "ctrl+alt+p"
+
+[[contributes.commands]]
+id = "leave"
+title = "Leave"
+
+[[contributes.panels]]
+id = "side"
+title = "Side test"
+location = "side"

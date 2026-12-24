@@ -17,6 +17,7 @@ import {
 } from "./venues";
 import { parseOwnAi, type OwnAi } from "./own-ai";
 import { partnerId } from "../partner";
+import { parsePassAccounts, realOrdersIn, type PassAccount } from "./pass-accounts";
 import { parseTerminals, type Terminal } from "./terminals";
 
 /** Default origin of TradeGlot ID when `/api/me` does not name one. */
@@ -33,6 +34,10 @@ export interface AccountData {
   /** True when the person's country has a real-money level on (never used for orders here). */
   realOn: boolean;
   venues: IdVenue[];
+  /** Whether real orders are on in the person's country; null when not known (the signing page asks). */
+  realOrders: boolean | null;
+  /** FxBookCopy accounts opened with an ID and a pass. */
+  passAccounts: PassAccount[];
   /** MT5 terminals linked through the GlotLink EA. */
   terminals: Terminal[];
   partners: string[];
@@ -52,13 +57,13 @@ const quiet = async <T>(p: Promise<T>): Promise<T | null> => {
   }
 };
 
-async function realOnFor(country: string | null, origin: string): Promise<boolean> {
-  if (!country) return false;
+async function countryLevels(country: string | null, origin: string): Promise<unknown> {
+  if (!country) return null;
   try {
     const r = await fetch(new URL(`/countries/${country}`, origin));
-    return r.ok && realOnIn(await r.json());
+    return r.ok ? await r.json() : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -73,6 +78,8 @@ export async function loadAccountData(): Promise<AccountData> {
     passkeys: 0,
     country: null,
     realOn: false,
+    realOrders: null,
+    passAccounts: [],
     venues: [],
     terminals: [],
     partners: [],
@@ -82,7 +89,7 @@ export async function loadAccountData(): Promise<AccountData> {
     ownAi: null,
   };
   if (!state.user) return empty;
-  const [ids, profile, venues, partners, shares, mandates, alerts, terminals, own] =
+  const [ids, profile, venues, partners, shares, mandates, alerts, terminals, own, pass] =
     await Promise.all([
       quiet(
         accountApi<{ identities?: { provider?: unknown }[]; passkeys?: unknown }>(
@@ -97,8 +104,10 @@ export async function loadAccountData(): Promise<AccountData> {
       quiet(accountApi("account/alert-source")),
       quiet(accountApi("account/terminals")),
       quiet(accountApi("account/own-ai")),
+      quiet(accountApi("account/pass-accounts")),
     ]);
   const country = countryOf(profile);
+  const levels = await countryLevels(country, idOrigin);
   return {
     ...empty,
     methods: (ids?.identities ?? []).flatMap((i) =>
@@ -106,7 +115,9 @@ export async function loadAccountData(): Promise<AccountData> {
     ),
     passkeys: typeof ids?.passkeys === "number" ? ids.passkeys : 0,
     country,
-    realOn: await realOnFor(country, idOrigin),
+    realOn: realOnIn(levels),
+    realOrders: levels ? realOrdersIn(levels) : null,
+    passAccounts: parsePassAccounts(pass),
     venues: parseVenues(venues),
     terminals: parseTerminals(terminals),
     partners: parsePartners(partners),

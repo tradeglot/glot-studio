@@ -60,8 +60,9 @@ export function liveChoices(): { value: string; symbol: string; label: string }[
   for (const m of all)
     count.set(paperSymbolOf(m.query), (count.get(paperSymbolOf(m.query)) ?? 0) + 1);
   return all.map((m) => {
-    const symbol = paperSymbolOf(m.query);
-    const label = (count.get(symbol) ?? 0) > 1 ? `${symbol} · ${sourceName(m.source)}` : symbol;
+    const symbol = paperSymbolOf(m.query, m.source);
+    const pair = paperSymbolOf(m.query);
+    const label = (count.get(pair) ?? 0) > 1 ? `${pair} · ${sourceName(m.source)}` : pair;
     return { value: LIVE_PREFIX + m.id, symbol, label };
   });
 }

@@ -85,9 +85,10 @@ describe("catalog", () => {
     expect(filterCatalog(CATALOG, "  ")).toHaveLength(CATALOG.length);
   });
 
-  it("offers no venue a way to trade: every key venue is read only", () => {
+  it("offers no venue a way to trade: every key venue is read only, only FxBookCopy takes a pass", () => {
+    expect(CATALOG.filter((e) => e.how === "pass").map((e) => e.id)).toEqual(["fxbookcopy"]);
     expect(
-      CATALOG.every((e) => ["partner", "key", "oauth", "ea", "link", "webhook"].includes(e.how)),
+      CATALOG.every((e) => ["partner", "key", "oauth", "ea", "pass", "webhook"].includes(e.how)),
     ).toBe(true);
   });
 });

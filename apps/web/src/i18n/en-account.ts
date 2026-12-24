@@ -11,7 +11,7 @@ export const enAccount = {
   "acct.id.country": "Country: {country}",
   "acct.id.countryNone": "Country: not chosen",
   "acct.id.realOff": "real money: not switched on in your country",
-  "acct.id.realLater": "real money: not in this Studio yet",
+  "acct.id.realLater": "real money: only with a trade pass",
   "acct.id.manage": "Manage in TradeGlot ID",
   "acct.id.signOut": "Sign out",
   "acct.id.signedOut":

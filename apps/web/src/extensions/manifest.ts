@@ -1,39 +1,10 @@
-// Glot extension manifests (Glot Extension API 1.0, draft 0.1: tradeglot/glot-extension-api
-// spec §2–3), in their parsed form as the registry index serves them. `checkManifest` repeats the
-// registry's cross checks so the Studio never runs a manifest that asks for more than it uses.
-export interface Contribution {
-  id: string;
-  title: string;
-}
+// Glot extension manifests (Glot Extension API 1.0: tradeglot/glot-extension-api spec §2–3), in
+// their parsed form as the registry index serves them. `checkManifest` repeats the cross checks
+// so the Studio never runs a manifest that asks for more than it uses; the full schema check runs
+// when the registry is built and when a folder is loaded (local.ts).
+import type { Contribution, Manifest } from "@tradeglotnpm/extension-api/manifest";
 
-export interface Manifest {
-  extension: {
-    id: string;
-    name: string;
-    version: string;
-    publisher: string;
-    description: string;
-    license: string;
-    api: string;
-    main?: string;
-    homepage?: string;
-  };
-  permissions?: {
-    chart?: { overlay?: boolean };
-    data?: { read?: ("candles" | "series" | "report")[] };
-    editor?: { read?: boolean; propose?: boolean };
-    network?: string[];
-  };
-  contributes: {
-    panels?: (Contribution & { location: "side" | "bottom" })[];
-    commands?: (Contribution & { keybinding?: string })[];
-    chartOverlays?: Contribution[];
-    reportSections?: Contribution[];
-    themes?: (Contribution & { kind: "dark" | "light"; path: string })[];
-  };
-}
-
-export type ContributionKind = "panels" | "commands" | "chartOverlays" | "reportSections";
+export type { Contribution, Manifest };
 
 const ID = /^[a-z0-9][a-z0-9-]{1,38}\.[a-z0-9][a-z0-9-]{1,63}$/;
 const HOST = /^(?!-)[a-z0-9-]{1,63}(\.[a-z0-9-]{1,63})+$/;

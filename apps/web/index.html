@@ -3,6 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- The only frames are extension sandboxes (srcdoc). This keeps a sandbox from navigating
+         itself to a website, which would carry data past its network permission. -->
+    <meta http-equiv="Content-Security-Policy" content="frame-src 'none'" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Glot Studio</title>
   </head>

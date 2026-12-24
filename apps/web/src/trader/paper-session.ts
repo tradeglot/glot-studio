@@ -31,7 +31,7 @@ function browserStorage(): StorageLike | null {
 export function paperSymbol(value: string | null): string | null {
   if (!value?.startsWith(LIVE_PREFIX)) return null;
   const m = liveMarket(value);
-  return m ? paperSymbolOf(m.query) : null;
+  return m ? paperSymbolOf(m.query, m.source) : null;
 }
 
 /** Known rule fields of an ID answer, checked by type; anything else is dropped. */
@@ -197,7 +197,7 @@ export class PaperSession {
   /** A live market for a held symbol whose source was not remembered; reference markets first. */
   private guessValue(symbol: string): string | null {
     const m = [...referenceMarkets, ...directMarkets()].find(
-      (x) => paperSymbolOf(x.query) === symbol,
+      (x) => paperSymbolOf(x.query, x.source) === symbol,
     );
     return m ? LIVE_PREFIX + m.id : null;
   }
@@ -209,9 +209,16 @@ export class PaperSession {
     const price = Number(last.close);
     if (!Number.isFinite(price)) return;
     for (const fn of this.quoteSubs) fn(value, price);
-    if (this.valueOf(symbol) !== value) return;
-    this.scales.set(symbol, this.feeds.scale(value) || (last.close.split(".")[1]?.length ?? 2));
-    this.account.onQuote(symbol, { bid: null, ask: null, last: price, at: Date.now() });
+    // Orders placed before Kraken pairs carried the exchange's name keep their remembered source.
+    const priced = [...new Set([symbol, ...this.heldSymbols()])].filter(
+      (s) => this.valueOf(s) === value,
+    );
+    if (!priced.length) return;
+    const scale = this.feeds.scale(value) || (last.close.split(".")[1]?.length ?? 2);
+    for (const s of priced) {
+      this.scales.set(s, scale);
+      this.account.onQuote(s, { bid: null, ask: null, last: price, at: Date.now() });
+    }
     this.emit();
   }
 
