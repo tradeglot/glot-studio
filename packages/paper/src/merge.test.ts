@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergeAccounts } from "./merge";
+import { mergeAccounts, uncountedCloses } from "./merge";
 import { freshState, type PaperState } from "./store";
 import type { Closed, Position } from "./types";
 
@@ -53,5 +53,15 @@ describe("mergeAccounts", () => {
     const out = mergeAccounts(base, mine, copy(base), NOW);
     expect(out.positions[0]!.sl).toBe(4095);
     expect(JSON.stringify([base, mine])).toBe(before);
+  });
+
+  it("names the closes that did not count, not the ones that did", () => {
+    const [p, q] = [position(1), position(2)];
+    const theirs = state({ positions: [q], history: [closed(p, 90, NOW - 9)], seq: 3 });
+    const twice = closed(p, 100, NOW - 5);
+    const mine = state({ history: [closed(q, 5, NOW - 4), twice], seq: 3 });
+    expect(uncountedCloses(mine, theirs)).toEqual([twice]);
+    expect(uncountedCloses(copy(theirs), theirs)).toEqual([]);
+    expect(uncountedCloses(mine, null)).toEqual([]);
   });
 });

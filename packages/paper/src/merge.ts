@@ -66,6 +66,20 @@ function applyClose(out: PaperState, h: Closed): void {
   else out.positions = out.positions.filter((x) => x !== p);
 }
 
+/**
+ * Results on `mine` that `mergeAccounts` leaves out because the order was already closed whole on
+ * `theirs` (a paper bot closed it while this browser had an old copy). Their journal lines go too.
+ */
+export function uncountedCloses(mine: PaperState, theirs: PaperState | null): Closed[] {
+  if (!theirs) return [];
+  const counted = new Set(theirs.history.map(closeKey));
+  const closed = new Set(theirs.history.map(identity));
+  const open = new Set(theirs.positions.map(identity));
+  return mine.history.filter(
+    (h) => !counted.has(closeKey(h)) && closed.has(identity(h)) && !open.has(identity(h)),
+  );
+}
+
 /** Day start, peak and daily equity points; none from before a reset made elsewhere. */
 function joinMarks(base: PaperState | null, mine: PaperState, out: PaperState): void {
   const restarted = base && ((base.peak ?? 0) > (out.peak ?? 0) || (base.day && !out.day));
