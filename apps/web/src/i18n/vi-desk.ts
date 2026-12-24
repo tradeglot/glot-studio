@@ -2,7 +2,18 @@
 import type { enDesk } from "./en-desk";
 
 export const viDesk: Record<keyof typeof enDesk, string> = {
-  "header.menu": "Menu: thư viện, chia sẻ, cài đặt và mục khác",
+  "header.menu": "Menu: tài liệu, ngôn ngữ, cài đặt và mục khác",
+  "trader.gate.count": "đạt {n}/{all}",
+  "trader.gate.details": "Hiện hoặc ẩn từng mục kiểm tra",
+  "trader.first.title": "Lệnh giấy đầu tiên trong ba bước",
+  "trader.first.1.title": "Chọn thị trường",
+  "trader.first.1.text": "Bấm một mã trong danh sách bên trái, hoặc tìm mã khác.",
+  "trader.first.1.action": "Tìm thị trường",
+  "trader.first.2.title": "Mua hoặc bán thử",
+  "trader.first.2.text": "Chọn chiều và mức cắt lỗ, rồi giữ nút để gửi. Không dùng tiền thật.",
+  "trader.first.2.action": "Đến phiếu lệnh",
+  "trader.first.3.title": "Theo dõi kết quả",
+  "trader.first.3.text": "Lệnh hiện ở đây kèm lãi hoặc lỗ, và bạn đóng lệnh cũng ở đây.",
   "symbol.command": "Tìm mã hoặc gõ lệnh",
   "trader.section.scan": "Thị trường",
   "trader.section.inbox": "Cảnh báo",

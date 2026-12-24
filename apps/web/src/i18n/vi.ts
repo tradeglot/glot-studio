@@ -49,17 +49,10 @@ export const vi: Record<MessageKey, string> = {
   "role.switch": "Vai làm việc",
   "role.trader": "Trader",
   "role.developer": "Developer",
-  "role.broker": "Broker",
-  "role.partner": "Đối tác",
-  "role.soon": "sắp có",
   "role.trader.note":
     "Biểu đồ là chính: biểu đồ chiếm màn hình; mở trình soạn hoặc tệp khi cần. Bố cục được lưu riêng cho vai này.",
   "role.developer.note":
     "Mã là chính: trình soạn Glot, tệp, khung dưới và biểu đồ. Bố cục được lưu riêng cho vai này.",
-  "role.broker.later":
-    "Không gian vận hành cho broker có ở giai đoạn sau. TradeGlot không giữ tiền; broker chạy máy chủ có giấy phép của mình.",
-  "role.partner.later":
-    "Không gian đối tác (kiểm chuẩn TGS, khoá API, webhook) có ở giai đoạn sau.",
   "mode.paper": "Paper",
   "mode.paper.note":
     "Chế độ Paper: backtest và giá trực tiếp chỉ để thử. Lệnh thật chỉ có khi bạn tự ký ở trang TradeGlot ID.",
@@ -78,6 +71,13 @@ export const vi: Record<MessageKey, string> = {
   "phone.explainPrompt":
     "Giải thích tệp đang mở làm gì, từng bước, bằng lời dễ hiểu. Không sửa mã.",
   "phone.send": "Gửi sang máy tính",
+  "layout.rail": "Khu vực",
+  "layout.rail.explorer": "Tệp",
+  "layout.rail.editor": "Mã",
+  "layout.rail.panel": "Kết quả",
+  "layout.rail.chart": "Biểu đồ",
+  "panel.more": "Thêm",
+  "editor.more": "Thêm: nhập mã, xuất, đóng gói, đăng",
   "layout.hide.explorer": "Ẩn danh sách tệp",
   "layout.show.explorer": "Hiện danh sách tệp",
   "layout.hide.editor": "Ẩn ô soạn mã (mở rộng biểu đồ)",
@@ -148,7 +148,7 @@ export const vi: Record<MessageKey, string> = {
   "search.badRegex": "Biểu thức chính quy không hợp lệ: {error}",
   "editor.cannotRename": "Chỉ đổi tên được các tên khai báo trong tệp này.",
   "editor.empty": "Mở một tệp ở danh sách bên trái, hoặc tạo tệp mới.",
-  "panel.problems": "Lỗi",
+  "panel.problems": "Lỗi trong mã",
   "panel.output": "Đầu ra",
   "problems.none": "Không có lỗi.",
   "problems.count": "{errors} lỗi, {warnings} cảnh báo",
@@ -653,7 +653,7 @@ export const vi: Record<MessageKey, string> = {
   "report.risk": "Kết quả quá khứ không đảm bảo kết quả tương lai. Giao dịch có rủi ro thua lỗ.",
   "report.versions": "Engine {engine} · trình biên dịch {compiler} · số lần thử {trials}",
   "report.runHash": "Mã lần chạy {hash}",
-  "panel.errors": "Lỗi",
+  "panel.errors": "Nhật ký lỗi",
   "errors.none":
     "Chưa có lỗi nào. Lỗi chuyển đổi, biên dịch, chạy chart và backtest hiện ở đây và tự đóng khi đã sửa.",
   "errors.summary": "{open} đang mở · {fixed} đã sửa",

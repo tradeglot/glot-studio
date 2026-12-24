@@ -9,11 +9,9 @@ test("the role switch sets the layout and each role keeps its own", async ({ pag
   await expect(page.locator("body[data-ready=true]")).toBeAttached({ timeout: 20_000 });
   const width = async (sel: string) => (await page.locator(sel).boundingBox())?.width ?? 0;
 
-  // Developer is the default: editor and files open; Broker and Partner are not built yet.
+  // Developer: editor and files open, next to one other role.
   await expect(page.locator("body")).toHaveAttribute("data-role", "developer");
-  await expect(page.locator(".role-option[data-role=broker]")).toBeDisabled();
-  await expect(page.locator(".role-option[data-role=partner]")).toBeDisabled();
-  await expect(page.locator(".mode-paper")).toBeVisible();
+  await expect(page.locator(".role-option")).toHaveCount(2);
   expect(await width(".editor-area")).toBeGreaterThan(200);
 
   // Trader: the chart takes the screen.
@@ -48,4 +46,32 @@ test("narrow screens pick the role from a menu", async ({ page }) => {
   await expect(page.locator(".role-switch")).toBeHidden();
   await page.locator(".role-select").selectOption("trader");
   await expect(page.locator("body")).toHaveAttribute("data-role", "trader");
+});
+
+test.describe("a first visit", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("starts on the Trade screen with the first steps, and a role picked stays", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(home);
+    await expect(page.locator("body[data-ready=true]")).toBeAttached({ timeout: 20_000 });
+    await expect(page.locator("body")).toHaveAttribute("data-role", "trader");
+    await expect(page.locator(".first-step")).toHaveCount(3);
+    await page.locator("[data-step-action='1']").click();
+    await expect(page.locator("dialog.symbol-dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.locator(".role-option[data-role=developer]").click();
+    await page.reload();
+    await expect(page.locator("body")).toHaveAttribute("data-role", "developer");
+  });
+
+  test("on a phone starts with the code, as before", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(home);
+    await expect(page.locator("body")).toHaveAttribute("data-role", "developer");
+    await expect(page.locator(".header-actions [data-action=library]")).toBeVisible();
+    await expect(page.locator(".phone-tab").first()).toBeVisible();
+  });
 });

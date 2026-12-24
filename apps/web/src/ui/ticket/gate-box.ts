@@ -1,4 +1,4 @@
-// Risk gate box of the order ticket (C07 item 4): one line per gate line of `checkDraft`, a check
+// Risk check of the order ticket (C07 item 4), one row until opened: one line per gate line of `checkDraft`, a check
 // mark in teal or a cross in orange, and the limit on the right. The package gives each line a key,
 // a reason code and numbers; the words come from `trader.gate.*` in en/vi.
 import type { GateLine, GateResult } from "@glot-studio/paper";
@@ -81,13 +81,15 @@ export function gateLineText(l: GateLine, scale: number): LineText {
   }
 }
 
+const firstBad = (gate: GateResult): GateLine | undefined =>
+  gate.lines.find((l) => !l.ok && l.reason !== "noStop") ?? gate.lines.find((l) => !l.ok);
+
 /**
  * The first failing line in words, for the disabled send button and refusals. "Risk unknown
  * without a stop" gives way to the stop line, which says what to do.
  */
 export function firstFailure(gate: GateResult, scale: number): string | null {
-  const bad =
-    gate.lines.find((l) => !l.ok && l.reason !== "noStop") ?? gate.lines.find((l) => !l.ok);
+  const bad = firstBad(gate);
   return bad ? gateLineText(bad, scale).text : null;
 }
 
@@ -97,22 +99,51 @@ export class GateBox {
     role: "group",
     "aria-label": t("trader.gate.title"),
   });
-  private readonly list = h("ul", { class: "gate-lines" });
+  private readonly list = h("ul", { class: "gate-lines", id: "gate-lines" });
+  private readonly count = h("span", { class: "gate-count" });
+  private readonly title = h(
+    "button",
+    {
+      type: "button",
+      class: "gate-title",
+      "aria-expanded": "false",
+      "aria-controls": "gate-lines",
+      title: t("trader.gate.details"),
+      onclick: () => this.expand(this.el.dataset.expanded !== "true"),
+    },
+    h("span", {}, t("trader.gate.title")),
+    this.count,
+    h("span", { class: "chevron", "aria-hidden": "true" }),
+  );
 
   constructor() {
-    this.el.append(h("div", { class: "gate-title" }, t("trader.gate.title")), this.list);
+    this.el.append(this.title, this.list);
+    this.expand(false);
+  }
+
+  /** Closed, the box lists only problems the send button does not name; open, every line. */
+  private expand(open: boolean): void {
+    this.el.dataset.expanded = String(open);
+    this.title.setAttribute("aria-expanded", String(open));
   }
 
   render(gate: GateResult | null, scale: number): void {
     if (!gate) {
       this.list.replaceChildren();
+      this.count.textContent = "";
       return;
     }
+    const said = firstBad(gate);
     const rows = gate.lines.filter(shownInBox).map((l) => {
       const { text, limit } = gateLineText(l, scale);
       return h(
         "li",
-        { class: "gate-line", "data-key": l.key, "data-ok": String(l.ok) },
+        {
+          class: "gate-line",
+          "data-key": l.key,
+          "data-ok": String(l.ok),
+          "data-said": String(l === said || l.reason === "noStop"),
+        },
         h("span", { class: "gate-mark", "aria-hidden": "true" }, l.ok ? "✓" : "✕"),
         h("span", { class: "sr-only" }, t(l.ok ? "trader.gate.pass" : "trader.gate.fail")),
         h("span", { class: "gate-text" }, text),
@@ -120,6 +151,8 @@ export class GateBox {
       );
     });
     this.list.replaceChildren(...rows);
+    const passed = rows.filter((r) => r.dataset.ok === "true").length;
+    this.count.textContent = t("trader.gate.count", { n: passed, all: rows.length });
     this.el.dataset.ok = String(gate.ok);
   }
 }

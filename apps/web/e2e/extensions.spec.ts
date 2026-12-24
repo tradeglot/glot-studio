@@ -1,3 +1,4 @@
+import { panelTab } from "./studio-helpers";
 import { expect, test, type Page } from "@playwright/test";
 
 async function openExtensions(page: Page) {
@@ -120,7 +121,7 @@ test("a panel extension adds a bottom panel tab that renders in its sandbox", as
   await page.getByRole("button", { name: "src/sma-cross-strategy.glot" }).click();
   const tab = page.locator('.panel-tab[data-view="ext:tradeglot.range-stats:stats"]');
   await expect(tab).toHaveText("Range stats");
-  await tab.click();
+  await panelTab(page, "ext:tradeglot.range-stats");
   const frame = page.frameLocator(".ext-panel-frame");
   await expect(frame.locator("table[data-stats]")).toContainText("Highest high", {
     timeout: 20_000,

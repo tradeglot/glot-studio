@@ -138,6 +138,7 @@ export function mountAssistant(
   });
   host.classList.add("assistant-section");
   host.append(
+    h("h2", { class: "pf-title assistant-title" }, t("trader.section.assistant")),
     h("div", { class: "assistant-main assistant-card" }, tablist, ...panes),
     h(
       "div",

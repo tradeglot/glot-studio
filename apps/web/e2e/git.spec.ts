@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createHash } from "node:crypto";
+import { menuAction } from "./studio-helpers";
 
 const sha = (s: string) =>
   createHash("sha1")
@@ -47,7 +48,7 @@ test("connects a GitHub repository, pulls its files and pushes local edits", asy
   const pushed = await fakeGitHub(page);
   await page.goto("");
   await expect(page.locator("body[data-ready=true]")).toBeAttached({ timeout: 20_000 });
-  await page.locator("[data-action=git]").click();
+  await menuAction(page, "git");
   const dialog = page.locator("dialog.git");
   await expect(dialog.getByRole("link", { name: /Create a token|Tạo token/ })).toHaveAttribute(
     "href",

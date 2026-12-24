@@ -1,7 +1,18 @@
 // English strings for the trading desk: the account numbers and menu in the top bar, the ticket's
 // one-press levels, the draft on the chart and the quick actions on a position; spread into `en`.
 export const enDesk = {
-  "header.menu": "Menu: library, share, settings and more",
+  "header.menu": "Menu: guides, language, settings and more",
+  "trader.gate.count": "{n} of {all} passed",
+  "trader.gate.details": "Show or hide every check",
+  "trader.first.title": "Your first paper order in three steps",
+  "trader.first.1.title": "Pick a market",
+  "trader.first.1.text": "Press one in the list on the left, or search for it.",
+  "trader.first.1.action": "Find a market",
+  "trader.first.2.title": "Buy or sell on paper",
+  "trader.first.2.text": "Choose a side and a stop, then hold the button. No real money is used.",
+  "trader.first.2.action": "Go to the ticket",
+  "trader.first.3.title": "Follow the result",
+  "trader.first.3.text": "Your order shows here with its profit or loss, and you close it here.",
   "symbol.command": "Find a symbol or type an order",
   "trader.section.scan": "Markets",
   "trader.section.inbox": "Alerts",

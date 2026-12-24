@@ -117,7 +117,6 @@ test("an address names the section at start; Developer keeps the activity bar", 
   await expect(page.locator(".trader-section-view")).toBeHidden();
   await expect(page.locator(".center")).toBeVisible();
   await expect(page.locator(".chart-panel")).toBeVisible();
-  await expect(page.locator(".mode-paper")).toBeVisible();
   await expect(page.locator(".account-chip")).toBeHidden();
   // Alt+digits do nothing outside the Trader role.
   await page.locator("body").press("Alt+Digit4");

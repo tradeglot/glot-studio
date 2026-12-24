@@ -4,7 +4,7 @@
   display: flex;
   flex-direction: column;
   place-items: stretch;
-  gap: 12px;
+  gap: var(--gap, 12px);
   padding: 12px;
 }
 .pf-head {
@@ -103,12 +103,12 @@
 /* Overview */
 .pf-overview {
   display: grid;
-  gap: 12px;
+  gap: var(--gap, 12px);
 }
 .pf-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px;
+  gap: var(--gap, 12px);
 }
 .pf-tile {
   padding: 12px 14px;
@@ -144,11 +144,11 @@
 .pf-overview-main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
-  gap: 12px;
+  gap: var(--gap, 12px);
 }
 .pf-overview-side {
   display: grid;
-  gap: 12px;
+  gap: var(--gap, 12px);
   align-content: start;
 }
 .pf-curve-svg {
@@ -210,12 +210,12 @@
 .pf-orders {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 12px;
+  gap: var(--gap, 12px);
   align-items: start;
 }
 .pf-orders-main {
   display: grid;
-  gap: 12px;
+  gap: var(--gap, 12px);
   min-width: 0;
 }
 .pf-summary-list {
@@ -253,7 +253,7 @@
 .pf-journal-page {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
-  gap: 12px;
+  gap: var(--gap, 12px);
   align-items: start;
 }
 .pf-result {

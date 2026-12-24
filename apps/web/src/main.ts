@@ -20,6 +20,7 @@ import "./styles/roles.css";
 import "./styles/check.css";
 import "./styles/library.css";
 import "./styles/phone.css";
+import "./styles/frame.css";
 import { getLang, t } from "./i18n";
 import { chooseLang, syncLanguage } from "./i18n/sync";
 import { loadAccount } from "./account/account";
@@ -43,7 +44,7 @@ import { ChartPanel } from "./ui/chart-panel";
 import { ConvertView } from "./ui/convert-view";
 import { DebugView } from "./ui/debug-view";
 import { h } from "./ui/dom";
-import { mountHeaderMenu } from "./ui/header-menu";
+import { foldMenu, MENU_ICON, MORE_ICON, placeActions } from "./ui/fold-menu";
 import { mountExplorer } from "./ui/explorer";
 import { Collapse } from "./ui/collapse";
 import { mountRoleSwitch } from "./ui/roles";
@@ -54,7 +55,7 @@ import { mountDrawingRail } from "./ui/drawing-rail";
 import { mountChartTools } from "./ui/chart-tools";
 import { mountPhone } from "./ui/phone";
 import { Resize } from "./ui/resize";
-import { buildLayout } from "./ui/layout";
+import { buildLayout, icon } from "./ui/layout";
 import { OutputView } from "./ui/output";
 import { Panel } from "./ui/panel";
 import { ProblemsView } from "./ui/problems";
@@ -79,6 +80,8 @@ import { watchDisk } from "./desktop/wire";
 import { mountLibrary } from "./library/mount";
 
 const PROJECT = "default";
+/** A four-pointed star, for the AI assistant. */
+const SPARK = "M12 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2z";
 
 async function main(): Promise<void> {
   document.documentElement.lang = getLang();
@@ -94,7 +97,7 @@ async function main(): Promise<void> {
   mountAppBack(layout.root.querySelector<HTMLElement>("header")!);
   const status = new StatusBar(layout.status);
   const output = new OutputView();
-  const panel = new Panel(layout.panelTabs, layout.panelBody);
+  const panel = new Panel(layout.panelTabs, layout.panelBody, layout.panelBar);
   const showError = (message: string) => {
     layout.banner.hidden = false;
     layout.banner.textContent = message;
@@ -211,7 +214,7 @@ async function main(): Promise<void> {
   });
 
   mountConvert({
-    host: layout.editorActions,
+    host: layout.editorMore,
     ws,
     service: convertService,
     view: convert,
@@ -301,7 +304,7 @@ async function main(): Promise<void> {
       t("package.open"),
     ),
   );
-  layout.editorActions.append(
+  layout.editorMore.append(
     exportButton({
       ws,
       service: convertService,
@@ -330,13 +333,12 @@ async function main(): Promise<void> {
     () => ai.toggle(true),
   );
   checkButton.hidden = Boolean(shared);
+  const shareButton = h(
+    "button",
+    { class: "btn btn-ghost", "data-action": "share", onclick: () => void openShareDialog(ws) },
+    t("share.button"),
+  );
   layout.headerActions.prepend(
-    checkButton,
-    h(
-      "button",
-      { class: "btn btn-ghost", "data-action": "share", onclick: () => void openShareDialog(ws) },
-      t("share.button"),
-    ),
     h(
       "button",
       {
@@ -347,14 +349,31 @@ async function main(): Promise<void> {
       },
       t("git.button"),
     ),
-    h(
-      "button",
-      { class: "btn btn-ghost", "data-action": "ai-toggle", onclick: () => ai.toggle() },
-      t("ai.open"),
-    ),
   );
-  mountLibrary({ layout, ws, chart, collapse, backtest });
-  mountHeaderMenu(layout.headerActions);
+  const aiButton = h(
+    "button",
+    { class: "btn btn-ghost", "data-action": "ai-toggle", onclick: () => ai.toggle() },
+    icon(SPARK),
+    h("span", {}, t("ai.open")),
+  );
+  const libraryButton = mountLibrary({ layout, ws, chart, collapse, backtest, roles });
+  placeActions(layout, {
+    main: [checkButton, shareButton],
+    rail: [libraryButton, aiButton],
+    row: [libraryButton, checkButton, shareButton, aiButton],
+  });
+  foldMenu(layout.headerActions, {
+    id: "header-actions",
+    label: t("header.menu"),
+    className: "header-menu",
+    path: MENU_ICON,
+  });
+  foldMenu(layout.editorMore, {
+    id: "editor-more",
+    label: t("editor.more"),
+    className: "editor-more-button",
+    path: MORE_ICON,
+  });
   mountAccount(
     layout.headerAccount,
     (message, error) => (error ? showError(message) : output.log(message)),

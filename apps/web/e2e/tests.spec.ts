@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { SELECT_ALL } from "./keys";
+import { panelTab } from "./studio-helpers";
 
 const SOURCE = `glot 0.3
 
@@ -27,7 +28,7 @@ test("lists the test blocks of the file, runs them and jumps to a failure", asyn
   await page.keyboard.press(SELECT_ALL);
   await page.keyboard.insertText(SOURCE);
 
-  await page.locator('.panel-tab[data-view="tests"]').click();
+  await panelTab(page, "tests");
   const rows = page.locator(".test-row");
   await expect(rows).toHaveCount(2);
   await expect(rows.first()).toHaveClass(/none/);

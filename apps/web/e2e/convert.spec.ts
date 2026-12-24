@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { menuAction } from "./studio-helpers";
 
 const PINE =
   '//@version=5\nindicator("Demo SMA")\nlen = input.int(14, "Length")\navg = ta.sma(close, len)\nplot(avg)\nalertcondition(avg > 0)';
@@ -32,7 +33,7 @@ test.beforeEach(async ({ page }) => {
 test("imports a pasted Pine script after a side-by-side review", async ({ page }) => {
   await page.goto("");
   await expect(page.locator("body[data-ready=true]")).toBeAttached({ timeout: 20_000 });
-  await page.locator("[data-action=import-pine]").click();
+  await menuAction(page, "import-pine");
   const dialog = page.locator("dialog.dialog[open]");
   await expect(dialog).toBeVisible();
   await dialog.locator("textarea[name=source]").fill(PINE);
@@ -61,7 +62,7 @@ test("imports a pasted Pine script after a side-by-side review", async ({ page }
 test("detects MQL5 and adds nothing when the review is discarded", async ({ page }) => {
   await page.goto("");
   await expect(page.locator("body[data-ready=true]")).toBeAttached({ timeout: 20_000 });
-  await page.locator("[data-action=import-pine]").click();
+  await menuAction(page, "import-pine");
   const dialog = page.locator("dialog.dialog[open]");
   await dialog
     .locator("textarea[name=source]")

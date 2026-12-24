@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { fakeLibrary, OPEN_SOURCE, type Library } from "./library-helpers";
+import { menuAction } from "./studio-helpers";
 
 let lib: Library;
 test.beforeEach(async ({ page }) => {
@@ -16,6 +17,7 @@ async function openLibrary(page: Page) {
   await open(page);
   await page.locator("[data-action=library]").click();
   const dialog = page.locator("dialog.dialog-library");
+  await dialog.locator("[data-tab=explore]").click();
   await expect(dialog.locator(".library-card")).toHaveCount(3);
   return dialog;
 }
@@ -54,7 +56,8 @@ test("runs a hidden script on the chart with its own inputs and no code", async 
   await axe(page);
   await dialog.locator("input[name=input-length]").fill("30");
   await dialog.locator("[data-action=library-add]").click();
-  await expect(dialog).toBeHidden();
+  // Beside the chart the page stays open, now with the way to take the script off again.
+  await expect(dialog.locator("[data-action=library-remove]")).toBeVisible();
   const row = page.locator('.study-row[data-path="library:bob/quiet-trend"]');
   await expect(row).toContainText("Quiet trend");
   await expect(row.locator(".study-values")).not.toBeEmpty();
@@ -67,6 +70,39 @@ test("runs a hidden script on the chart with its own inputs and no code", async 
   await expect(dialog.locator("input[name=input-length]")).toHaveValue("30");
   await dialog.locator("[data-action=library-remove]").click();
   await expect(row).toHaveCount(0);
+});
+
+test("ready-made examples go on the chart beside the library, or open as code", async ({
+  page,
+}) => {
+  await open(page);
+  await page.locator("[data-action=library]").click();
+  const library = page.locator("dialog.dialog-library");
+  await expect(library.locator(".library-sample").first()).toBeVisible();
+  await axe(page);
+  await library.locator("input[name=sample-search]").fill("macd");
+  await library.locator("[data-sample=macd] [data-action=sample-add]").click();
+  await expect(library.locator(".library-status")).toContainText("on the chart");
+  await expect(library).toBeVisible();
+  await expect(page.locator(".chart-panel")).toBeVisible();
+  await expect(page.locator('.study-row[data-path="src/macd.glot"]')).toBeVisible();
+  await expect(page.locator(".file-list")).toContainText("src/macd.glot");
+
+  // The rail's Code puts the library away; opening an example shows it in the editor.
+  await page.locator(".activity [data-toggle=editor]").click();
+  await expect(library).toHaveCount(0);
+  await expect(page.locator(".editor-area")).toBeVisible();
+  await page.locator("[data-action=library]").click();
+  await library.locator("[data-sample=macd] [data-action=sample-open]").click();
+  await expect(library).toHaveCount(0);
+  await expect(page.locator(".tabs")).toContainText("macd.glot");
+
+  // Esc closes it as well, and the Trader role has no library of its own.
+  await page.locator("[data-action=library]").click();
+  await library.locator("input[name=sample-search]").press("Escape");
+  await expect(library).toHaveCount(0);
+  await page.locator(".role-option[data-role=trader]").click();
+  await expect(page.locator("[data-action=library]")).toBeHidden();
 });
 
 test("a hidden strategy asks for costs and opens its report", async ({ page }) => {
@@ -83,7 +119,7 @@ test("publishes the open file: public name, rights, then the page with a link", 
   page,
 }) => {
   await open(page);
-  await page.locator("[data-action=library-publish]").click();
+  await menuAction(page, "library-publish");
   const dialog = page.locator("dialog.dialog-library");
   await dialog.locator("input[name=public-name]").fill("cat");
   await dialog.locator("[data-action=library-save-name]").click();

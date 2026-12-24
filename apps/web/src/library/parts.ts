@@ -6,11 +6,13 @@ import { AccountError, errorText } from "./api";
 
 /** What a view can do with the dialog around it. */
 export interface Shell {
+  /** In the page beside the chart: actions on the chart leave the library open. */
+  readonly isDocked: boolean;
   /** Replaces the dialog's body; `back` adds a Back button. */
   show(view: Node, back?: () => void): void;
   openScript(owner: string, slug: string, note?: string): Promise<void>;
   openPublish(update?: ScriptPage): Promise<void>;
-  openTab(tab: "explore" | "own" | "shared"): Promise<void>;
+  openTab(tab: "samples" | "explore" | "own" | "shared"): Promise<void>;
   close(): void;
 }
 

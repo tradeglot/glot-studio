@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { menuAction } from "./studio-helpers";
 
 test("settings change the editor font, theme and candles and are kept", async ({ page }) => {
   await page.goto("");
   await expect(page.locator("body[data-ready=true]")).toBeAttached({ timeout: 20_000 });
-  await page.locator("[data-action=settings]").click();
+  await menuAction(page, "settings");
   const dialog = page.locator("dialog.settings");
   await expect(dialog).toBeVisible();
   await dialog.locator("select[name=fontSize]").selectOption("18");
@@ -19,7 +20,7 @@ test("settings change the editor font, theme and candles and are kept", async ({
   await page.reload();
   await expect(page.locator("body[data-ready=true]")).toBeAttached({ timeout: 20_000 });
   await expect(page.locator(".monaco-editor .view-lines")).toHaveCSS("font-size", "18px");
-  await page.locator("[data-action=settings]").click();
+  await menuAction(page, "settings");
   await expect(page.locator("dialog.settings input[name=wordWrap]")).toBeChecked();
   await expect(page.locator("dialog.settings")).toContainText(/no telemetry|không thu thập/);
 });

@@ -23,7 +23,7 @@ function prose(text: string): HTMLElement {
   const box = h("div", { class: "areport-text" });
   for (const p of proseOf(text)) {
     if (p.kind === "ul") box.append(h("ul", {}, ...p.items.map((i) => h("li", {}, ...bold(i)))));
-    else box.append(h(p.kind === "h" ? "h5" : "p", {}, ...bold(p.text)));
+    else box.append(h(p.kind === "h" ? "h4" : "p", {}, ...bold(p.text)));
   }
   return box;
 }
@@ -68,7 +68,7 @@ function section(b: ReportBlock): HTMLElement | null {
       return h(
         "div",
         { class: "areport-sec" },
-        h("h4", {}, b.title),
+        h("h3", {}, b.title),
         h(
           "div",
           { class: "areport-table-wrap" },
@@ -81,12 +81,12 @@ function section(b: ReportBlock): HTMLElement | null {
         ),
       );
     case "text":
-      return h("div", { class: "areport-sec" }, b.title ? h("h4", {}, b.title) : "", prose(b.text));
+      return h("div", { class: "areport-sec" }, b.title ? h("h3", {}, b.title) : "", prose(b.text));
     case "links":
       return h(
         "div",
         { class: "areport-sec" },
-        h("h4", {}, b.title),
+        h("h3", {}, b.title),
         ...b.items.map((i) =>
           h(
             "a",

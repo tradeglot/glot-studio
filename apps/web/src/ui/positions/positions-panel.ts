@@ -11,6 +11,7 @@ import { HoldButton } from "../hold-button";
 import { toast } from "../toast";
 import { positionActions } from "./actions";
 import { editLevel } from "./edit-cell";
+import { firstSteps } from "./first-steps";
 import {
   historyTable,
   journalTable,
@@ -32,6 +33,7 @@ export class PositionsPanel {
   private tab: Tab = "open";
   private editing = false;
   private allDays = false;
+  private readonly steps = firstSteps();
   private readonly tabs: HTMLButtonElement[];
   private readonly body = h("div", { class: "positions-body", role: "tabpanel" });
   private readonly total = h("span", { class: "positions-total" });
@@ -136,9 +138,12 @@ export class PositionsPanel {
     this.allDaysLabel.hidden = this.tab !== "history";
     const ctx = this.context();
     const now = Date.now();
+    const untouched = !st.positions.length && !st.pending.length && !st.history.length;
     const view =
       this.tab === "open"
-        ? openTable(st.positions, ctx)
+        ? untouched
+          ? this.steps
+          : openTable(st.positions, ctx)
         : this.tab === "pending"
           ? pendingTable(st.pending, ctx)
           : this.tab === "history"
@@ -148,7 +153,8 @@ export class PositionsPanel {
                 !this.allDays,
               )
             : journalTable(account.journal());
-    this.body.replaceChildren(view);
+    // The steps stay in place, so a press or the focus on one is not lost between redraws.
+    if (this.body.firstChild !== view) this.body.replaceChildren(view);
   }
 
   /** Stop or Target cell as a field; redraws when it is done. */

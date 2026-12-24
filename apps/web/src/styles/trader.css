@@ -31,9 +31,6 @@
   overflow-y: auto;
   scrollbar-width: none;
 }
-body[data-role="trader"] {
-  --rail-col: 72px;
-}
 body[data-role="trader"] .studio:not(.phone) .workbench > .trader-rail {
   display: flex;
 }

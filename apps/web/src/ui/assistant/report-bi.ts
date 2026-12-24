@@ -54,7 +54,7 @@ function gauge(b: Extract<BiBlock, { type: "gauge" }>): HTMLElement {
   return h(
     "section",
     { class: "areport-sec abi-gauge", "aria-label": `${b.title}: ${b.verdict} ${signed(b.score)}` },
-    h("h4", {}, b.timeframe ? `${b.title} · ${b.timeframe}` : b.title),
+    h("h3", {}, b.timeframe ? `${b.title} · ${b.timeframe}` : b.title),
     h(
       "div",
       { class: "abi-g" },
@@ -91,7 +91,7 @@ function mtf(b: Extract<BiBlock, { type: "mtf" }>): HTMLElement {
   return h(
     "section",
     { class: "areport-sec" },
-    h("h4", {}, b.title),
+    h("h3", {}, b.title),
     h(
       "div",
       { class: "abi-mtf", role: "table" },
@@ -123,7 +123,7 @@ function plan(b: Extract<BiBlock, { type: "plan" }>): HTMLElement {
   return h(
     "section",
     { class: "areport-sec abi-plan", "data-side": b.side.toLowerCase() },
-    h("h4", {}, b.title),
+    h("h3", {}, b.title),
     h(
       "div",
       { class: "abi-ph" },
@@ -151,7 +151,7 @@ function scenarios(b: Extract<BiBlock, { type: "scenarios" }>): HTMLElement {
   return h(
     "section",
     { class: "areport-sec" },
-    h("h4", {}, b.title),
+    h("h3", {}, b.title),
     h(
       "div",
       { class: "abi-sc" },
@@ -171,7 +171,7 @@ function scenarios(b: Extract<BiBlock, { type: "scenarios" }>): HTMLElement {
 function facts(b: Extract<BiBlock, { type: "facts" }>): HTMLElement {
   const dl = h("dl", { class: "abi-facts" });
   for (const i of b.items) dl.append(h("dt", {}, i.label), h("dd", {}, i.value));
-  return h("section", { class: "areport-sec" }, h("h4", {}, b.title), dl);
+  return h("section", { class: "areport-sec" }, h("h3", {}, b.title), dl);
 }
 
 function spark(vals: number[], tone: Tone): SVGElement | "" {
