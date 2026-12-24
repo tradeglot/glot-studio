@@ -122,6 +122,15 @@ export function mountAccountChip(host: HTMLElement): AccountChip {
         }),
       );
     }
+    if (data?.account.user)
+      rows.push(
+        row("chip-pass", t("acct.pass.addShort"), t("acct.pass.chipNote"), {
+          onclick: () => {
+            close();
+            location.hash = "#trade/account/pass";
+          },
+        }),
+      );
     const reason = data?.realOn ? t("trader.chip.realLater") : t("trader.chip.realOff");
     rows.push(row("chip-real", t("trader.chip.real"), reason, { "aria-disabled": "true" }));
     const account = data?.account;

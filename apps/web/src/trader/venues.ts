@@ -6,7 +6,7 @@ import type { MessageKey } from "../i18n";
 import { getPartner } from "../partner";
 
 /** How a connection is made. */
-export type VenueHow = "partner" | "key" | "oauth" | "ea" | "link" | "webhook";
+export type VenueHow = "partner" | "key" | "oauth" | "ea" | "link" | "pass" | "webhook";
 
 export interface CatalogEntry {
   id: string;
@@ -16,7 +16,7 @@ export interface CatalogEntry {
   kind: string;
   /** False until TradeGlot can connect it at all. */
   available: boolean;
-  /** External address for `link` entries. */
+  /** External address for `link` and `pass` entries. */
   url?: string;
   /** Its API keys also have a passphrase. */
   passphrase?: boolean;
@@ -53,7 +53,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   {
     id: "fxbookcopy",
     name: "FxBookCopy",
-    how: "link",
+    how: "pass",
     kind: "copy",
     available: true,
     url: "https://fxbookcopy.com/open",

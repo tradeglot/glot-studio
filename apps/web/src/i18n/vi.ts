@@ -15,6 +15,7 @@ import { viPartner } from "./vi-partner";
 import { viWatch } from "./vi-watch";
 import { viAppBack } from "./vi-app-back";
 import { viDesktop } from "./vi-desktop";
+import { viPass } from "./vi-pass";
 import { viCalendar } from "./vi-calendar";
 import { viConvert } from "./vi-convert";
 import { viExport } from "./vi-export";
@@ -37,6 +38,7 @@ export const vi: Record<MessageKey, string> = {
   ...viWatch,
   ...viAppBack,
   ...viDesktop,
+  ...viPass,
   ...viCalendar,
   ...viConvert,
   ...viExport,
@@ -60,7 +62,7 @@ export const vi: Record<MessageKey, string> = {
     "Không gian đối tác (kiểm chuẩn TGS, khoá API, webhook) có ở giai đoạn sau.",
   "mode.paper": "Paper",
   "mode.paper.note":
-    "Chế độ Paper: backtest và giá trực tiếp chỉ để thử. Glot Studio chưa có giao dịch tiền thật ở giai đoạn này.",
+    "Chế độ Paper: backtest và giá trực tiếp chỉ để thử. Lệnh thật chỉ có khi bạn tự ký ở trang TradeGlot ID.",
   "phone.file": "Tệp để xem",
   "phone.views": "Chế độ xem",
   "phone.view.code": "Mã",
