@@ -18,6 +18,7 @@ import {
 import { h } from "../dom";
 import { partnerId } from "../../partner";
 import { AlertPanel } from "./alert-panel";
+import { passPanel } from "./pass-form";
 import { terminalPanel } from "./terminal";
 
 export interface PanelDeps {
@@ -281,6 +282,11 @@ export function venuePanel(entry: CatalogEntry, deps: PanelDeps): HTMLElement[] 
         t("acct.conn.open"),
       ),
     );
+  if (entry.how === "pass")
+    return [
+      heading(t("acct.pass.heading", { name: entry.name })),
+      passPanel({ data: d, url: entry.url!, cancel: deps.cancel, saved: deps.saved }),
+    ];
   if (entry.how === "ea") return [heading(entry.name), terminalPanel({ saved: deps.saved })];
   return textPanel(entry.name, t("acct.state.notAvailable"));
 }

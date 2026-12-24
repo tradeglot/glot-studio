@@ -14,6 +14,7 @@ import { enPartner } from "./en-partner";
 import { enWatch } from "./en-watch";
 import { enAppBack } from "./en-app-back";
 import { enDesktop } from "./en-desktop";
+import { enPass } from "./en-pass";
 import { enCalendar } from "./en-calendar";
 import { enConvert } from "./en-convert";
 import { enExport } from "./en-export";
@@ -36,6 +37,7 @@ export const en = {
   ...enWatch,
   ...enAppBack,
   ...enDesktop,
+  ...enPass,
   ...enCalendar,
   ...enConvert,
   ...enExport,
@@ -59,7 +61,7 @@ export const en = {
     "Partner workspace (TGS conformance, API keys, webhooks) comes in a later phase.",
   "mode.paper": "Paper",
   "mode.paper.note":
-    "Paper mode: backtests and live prices are for testing only. Glot Studio has no real-money trading in this phase.",
+    "Paper mode: backtests and live prices are for testing only. A real order is only ever signed by you on TradeGlot ID.",
   "phone.file": "File to view",
   "phone.views": "Views",
   "phone.view.code": "Code",

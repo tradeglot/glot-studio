@@ -11,7 +11,7 @@ export const viDesktop: Record<keyof typeof enDesktop, string> = {
   "desktop.saved": "Đã lưu trên máy này",
   "desktop.saveFailed": "Có tệp chưa lưu được. {reason}",
   "desktop.betaNote":
-    "Chỉ giao dịch giấy, không có tiền thật. Dự án của bạn là các tệp trên máy này. Backtest dùng dữ liệu mẫu hoặc dữ liệu nhập vào và không hứa hẹn kết quả tương lai.",
+    "Giao dịch ở đây là giấy; lệnh thật chỉ ký ở trang TradeGlot ID. Dự án của bạn là các tệp trên máy này. Backtest dùng dữ liệu mẫu hoặc dữ liệu nhập vào và không hứa hẹn kết quả tương lai.",
   "desktop.signIn": "Đăng nhập bằng trình duyệt",
   "desktop.signIn.note":
     "Trình duyệt sẽ mở ra. Bạn đăng nhập và cho phép app ở đó, rồi cửa sổ này tự đăng nhập.",
@@ -19,5 +19,5 @@ export const viDesktop: Record<keyof typeof enDesktop, string> = {
   // The same two facts in a browser.
   "status.saved": "Đã lưu trong trình duyệt",
   "app.status.betaNote":
-    "Chỉ chạy giấy, không có tiền thật. Dự án chỉ lưu trong trình duyệt này: xóa dữ liệu trang web là mất, hãy tải về tệp cần giữ. Backtest dùng dữ liệu mẫu hoặc dữ liệu bạn nhập và không hứa hẹn kết quả tương lai.",
+    "Giao dịch ở đây là giấy; lệnh thật chỉ ký ở trang TradeGlot ID. Dự án chỉ lưu trong trình duyệt này: xóa dữ liệu trang web là mất, hãy tải về tệp cần giữ. Backtest dùng dữ liệu mẫu hoặc dữ liệu bạn nhập và không hứa hẹn kết quả tương lai.",
 };

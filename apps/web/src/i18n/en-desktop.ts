@@ -9,7 +9,7 @@ export const enDesktop = {
   "desktop.saved": "Saved on this computer",
   "desktop.saveFailed": "A file could not be saved. {reason}",
   "desktop.betaNote":
-    "Paper trading only, no real money. Your projects are files on this computer. Backtests use sample or imported data and do not promise future results.",
+    "Trading here is on paper; a real order is only signed on TradeGlot ID. Your projects are files on this computer. Backtests use sample or imported data and do not promise future results.",
   "desktop.signIn": "Sign in with your browser",
   "desktop.signIn.note":
     "Your browser opens. Sign in there and allow the app; this window then signs in by itself.",
@@ -17,5 +17,5 @@ export const enDesktop = {
   // The same two facts in a browser.
   "status.saved": "Saved in this browser",
   "app.status.betaNote":
-    "Paper trading only, no real money. Your projects are saved only in this browser: clearing site data deletes them, so download files you want to keep. Backtests use sample or imported data and do not promise future results.",
+    "Trading here is on paper; a real order is only signed on TradeGlot ID. Your projects are saved only in this browser: clearing site data deletes them, so download files you want to keep. Backtests use sample or imported data and do not promise future results.",
 };

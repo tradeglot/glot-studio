@@ -25,7 +25,7 @@ export const viTrader: Record<keyof typeof enTrader, string> = {
   "trader.chip.readOnly": "Chỉ đọc",
   "trader.chip.real": "Tiền thật",
   "trader.chip.realOff": "Chưa bật ở quốc gia của bạn",
-  "trader.chip.realLater": "Studio này chưa hỗ trợ",
+  "trader.chip.realLater": "Chỉ với tài khoản thêm bằng pass giao dịch",
   "trader.chip.signIn": "Đăng nhập",
   "trader.chip.signInNote": "Để xem các sàn đã kết nối",
   "trader.paper": "Giấy",
