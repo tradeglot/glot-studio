@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { panelTab } from "./studio-helpers";
 
 async function ready(page: Page) {
   await page.goto("");
@@ -10,7 +11,7 @@ async function ready(page: Page) {
 
 test("steps bar by bar, back, and jumps to a bar", async ({ page }) => {
   await ready(page);
-  await page.locator(".panel-tab[data-view=debug]").click();
+  await panelTab(page, "debug");
   await page.locator("[data-debug=start]").click();
   const where = page.locator("[data-debug-bar]");
   await expect(where).toHaveAttribute("data-debug-bar", "0");
@@ -36,7 +37,7 @@ test("clicking the chart opens the debugger at that bar", async ({ page }) => {
 
 test("a watch stops Continue on the next change", async ({ page }) => {
   await ready(page);
-  await page.locator(".panel-tab[data-view=debug]").click();
+  await panelTab(page, "debug");
   await page.locator("[data-debug=start]").click();
   await expect(page.locator("[data-debug-bar]")).toHaveAttribute("data-debug-bar", "0");
   const name = process.env.E2E_ENGINE === "wasm" ? "f" : "avg";

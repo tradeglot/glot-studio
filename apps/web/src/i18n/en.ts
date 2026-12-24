@@ -48,17 +48,10 @@ export const en = {
   "role.switch": "Workspace role",
   "role.trader": "Trader",
   "role.developer": "Developer",
-  "role.broker": "Broker",
-  "role.partner": "Partner",
-  "role.soon": "later",
   "role.trader.note":
     "Chart first: the chart takes the screen; open the editor or files when you need them. Your layout is kept for this role.",
   "role.developer.note":
     "Code first: Glot editor, files, bottom panel and chart. Your layout is kept for this role.",
-  "role.broker.later":
-    "Broker operations come in a later phase. TradeGlot holds no funds; a broker runs its own licensed server.",
-  "role.partner.later":
-    "Partner workspace (TGS conformance, API keys, webhooks) comes in a later phase.",
   "mode.paper": "Paper",
   "mode.paper.note":
     "Paper mode: backtests and live prices are for testing only. A real order is only ever signed by you on TradeGlot ID.",
@@ -77,6 +70,13 @@ export const en = {
   "phone.explainPrompt":
     "Explain what the open file does, step by step, in plain words. Do not change the code.",
   "phone.send": "Send to computer",
+  "layout.rail": "Areas",
+  "layout.rail.explorer": "Files",
+  "layout.rail.editor": "Code",
+  "layout.rail.panel": "Results",
+  "layout.rail.chart": "Chart",
+  "panel.more": "More",
+  "editor.more": "More: import, export, package, publish",
   "layout.hide.explorer": "Hide files",
   "layout.show.explorer": "Show files",
   "layout.hide.editor": "Hide the editor (wider chart)",
@@ -650,7 +650,7 @@ export const en = {
   "report.risk": "Past results do not guarantee future results. Trading involves risk of loss.",
   "report.versions": "Engine {engine} · compiler {compiler} · trials {trials}",
   "report.runHash": "Run hash {hash}",
-  "panel.errors": "Errors",
+  "panel.errors": "Error log",
   "errors.none":
     "No errors logged. Conversion, compile, chart and backtest errors appear here and close by themselves once fixed.",
   "errors.summary": "{open} open · {fixed} fixed",

@@ -30,6 +30,17 @@ export default defineConfig({
   reporter: process.env.CI ? "github" : "line",
   use: {
     baseURL: `http://localhost:${port}/?engine=${engine}`,
+    // The specs start in the Developer role; a first visit without a saved role starts in Trader
+    // (`roles.spec.ts` covers that).
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: `http://localhost:${port}`,
+          localStorage: [{ name: "glot-studio.role", value: "developer" }],
+        },
+      ],
+    },
     trace: "off",
     launchOptions: process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
   },

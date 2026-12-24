@@ -41,6 +41,10 @@ test("without a stop the gate fails and the send button is disabled with the rea
   await expect(send(page)).toBeEnabled();
   await expect(send(page)).toHaveText("Hold to Buy 0.01 BTCUSDT (paper)");
   await expect(ticket(page).locator(".gate-line[data-key=stop] .gate-limit")).toHaveText("90.00");
+  // One row while everything passes; a press shows every check.
+  await expect(ticket(page).locator(".gate-line[data-key=stop]")).toBeHidden();
+  await ticket(page).locator(".gate-title").click();
+  await expect(ticket(page).locator(".gate-line[data-key=stop]")).toBeVisible();
   await expect(ticket(page).locator(".ticket-loss")).toHaveText(/^Max loss −0\.\d\d$/);
 });
 

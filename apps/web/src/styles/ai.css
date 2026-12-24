@@ -2,14 +2,14 @@
    The drawer's left edge resizes it (`--ai-col`, `ui/ai-dock.ts`). */
 .workbench.ai-open {
   grid-template-columns:
-    48px var(--explorer-col, 240px) var(--center-col, minmax(0, 1fr))
+    var(--rail-col, 48px) var(--explorer-col, 240px) var(--center-col, minmax(0, 1fr))
     var(--chart-col, var(--chart-size, minmax(280px, 34%))) var(--ai-col, 360px);
 }
 /* Mid-size windows: the explorer folds while the drawer is open, so editor and chart keep room. */
 @media (max-width: 1400px) and (min-width: 1024px) {
   .workbench.ai-open {
     grid-template-columns:
-      48px var(--center-col, minmax(0, 1fr))
+      var(--rail-col, 48px) var(--center-col, minmax(0, 1fr))
       var(--chart-col, var(--chart-size, minmax(260px, 38%))) var(--ai-col, 340px);
   }
   .workbench.ai-open .explorer {
@@ -22,7 +22,7 @@
 /* Narrow windows: the drawer floats over the right side; the chart stays underneath. */
 @media (max-width: 1023px) {
   .workbench.ai-open {
-    grid-template-columns: 48px 1fr;
+    grid-template-columns: var(--rail-col, 48px) 1fr;
   }
   .ai-drawer {
     position: fixed;

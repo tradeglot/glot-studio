@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { panelTab } from "./studio-helpers";
 
 test("profiles the open file and jumps to an expensive line", async ({ page }) => {
   await page.goto("");
   await expect(page.locator("body[data-ready=true]")).toBeAttached({ timeout: 20_000 });
   await page.getByRole("button", { name: "src/sma-cross-strategy.glot" }).click();
-  await page.locator('.panel-tab[data-view="profiler"]').click();
+  await panelTab(page, "profiler");
   await page.locator("[data-action=profile]").click();
   const result = page.locator(".prof-result");
   await expect(result).toBeVisible({ timeout: 20_000 });

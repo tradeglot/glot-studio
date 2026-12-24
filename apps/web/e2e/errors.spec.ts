@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { DOC_END } from "./keys";
+import { panelTab } from "./studio-helpers";
 
 async function open(page: Page) {
   await page.goto("");
@@ -11,7 +12,7 @@ test("logs a compile error in the Errors tab and closes it once fixed", async ({
   await page.locator(".monaco-editor .view-lines").click();
   await page.keyboard.press(DOC_END);
   await page.keyboard.type("\nlet = 1");
-  await page.locator(".panel-tab[data-view=errors]").click();
+  await panelTab(page, "errors");
   const entry = page.locator(".error-entry[data-source=compile][data-status=open]");
   await expect(entry).toHaveCount(1);
   await expect(entry).toContainText("GLT-E0001");
@@ -34,7 +35,7 @@ test("the report dialog sends code only when ticked", async ({ page }) => {
   await page.locator(".monaco-editor .view-lines").click();
   await page.keyboard.press(DOC_END);
   await page.keyboard.type("\nlet = 1");
-  await page.locator(".panel-tab[data-view=errors]").click();
+  await panelTab(page, "errors");
   await page.locator("[data-action=error-send]").click();
   const dialog = page.locator("dialog.dialog[open]");
   await expect(dialog.locator(".report-preview")).toContainText('"consent": false');
@@ -49,7 +50,7 @@ test("candle colors can be switched and the choice is kept", async ({ page }) =>
   await open(page);
   const panel = page.locator(".chart-panel");
   await expect(panel).not.toHaveAttribute("data-candles", /.+/);
-  await page.locator("select.chart-candles").selectOption("standard");
+  await page.locator("select.chart-candles").selectOption("standard", { force: true });
   await expect(panel).toHaveAttribute("data-candles", "standard");
   await page.reload();
   await expect(page.locator("body[data-ready=true]")).toBeAttached({ timeout: 20_000 });

@@ -1,5 +1,6 @@
 // The page inside the desktop app: a made-up shell answers the commands apps/desktop answers.
 import { expect, test, type Page } from "@playwright/test";
+import { menuAction } from "./studio-helpers";
 
 const ready = (page: Page) =>
   expect(page.locator("body[data-ready=true]")).toBeAttached({ timeout: 20_000 });
@@ -40,7 +41,7 @@ test("projects are files on disk, and changes from outside show on focus", async
     window.dispatchEvent(new Event("focus"));
   });
   await expect(page.locator(".monaco-editor").first()).toContainText("outside");
-  await page.locator("[data-action=settings]").click();
+  await menuAction(page, "settings");
   const box = page.locator("[data-desktop=macos]");
   await expect(box).toContainText("/Users/ann/Glot Studio");
   await box.locator("[data-action=desktop-folder]").click();

@@ -6,7 +6,10 @@ import { h } from "./dom";
 
 export interface Layout {
   root: HTMLElement;
+  /** Menu of the header (`fold-menu.ts`). */
   headerActions: HTMLElement;
+  /** Developer role: the few header buttons that stay out of the Menu. */
+  headerMain: HTMLElement;
   /** Sign in or the person's name; stays in the bar in every role. */
   headerAccount: HTMLElement;
   /** Role switch and mode label (`roles.ts`). */
@@ -14,6 +17,8 @@ export interface Layout {
   explorer: HTMLElement;
   tabs: HTMLElement;
   editorActions: HTMLElement;
+  /** Import, export, package and publish, folded behind "More". */
+  editorMore: HTMLElement;
   chart: HTMLElement;
   editor: HTMLElement;
   editorEmpty: HTMLElement;
@@ -32,6 +37,7 @@ export interface Layout {
 
 export function buildLayout(): Layout {
   const headerActions = h("div", { class: "header-actions" });
+  const headerMain = h("div", { class: "header-main" });
   const headerAccount = h("div", { class: "header-account" });
   const roles = h("div", { class: "header-roles" });
   const header = h(
@@ -49,15 +55,17 @@ export function buildLayout(): Layout {
       t("app.status.beta"),
     ),
     roles,
+    headerMain,
     headerAccount,
     headerActions,
   );
   // Toggles for the explorer, editor, bottom panel and chart are added by `collapse.ts`;
   // drag handles between the areas by `resize.ts`.
-  const activity = h("nav", { class: "activity", "aria-label": "Activity" });
+  const activity = h("nav", { class: "activity", "aria-label": t("layout.rail") });
   const explorer = h("aside", { class: "explorer", "aria-label": t("explorer.title") });
   const tabs = h("div", { class: "tabs", role: "tablist" });
-  const editorActions = h("div", { class: "editor-actions" });
+  const editorMore = h("div", { class: "editor-more" });
+  const editorActions = h("div", { class: "editor-actions" }, editorMore);
   const editor = h("div", { class: "editor-host" });
   const editorEmpty = h("div", { class: "editor-empty" }, t("editor.empty"));
   const chart = h("aside", { class: "chart-panel", "aria-label": t("chart.title") });
@@ -78,11 +86,13 @@ export function buildLayout(): Layout {
   return {
     root,
     headerActions,
+    headerMain,
     headerAccount,
     roles,
     explorer,
     tabs,
     editorActions,
+    editorMore,
     chart,
     editor,
     editorEmpty,

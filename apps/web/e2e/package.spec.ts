@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { menuAction } from "./studio-helpers";
 
 test("packs the open file as a signed .glotpkg and opens it again", async ({ page }) => {
   await page.goto("");
   await expect(page.locator("body[data-ready=true]")).toBeAttached({ timeout: 20_000 });
   await page.getByRole("button", { name: "src/sma-cross-strategy.glot" }).click();
-  await page.locator("[data-action=pack]").click();
+  await menuAction(page, "pack");
   await page.locator("dialog.pack input[name=pkg-name]").fill("me/sma-cross");
   const [download] = await Promise.all([
     page.waitForEvent("download"),

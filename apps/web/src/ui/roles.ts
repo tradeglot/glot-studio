@@ -1,28 +1,25 @@
 // Role workspaces: one Studio, one
 // account, several roles. The role sets the default layout only, never data access, and each
-// role remembers its own layout. Phase 1 builds Trader and Developer; Broker and Partner are
-// shown as coming later (no real-money or broker operations path in Phase 1).
+// role remembers its own layout. A first visit starts in Trader, where a newcomer can trade on
+// paper at once; links to code and phones (view and run code) start in Developer.
 import { t, type MessageKey } from "../i18n";
 import type { Collapse, Region } from "./collapse";
 import { h } from "./dom";
+import { isPhone } from "./phone";
 
-export type Role = "trader" | "developer" | "broker" | "partner";
+export type Role = "trader" | "developer";
 
 interface RoleInfo {
   id: Role;
-  /** Built in this phase; the others show as disabled with a note. */
-  ready: boolean;
   /** Areas closed by default, before the person changes anything. */
   closed: readonly Region[];
 }
 
 export const ROLES: readonly RoleInfo[] = [
   // Chart first: files, editor and bottom panel tucked away, so the chart takes the screen.
-  { id: "trader", ready: true, closed: ["explorer", "editor"] },
+  { id: "trader", closed: ["explorer", "editor"] },
   // Code first: files, editor, bottom panel and chart all open (the Studio as before roles).
-  { id: "developer", ready: true, closed: [] },
-  { id: "broker", ready: false, closed: [] },
-  { id: "partner", ready: false, closed: [] },
+  { id: "developer", closed: [] },
 ];
 
 const KEY = "glot-studio.role";
@@ -30,16 +27,16 @@ const KEY = "glot-studio.role";
 export function loadRole(): Role {
   try {
     const saved = localStorage.getItem(KEY);
-    const found = ROLES.find((r) => r.id === saved && r.ready);
+    const found = ROLES.find((r) => r.id === saved);
     if (found) return found.id;
   } catch {
     // storage blocked: use the default
   }
-  return "developer";
+  return isPhone() || location.hash.startsWith("#share=") ? "developer" : "trader";
 }
 
 const label = (r: Role) => t(`role.${r}` as MessageKey);
-const note = (r: RoleInfo) => t(`role.${r.id}.${r.ready ? "note" : "later"}` as MessageKey);
+const note = (r: Role) => t(`role.${r}.note` as MessageKey);
 
 /** The role switch for the top bar: buttons on wide screens, a menu on narrow ones. */
 export function mountRoleSwitch(
@@ -55,8 +52,7 @@ export function mountRoleSwitch(
         type: "button",
         class: "role-option",
         "data-role": r.id,
-        disabled: !r.ready,
-        title: note(r),
+        title: note(r.id),
         onclick: () => pick(r.id),
       },
       label(r.id),
@@ -74,13 +70,7 @@ export function mountRoleSwitch(
       "aria-label": t("role.switch"),
       onchange: (e: Event) => pick((e.target as HTMLSelectElement).value as Role),
     },
-    ...ROLES.map((r) =>
-      h(
-        "option",
-        { value: r.id, disabled: !r.ready },
-        r.ready ? label(r.id) : `${label(r.id)} · ${t("role.soon")}`,
-      ),
-    ),
+    ...ROLES.map((r) => h("option", { value: r.id }, label(r.id))),
   );
   const mode = h(
     "span",
@@ -90,8 +80,6 @@ export function mountRoleSwitch(
   host.append(group, select, mode);
 
   function pick(next: Role): void {
-    const info = ROLES.find((r) => r.id === next);
-    if (!info?.ready) return;
     role = next;
     try {
       localStorage.setItem(KEY, next);

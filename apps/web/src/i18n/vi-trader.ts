@@ -59,7 +59,7 @@ export const viTrader: Record<keyof typeof enTrader, string> = {
   "trader.ticket.filledRef": "Đã khớp {side} {lots} {symbol} giá {price} (giấy, giá tham chiếu)",
   "trader.ticket.placed": "Đã đặt lệnh {type} {side} {lots} {symbol} giá {price} (giấy)",
   "trader.ticket.blocked": "Cổng rủi ro đã chặn lệnh này",
-  "trader.gate.title": "Cổng rủi ro",
+  "trader.gate.title": "Kiểm tra rủi ro",
   "trader.gate.pass": "Đạt:",
   "trader.gate.fail": "Không đạt:",
   "trader.gate.within": "trong {max}",
