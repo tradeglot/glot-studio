@@ -2,7 +2,11 @@
 // Studio's own `/api/check/evaluate` (deploy/preview/evaluate.mjs holds
 // the service key). Only the backtest results go out, never the idea text or the Glot source.
 // The verdict worked out in code (verdict.ts) stays when the partner cannot answer.
-import type { MonteCarloResult, WalkForwardResult } from "@glot-studio/engine-client";
+import {
+  walkForwardEfficiency,
+  type MonteCarloResult,
+  type WalkForwardResult,
+} from "@glot-studio/engine-client";
 import type { GlotReport } from "../backtest/report";
 
 export interface PartnerEvaluation {
@@ -46,7 +50,7 @@ export function partnerBody(r: PartnerRequest): Record<string, unknown> {
     const w = r.walkForward;
     body.walk_forward = {
       windows: w.windows,
-      efficiency: w.efficiency,
+      efficiency: walkForwardEfficiency(w),
       inSampleNetProfit: w.inSampleNetProfit,
       outOfSampleNetProfit: w.outOfSampleNetProfit,
     };

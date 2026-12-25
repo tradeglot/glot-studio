@@ -62,7 +62,7 @@ let f = ta.ema(close, fast)
 let s = ta.ema(close, slow)
 
 if f crosses_over s and position.size == 0 {
-    trade.buy(size = lots(1), id = "long", reason = "fast crosses over slow")
+    trade.buy(size = equity_pct(10%), id = "long", reason = "fast crosses over slow")
 }
 if f crosses_under s and position.side == buy {
     trade.close("long", reason = "fast crosses under slow")
@@ -88,7 +88,7 @@ input level = 30
 on_bar {
     let r = ta.rsi(close, length)
     if r < level and position.size == 0 {
-        trade.buy(size = lots(0.1), id = "rsi", reason = "RSI below level")
+        trade.buy(size = equity_pct(10%), id = "rsi", reason = "RSI below level")
     }
     if r > 100 - level and position.size > 0 {
         trade.close("rsi", reason = "RSI above opposite level")

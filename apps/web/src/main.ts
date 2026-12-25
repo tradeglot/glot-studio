@@ -23,6 +23,7 @@ import "./styles/library.css";
 import "./styles/phone.css";
 import "./styles/frame.css";
 import "./styles/editor.css";
+import { mountBrokerDemo } from "./ui/broker/mount";
 import { getLang, t } from "./i18n";
 import { chooseLang, syncLanguage } from "./i18n/sync";
 import { loadAccount } from "./account/account";
@@ -173,6 +174,7 @@ async function main(): Promise<void> {
   const chart = new ChartPanel(layout.chart, ws, session, (p) => problems.hasErrors(p));
   const collapse = new Collapse(layout, panel);
   const roles = mountRoleSwitch(layout.roles, collapse);
+  mountBrokerDemo(layout, roles);
   const traderBar = mountTraderBar({ toolbar: chart.toolbar, header: layout.roles }, chart, ws);
   const trader = mountTrader(layout, roles, chart, traderBar);
   const { watchlist } = wireMarket({ layout, trader, chart, ws });
@@ -408,8 +410,12 @@ async function main(): Promise<void> {
   if (engine) {
     const lsp = await startLsp(engine.client);
     lsp.onDiagnostics((e) => {
+      const path = pathOf(e.uri);
+      const before = problems.hasErrors(path);
       problems.update(e);
-      errors.compile(pathOf(e.uri), e.markers);
+      errors.compile(path, e.markers);
+      // The chart may have drawn with the answer for the text before this one.
+      if (problems.hasErrors(path) !== before) chart.refresh(0);
     });
     chart.refresh(0);
   }

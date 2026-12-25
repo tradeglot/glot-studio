@@ -70,6 +70,12 @@ export interface WalkForwardResult {
   equity: { time: number; netProfit: number }[];
 }
 
+/** Walk-forward efficiency, or null when training made no money overall: the ratio then has no
+ * meaning (two losses divide into a large positive number). */
+export function walkForwardEfficiency(r: WalkForwardResult): number | null {
+  return r.inSampleNetProfit > 0 ? r.efficiency : null;
+}
+
 export interface MonteCarloParams {
   report?: unknown;
   pnl?: number[];

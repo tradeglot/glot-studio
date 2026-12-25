@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { DataAdapter, FeedBar, HistoryRequest, SymbolEntry } from "@glot-studio/data-feed";
-import type { MonteCarloResult, WalkForwardResult } from "@glot-studio/engine-client";
+import {
+  walkForwardEfficiency,
+  type MonteCarloResult,
+  type WalkForwardResult,
+} from "@glot-studio/engine-client";
 import { ToolRunner, type ProposedEdit } from "../src/ai/tools";
 import type { GlotReport, SegmentMetrics } from "../src/backtest/report";
 import { fetchHistory, marketFile, slippageUnits } from "../src/check/market";
@@ -37,9 +41,10 @@ function report(is: SegmentMetrics, oos: SegmentMetrics, over: Partial<GlotRepor
     ...over,
   } as GlotReport;
 }
-const wf = (oos: number, eff: number | null) =>
+const wf = (oos: number, eff: number | null, is = 500) =>
   ({
     windows: [1, 2, 3, 4],
+    inSampleNetProfit: is,
     outOfSampleNetProfit: oos,
     efficiency: eff,
   }) as unknown as WalkForwardResult;
@@ -50,6 +55,14 @@ const mc = (ruin: number, worstDd: number) =>
     capital: 10000,
     maxDrawdown: { high: worstDd },
   }) as unknown as MonteCarloResult;
+
+describe("walk-forward efficiency", () => {
+  it("has no value when training made no profit", () => {
+    expect(walkForwardEfficiency(wf(-900, 45, -20))).toBeNull();
+    expect(walkForwardEfficiency(wf(300, -2, -20))).toBeNull();
+    expect(walkForwardEfficiency(wf(200, 0.8))).toBe(0.8);
+  });
+});
 
 describe("judge", () => {
   it("passes only when every check is OK", () => {

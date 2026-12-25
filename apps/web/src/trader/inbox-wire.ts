@@ -122,6 +122,7 @@ export function wireInbox(w: {
     },
   });
   alerts.subscribe(watchValues);
+  void w.chart.marketsReady.then(() => alertsTab.refreshMarkets());
   w.session.onQuote((value, last) => {
     quotes.set(value, last);
     alerts.onQuote(value, last);

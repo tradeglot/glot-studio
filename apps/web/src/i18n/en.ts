@@ -5,6 +5,7 @@ import { enHub } from "./en-hub";
 import { enDrawings } from "./en-drawings";
 import { enChartTools } from "./en-chart-tools";
 import { enTrader } from "./en-trader";
+import { enBroker } from "./en-broker";
 import { enDesk } from "./en-desk";
 import { enPortfolio } from "./en-portfolio";
 import { enAccount } from "./en-account";
@@ -19,6 +20,7 @@ import { enPass } from "./en-pass";
 import { enCalendar } from "./en-calendar";
 import { enConvert } from "./en-convert";
 import { enExport } from "./en-export";
+import { enProblems } from "./en-problems";
 import { enLibrary } from "./en-library";
 import { enProfiler } from "./en-profiler";
 import { enEditor } from "./en-editor";
@@ -30,6 +32,7 @@ export const en = {
   ...enChartTools,
   ...enTrader,
   ...enDesk,
+  ...enBroker,
   ...enPortfolio,
   ...enAccount,
   ...enMarket,
@@ -44,6 +47,7 @@ export const en = {
   ...enCalendar,
   ...enConvert,
   ...enExport,
+  ...enProblems,
   ...enLibrary,
   ...enProfiler,
   ...enEditor,
@@ -153,7 +157,7 @@ export const en = {
   "editor.empty": "Open a file from the explorer, or create a new one.",
   "panel.problems": "Problems",
   "panel.output": "Output",
-  "problems.none": "No problems found.",
+  "problems.none": "No problems: no errors, no warnings.",
   "problems.count": "{errors} errors, {warnings} warnings",
   "engine.starting": "Starting engine…",
   "engine.ready": "Engine {version}",
@@ -610,6 +614,8 @@ export const en = {
   "analysis.wf.oosNetCol": "Test profit/loss",
   "analysis.wf.help":
     "Efficiency compares the test profit rate with the training profit rate. Far below 100% means the training results do not carry forward.",
+  "analysis.wf.noEfficiency":
+    "Training periods made no profit overall, so efficiency has no meaning here. Look at the profit and loss of each window instead.",
   "analysis.mc.summary": "{runs} runs of {trades} trades, {method}, seed {seed}.",
   "analysis.mc.method.shuffle": "trade order shuffled",
   "analysis.mc.method.bootstrap": "trades resampled",

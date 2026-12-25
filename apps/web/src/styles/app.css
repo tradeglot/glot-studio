@@ -325,6 +325,40 @@ a.btn {
   margin-left: auto;
   font-family: var(--tg-font-mono);
 }
+.problem-head {
+  margin: 8px 4px 2px;
+  font-size: 13px;
+}
+.problem-note {
+  margin: 0 4px 4px;
+  font-size: 13px;
+  color: var(--tg-muted);
+}
+.problems .problem {
+  align-items: baseline;
+}
+.problem-tag {
+  flex: none;
+  padding: 0 6px;
+  border: 1px solid var(--tg-market-down-text);
+  border-radius: var(--tg-radius-small);
+  color: var(--tg-market-down-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+.problem.error .problem-tag {
+  background: var(--tg-market-down-text);
+  color: var(--tg-surface);
+}
+.problems .problem-where {
+  display: block;
+  margin-left: 0;
+  font-size: 12px;
+}
+.problem-fix {
+  display: block;
+  color: var(--tg-muted);
+}
 .alert-list {
   list-style: none;
   margin: 0;

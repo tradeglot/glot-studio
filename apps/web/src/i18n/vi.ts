@@ -6,6 +6,7 @@ import { viHub } from "./vi-hub";
 import { viDrawings } from "./vi-drawings";
 import { viChartTools } from "./vi-chart-tools";
 import { viTrader } from "./vi-trader";
+import { viBroker } from "./vi-broker";
 import { viDesk } from "./vi-desk";
 import { viPortfolio } from "./vi-portfolio";
 import { viAccount } from "./vi-account";
@@ -20,6 +21,7 @@ import { viPass } from "./vi-pass";
 import { viCalendar } from "./vi-calendar";
 import { viConvert } from "./vi-convert";
 import { viExport } from "./vi-export";
+import { viProblems } from "./vi-problems";
 import { viLibrary } from "./vi-library";
 import { viProfiler } from "./vi-profiler";
 import { viEditor } from "./vi-editor";
@@ -31,6 +33,7 @@ export const vi: Record<MessageKey, string> = {
   ...viChartTools,
   ...viTrader,
   ...viDesk,
+  ...viBroker,
   ...viPortfolio,
   ...viAccount,
   ...viMarket,
@@ -45,6 +48,7 @@ export const vi: Record<MessageKey, string> = {
   ...viCalendar,
   ...viConvert,
   ...viExport,
+  ...viProblems,
   ...viLibrary,
   ...viProfiler,
   ...viEditor,
@@ -152,9 +156,9 @@ export const vi: Record<MessageKey, string> = {
   "search.badRegex": "Biểu thức chính quy không hợp lệ: {error}",
   "editor.cannotRename": "Chỉ đổi tên được các tên khai báo trong tệp này.",
   "editor.empty": "Mở một tệp ở danh sách bên trái, hoặc tạo tệp mới.",
-  "panel.problems": "Lỗi trong mã",
+  "panel.problems": "Kiểm tra mã",
   "panel.output": "Đầu ra",
-  "problems.none": "Không có lỗi.",
+  "problems.none": "Không có lỗi hay cảnh báo.",
   "problems.count": "{errors} lỗi, {warnings} cảnh báo",
   "engine.starting": "Đang khởi động engine…",
   "engine.ready": "Engine {version}",
@@ -612,6 +616,8 @@ export const vi: Record<MessageKey, string> = {
   "analysis.wf.oosNetCol": "Lãi/lỗ khi thử",
   "analysis.wf.help":
     "Hiệu suất so tốc độ lãi khi thử với khi học. Thấp xa dưới 100% nghĩa là kết quả lúc học không giữ được về sau.",
+  "analysis.wf.noEfficiency":
+    "Các đoạn học tính chung không có lãi, nên hiệu suất không có ý nghĩa ở đây. Hãy xem lãi/lỗ của từng cửa sổ.",
   "analysis.mc.summary": "{runs} lần chạy với {trades} lệnh, {method}, seed {seed}.",
   "analysis.mc.method.shuffle": "xáo thứ tự lệnh",
   "analysis.mc.method.bootstrap": "lấy mẫu lại lệnh",

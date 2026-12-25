@@ -1,12 +1,13 @@
 // Result views of the backtest analyses: walk-forward windows, Monte Carlo spreads with
 // histograms, the optimization heatmap and the repaint check. Up is blue and down is orange
 // through the tokens; every colored value also carries a sign or arrow.
-import type {
-  MonteCarloResult,
-  OptimizeResult,
-  RepaintResult,
-  Spread,
-  WalkForwardResult,
+import {
+  walkForwardEfficiency,
+  type MonteCarloResult,
+  type OptimizeResult,
+  type RepaintResult,
+  type Spread,
+  type WalkForwardResult,
 } from "@glot-studio/engine-client";
 import { t } from "../i18n";
 import { h } from "../ui/dom";
@@ -58,7 +59,7 @@ function table(head: string[], rows: (Node | string)[][], cls = ""): HTMLElement
 }
 
 function walkForward(r: WalkForwardResult, currency: string): HTMLElement {
-  const wfe = r.efficiency;
+  const wfe = walkForwardEfficiency(r);
   return h(
     "section",
     { class: "analysis-result", "data-analysis-result": "walkForward" },
@@ -101,7 +102,11 @@ function walkForward(r: WalkForwardResult, currency: string): HTMLElement {
         String(w.outOfSample.trades ?? 0),
       ]),
     ),
-    h("p", { class: "muted" }, t("analysis.wf.help")),
+    h(
+      "p",
+      { class: "muted" },
+      t(r.inSampleNetProfit > 0 ? "analysis.wf.help" : "analysis.wf.noEfficiency"),
+    ),
   );
 }
 

@@ -154,6 +154,9 @@ for (const role of ["developer", "trader"]) {
     await open(page, `?engine=${engine}&feed=mock`);
     await expect(page.locator(".glot-chart-legend")).toContainText(/C \d/);
     await action(page, "snapshot").click();
+    // The menu is a popover: it must take the theme's text color, not the browser's black.
+    const text = await page.evaluate(() => getComputedStyle(document.body).color);
+    await expect(action(page, "snapshot-download")).toHaveCSS("color", text);
     const [download] = await Promise.all([
       page.waitForEvent("download"),
       action(page, "snapshot-download").click(),
