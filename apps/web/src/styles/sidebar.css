@@ -244,6 +244,9 @@
 .dialog.git input {
   width: 100%;
 }
+.dialog.git a {
+  color: var(--tg-text-accent);
+}
 .git-row {
   display: flex;
   flex-wrap: wrap;

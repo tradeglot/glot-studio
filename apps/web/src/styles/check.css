@@ -2,6 +2,11 @@
    color (errors and warnings in sell orange); never gold or teal. */
 .check-dialog textarea {
   width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-bg);
+  color: var(--tg-text);
   font: inherit;
   resize: vertical;
 }

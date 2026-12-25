@@ -28,6 +28,9 @@ test("checks an idea: data, reviewed draft, backtest and a verdict", async ({ pa
 
   const dialog = page.locator("dialog.check-dialog");
   await expect(dialog).toBeVisible();
+  // The idea box takes the theme's page color, not the browser's white.
+  const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  await expect(dialog.locator("textarea[name=idea]")).toHaveCSS("background-color", bg);
   await dialog
     .locator("textarea[name=idea]")
     .fill("Mua BTC khi EMA 12 cắt lên EMA 26, cắt lỗ 2 ATR");

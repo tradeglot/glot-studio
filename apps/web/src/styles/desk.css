@@ -162,7 +162,8 @@ body[data-role="trader"] .studio:not(.phone) .chart-toolbar {
   min-height: 18px;
 }
 
-/* Positions: the row's buttons stay in reach when the panel is narrow; the source column goes first. */
+/* Positions: the row's buttons stay in reach when the panel is narrow; the
+   source column goes first, then the buttons' words (their labels and hints stay). */
 .positions-panel > .positions-body {
   container-type: inline-size;
 }
@@ -174,6 +175,32 @@ body[data-role="trader"] .studio:not(.phone) .chart-toolbar {
 @container (max-width: 700px) {
   .positions-table:has(td.act > [data-act="half"]) :is(th, td):nth-child(9) {
     display: none;
+  }
+  .positions-table:has(td.act > [data-act="half"]) :is(th, td) {
+    padding-inline: 3px;
+    font-size: 12px;
+  }
+  .positions-table:has(td.act > [data-act="half"]) th {
+    font-size: 10px;
+  }
+  /* Narrower still, the table scrolls under the profit or loss and the buttons. */
+  .positions-table td.act:has(> [data-act="half"]) {
+    width: var(--row-actions, 98px);
+    min-width: var(--row-actions, 98px);
+  }
+  .positions-table tr:has(> td.act > [data-act="half"]) > .cell-pnl {
+    position: sticky;
+    right: var(--row-actions, 98px);
+    background: var(--tg-surface);
+  }
+  .positions-table td.act > [data-short] {
+    width: 28px;
+    padding-inline: 0;
+    font-size: 0;
+  }
+  .positions-table td.act > [data-short]::after {
+    content: attr(data-short);
+    font-size: 13px;
   }
 }
 

@@ -9,6 +9,10 @@
 }
 
 @media (min-width: 701px) and (max-width: 1199px) {
+  /* Three 44 px buttons (the short row of `desk.css`). */
+  .positions-table {
+    --row-actions: 146px;
+  }
   /* Header: one row. The brand keeps its mark only; the other actions are in the Menu. */
   body[data-role="trader"] .studio:not(.phone) > .header {
     height: auto;

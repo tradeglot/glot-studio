@@ -612,6 +612,8 @@ export const vi: Record<MessageKey, string> = {
   "analysis.wf.oosNetCol": "Lãi/lỗ khi thử",
   "analysis.wf.help":
     "Hiệu suất so tốc độ lãi khi thử với khi học. Thấp xa dưới 100% nghĩa là kết quả lúc học không giữ được về sau.",
+  "analysis.wf.noEfficiency":
+    "Các đoạn học tính chung không có lãi, nên hiệu suất không có ý nghĩa ở đây. Hãy xem lãi/lỗ của từng cửa sổ.",
   "analysis.mc.summary": "{runs} lần chạy với {trades} lệnh, {method}, seed {seed}.",
   "analysis.mc.method.shuffle": "xáo thứ tự lệnh",
   "analysis.mc.method.bootstrap": "lấy mẫu lại lệnh",

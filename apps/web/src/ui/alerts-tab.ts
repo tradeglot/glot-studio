@@ -126,6 +126,11 @@ export class AlertsTab {
     this.quote();
   }
 
+  /** The list of markets changed (the price service answered): keeps the pick and what is typed. */
+  refreshMarkets(): void {
+    this.fillSymbols(null);
+  }
+
   /** Refreshes the "Now" line (called on quotes of the form's market). */
   quote(): void {
     const v = this.symbol.value;

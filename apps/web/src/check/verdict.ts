@@ -1,7 +1,11 @@
 // The verdict of a strategy check, worked out in code from the glot-report and the two
 // robustness analyses, never by the AI model. It judges whether a result can be trusted as
 // research, not whether the strategy will make money (no profit promises).
-import type { MonteCarloResult, WalkForwardResult } from "@glot-studio/engine-client";
+import {
+  walkForwardEfficiency,
+  type MonteCarloResult,
+  type WalkForwardResult,
+} from "@glot-studio/engine-client";
 import type { GlotReport, SegmentMetrics } from "../backtest/report";
 
 export type Level = "fail" | "warn" | "ok";
@@ -89,8 +93,8 @@ function walkForwardFindings(wf: WalkForwardResult | null | undefined): Finding[
   if (!wf) return [{ level: "warn", id: "wfMissing", vars: {} }];
   if (wf.outOfSampleNetProfit <= 0)
     return [{ level: "fail", id: "wfLoses", vars: { windows: wf.windows.length } }];
-  if (wf.efficiency !== null && wf.efficiency < 0.5)
-    return [{ level: "warn", id: "wfWeak", vars: { eff: pct(wf.efficiency) } }];
+  const eff = walkForwardEfficiency(wf);
+  if (eff !== null && eff < 0.5) return [{ level: "warn", id: "wfWeak", vars: { eff: pct(eff) } }];
   return [{ level: "ok", id: "wfHolds", vars: { windows: wf.windows.length } }];
 }
 
