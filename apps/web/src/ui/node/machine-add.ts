@@ -93,8 +93,8 @@ export class AddMachine {
       h(
         "ol",
         { class: "mach-steps" },
-        h("li", {}, t("mach.add.open.mac")),
-        h("li", {}, t("mach.add.paste.mac"), this.code && !old ? this.line(this.code.code) : null),
+        h("li", {}, t("mach.add.open")),
+        h("li", {}, t("mach.add.paste"), this.code && !old ? this.line(this.code.code) : null),
       ),
       h(
         "p",

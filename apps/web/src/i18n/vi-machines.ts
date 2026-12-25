@@ -85,9 +85,10 @@ export const viMachines: Record<keyof typeof enMachines, string> = {
   "mach.add.mac": "Mac, Linux",
   "mach.add.win": "Windows",
   "mach.add.winLater": "Windows chưa mở: bộ cài còn phải thử trên một máy Windows thật.",
-  "mach.add.open.mac":
-    "Trên máy muốn thêm, mở Terminal: bấm Command và phím cách, gõ Terminal, nhấn Return.",
-  "mach.add.paste.mac": "Chép dòng này, dán bằng Command V, rồi nhấn Return.",
+  "mach.add.open":
+    "Trên máy muốn thêm, mở Terminal. Trên Mac: bấm Command và phím cách, gõ Terminal, nhấn Return.",
+  "mach.add.paste":
+    "Chép dòng này, dán vào đó (Mac: Command V, Linux: Ctrl Shift V), rồi nhấn Return.",
   "mach.add.line": "Dòng cài đặt",
   "mach.add.copy": "Chép dòng này",
   "mach.add.copied": "Đã chép",
