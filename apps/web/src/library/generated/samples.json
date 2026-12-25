@@ -12,6 +12,18 @@
         "Expert giao cắt trung bình động",
         "Giao cắt trung bình động viết thành expert chạy theo sự kiện như EA của MQL5: chuẩn bị trong on_init, xử lý ở on_bar mỗi nến 15 phút đã đóng, dọn dẹp ở on_deinit."
       ],
+      "notes": {
+        "en": {
+          "how": "The expert reads each closed 15-minute bar in on_bar(M15), whatever timeframe the chart shows. When the fast SMA crosses over the slow one it closes everything and buys; on the opposite cross it closes everything and sells. Each order risks 1% of equity, with the stop two ATRs away by default.",
+          "read": "Compare it with the SMA cross strategy to see the two styles side by side. A strategy runs from top to bottom on every bar, while an expert reacts to events and keeps its own state between them, as an MQL5 Expert Advisor does.",
+          "limits": "Moving averages react late. In a sideways market the two lines cross back and forth, and each false cross costs a spread and often a stop."
+        },
+        "vi": {
+          "how": "Expert đọc từng nến 15 phút đã đóng trong on_bar(M15), dù biểu đồ đang ở khung nào. Khi SMA nhanh cắt lên SMA chậm, nó đóng hết lệnh rồi mua; khi cắt xuống, nó đóng hết lệnh rồi bán. Mỗi lệnh chịu rủi ro 1% vốn, dừng lỗ mặc định cách hai ATR.",
+          "read": "Hãy so với chiến lược giao cắt SMA để thấy hai cách viết. Chiến lược chạy từ trên xuống dưới ở mỗi nến, còn expert phản ứng theo sự kiện và tự giữ trạng thái giữa các sự kiện, giống Expert Advisor của MQL5.",
+          "limits": "Trung bình động phản ứng trễ. Khi thị trường đi ngang, hai đường cắt qua cắt lại, và mỗi lần cắt giả tốn một lần spread, thường kèm một lần dừng lỗ."
+        }
+      },
       "source": "glot 0.3\n\n/// The moving-average cross written as an expert (event-driven, like an MQL5 Expert Advisor)\n/// instead of a strategy: setup in on_init, the logic in on_bar for each closed 15-minute bar,\n/// and a closing step in on_deinit. One position at a time, long or short.\n/// An example for learning, not a recommendation. Trading involves risk of loss.\n///\n/// Category: Experts\n/// Level: Intermediate\n/// Features: expert, on_init, on_bar(M15), on_deinit, program-level var, hedging account\nexpert \"MA cross expert\" (account = hedging)\n\ninput fastLen = 10 (title = \"Fast SMA\", min = 1)\ninput slowLen = 30 (title = \"Slow SMA\", min = 2)\ninput stopAtr = 2.0 (title = \"Stop in ATRs\", min = 0.5)\n\nvar barsSeen = 0\n\non_init {\n    barsSeen = 0\n}\n\non_bar(M15) {\n    barsSeen += 1\n    let fast = ta.sma(close, fastLen)\n    let slow = ta.sma(close, slowLen)\n    let atr = ta.atr(14)\n    let crossUp = fast crosses_over slow\n    let crossDown = fast crosses_under slow\n\n    if crossUp {\n        trade.close_all(reason = \"cross_up\")\n        trade.buy(size = risk_pct(1%), sl = dist.price(atr * stopAtr), id = \"long\", reason = \"ma_cross_long\")\n    } else if crossDown {\n        trade.close_all(reason = \"cross_down\")\n        trade.sell(size = risk_pct(1%), sl = dist.price(atr * stopAtr), id = \"short\", reason = \"ma_cross_short\")\n    }\n\n    plot(fast, \"fast SMA\", color = color.up)\n    plot(slow, \"slow SMA\", color = color.down)\n}\n\non_deinit(reason) {\n    trade.close_all(reason = \"expert_stopped\")\n}\n"
     },
     {
@@ -25,6 +37,18 @@
         "Expert dải RSI",
         "Expert RSI trên tài khoản hedging: mỗi tín hiệu mở một vị thế riêng có id riêng, nên lệnh mua và lệnh bán có thể cùng mở."
       ],
+      "notes": {
+        "en": {
+          "how": "The expert waits for RSI to come back out of an extreme zone, not for it to enter one. Leaving the oversold zone opens a long called rsi_long, leaving the overbought zone opens a short called rsi_short, and each closes when RSI reaches 50 from its own side.",
+          "read": "Because every position has its own id, the long and the short live side by side on a hedging account. Each order risks 0.5% of equity, so both sides open together put about 1% at risk, before gaps and slippage.",
+          "limits": "In a strong trend RSI can leave the zone, turn and go straight back in. The 2.5 ATR stop is what ends those trades. The same script needs an account that allows hedging."
+        },
+        "vi": {
+          "how": "Expert chờ RSI đi ra khỏi vùng cực đoan, chứ không vào lệnh lúc RSI vừa đi vào. RSI rời vùng quá bán thì mở lệnh mua tên rsi_long, rời vùng quá mua thì mở lệnh bán tên rsi_short, và mỗi lệnh đóng khi RSI về tới 50 từ phía của nó.",
+          "read": "Mỗi vị thế có id riêng nên lệnh mua và lệnh bán cùng tồn tại được trên tài khoản hedging. Mỗi lệnh chịu rủi ro 0.5% vốn, nên khi mở cả hai chiều thì tổng rủi ro khoảng 1%, chưa kể khoảng trống giá và trượt giá.",
+          "limits": "Trong xu hướng mạnh, RSI có thể ra khỏi vùng rồi quay lại ngay. Dừng lỗ 2.5 ATR sẽ kết thúc những lệnh đó. Script này cần tài khoản cho phép hedging."
+        }
+      },
       "source": "glot 0.3\n\n/// An RSI expert on a hedging account: each signal opens its own position with its own id,\n/// so a long and a short can be open together. Longs close when RSI reaches the middle from\n/// below; shorts when it reaches the middle from above. A second order with the id of a\n/// position that is still open is rejected by the runtime, so each side holds at most one.\n/// An example for learning, not a recommendation. Trading involves risk of loss.\n///\n/// Category: Experts\n/// Level: Intermediate\n/// Features: expert, hedging positions closed by id, crosses with a constant level\nexpert \"RSI band expert\" (account = hedging)\n\ninput len = 14 (title = \"RSI length\", min = 2)\ninput lower = 30.0 (title = \"Oversold\", min = 5, max = 50)\ninput upper = 70.0 (title = \"Overbought\", min = 50, max = 95)\n\non_bar(M15) {\n    let r = ta.rsi(close, len)\n    let atr = ta.atr(14)\n    let leavesOversold = r crosses_over lower\n    let leavesOverbought = r crosses_under upper\n    let reachesMidUp = r crosses_over 50.0\n    let reachesMidDown = r crosses_under 50.0\n\n    if leavesOversold {\n        trade.buy(size = risk_pct(0.5%), sl = dist.price(atr * 2.5), id = \"rsi_long\", reason = \"rsi_oversold_exit\")\n    }\n    if leavesOverbought {\n        trade.sell(size = risk_pct(0.5%), sl = dist.price(atr * 2.5), id = \"rsi_short\", reason = \"rsi_overbought_exit\")\n    }\n    if reachesMidUp {\n        trade.close(\"rsi_long\", reason = \"rsi_mid\")\n    }\n    if reachesMidDown {\n        trade.close(\"rsi_short\", reason = \"rsi_mid\")\n    }\n\n    plot(r, \"RSI\")\n}\n"
     },
     {
@@ -38,6 +62,18 @@
         "Thống kê biên độ ngày",
         "Biên độ hôm nay so với biên độ ngày trung bình (ADR) gần đây, hiện trong bảng ở góc và bằng đường ADR vẽ từ giá mở cửa."
       ],
+      "notes": {
+        "en": {
+          "how": "The average daily range (ADR) is the mean of high minus low over the last ten closed days. The script tracks today's high and low bar by bar, divides today's range by the ADR and writes the result in the corner table as \"Used\".",
+          "read": "A reading of 40% says the day has been quiet so far, and 120% says it has already moved more than an average day. The two step lines sit one ADR above and below today's open, which gives a quick sense of what a normal day could still reach.",
+          "limits": "The day starts at midnight UTC, so the numbers can differ from a platform whose day starts at another hour. An average range is a description of past days, not a limit that price respects."
+        },
+        "vi": {
+          "how": "Biên độ ngày trung bình (ADR) là trung bình của giá cao trừ giá thấp trong mười ngày đã đóng gần nhất. Script theo dõi đỉnh và đáy hôm nay qua từng nến, chia biên độ hôm nay cho ADR rồi ghi kết quả vào ô \"Used\" của bảng ở góc biểu đồ.",
+          "read": "Mức 40% nghĩa là hôm nay còn yên ắng, mức 120% nghĩa là giá đã đi nhiều hơn một ngày trung bình. Hai đường bậc thang nằm cách giá mở cửa hôm nay một ADR về phía trên và phía dưới, cho bạn hình dung một ngày bình thường còn có thể đi tới đâu.",
+          "limits": "Ngày bắt đầu lúc nửa đêm UTC, nên con số có thể khác với nền tảng tính ngày từ giờ khác. Biên độ trung bình mô tả những ngày đã qua, không phải giới hạn mà giá phải tuân theo."
+        }
+      },
       "source": "glot 0.3\n\n/// Daily range statistics: today's high-low range so far against the average daily range\n/// (ADR) of recent days, shown in a corner table and as ADR lines projected from today's open.\n///\n/// Category: Dashboards\n/// Level: Intermediate\n/// Features: data.series D1, resetting var state at a new UTC day, table with str.format\nindicator \"Daily range stats\" (overlay = true)\n\ninput days = 10 (title = \"Days in the average\", min = 1)\n\nlet d1 = data.series(symbol, D1)\nlet adr = ta.sma(d1.high - d1.low, days)       // average range of closed days\nlet newDay = time.hour(time) == 0 and time.minute(time) == 0\n\nvar dayOpen: float? = na\nvar dayHigh = high\nvar dayLow = low\nif newDay or dayOpen is na {\n    dayOpen = open\n    dayHigh = high\n    dayLow = low\n} else {\n    dayHigh = math.max(dayHigh, high)\n    dayLow = math.min(dayLow, low)\n}\nlet todayRange = dayHigh - dayLow\nlet used = todayRange / adr * 100\n\nplot(dayOpen + adr, \"open + ADR\", color = color.up, style = step)\nplot(dayOpen - adr, \"open - ADR\", color = color.down, style = step)\n\nvar t = table.new(bottom_right, 2, 3, border_width = 1)\nif bar_state.is_last {\n    table.cell(t, 0, 0, \"ADR\")\n    table.cell(t, 1, 0, str.format(\"{:.2f}\", adr))\n    table.cell(t, 0, 1, \"Today\")\n    table.cell(t, 1, 1, str.format(\"{:.2f}\", todayRange))\n    table.cell(t, 0, 2, \"Used\")\n    table.cell(t, 1, 2, str.format(\"{:.0f}%\", used))\n}\n"
     },
     {
@@ -51,6 +87,18 @@
         "Bảng xu hướng",
         "Bảng ở góc biểu đồ cho khung hiện tại, 1 giờ, 4 giờ và ngày: giá đóng cửa có trên EMA không, và giá trị RSI."
       ],
+      "notes": {
+        "en": {
+          "how": "For the chart, 1-hour, 4-hour and daily bars, the script compares the close with a 50-bar EMA of the same timeframe and reads a 14-bar RSI. The table is written only on the last bar, which keeps the script light.",
+          "read": "Read it from the bottom row up: the daily row gives the background, the chart row the present moment. Rows that all say \"up\" mean the timeframes agree; mixed rows mean the short-term move goes against the longer one.",
+          "limits": "The higher rows use closed bars only, so the daily row changes once a day. A row shows \"n/a\" until there are enough bars, and a 50-day EMA needs a long chart history."
+        },
+        "vi": {
+          "how": "Với khung của biểu đồ, khung 1 giờ, 4 giờ và ngày, script so giá đóng cửa với EMA 50 nến của chính khung đó và đọc RSI 14 nến. Bảng chỉ được ghi ở nến cuối cùng nên script chạy nhẹ.",
+          "read": "Đọc từ dòng dưới lên: dòng ngày cho bối cảnh, dòng của biểu đồ cho hiện tại. Mọi dòng cùng ghi \"up\" là các khung đồng thuận; các dòng khác nhau là nhịp ngắn hạn đang đi ngược nhịp dài hơn.",
+          "limits": "Các khung lớn chỉ dùng nến đã đóng, nên dòng ngày mỗi ngày đổi một lần. Dòng nào chưa đủ nến sẽ ghi \"n/a\", và EMA 50 ngày cần lịch sử giá dài."
+        }
+      },
       "source": "glot 0.3\n\n/// A trend dashboard: a table in the chart corner with, for the chart, 1-hour, 4-hour and\n/// daily bars, whether the close is above its EMA and the RSI value. For reading at a glance;\n/// it gives no signals.\n///\n/// Category: Dashboards\n/// Level: Intermediate\n/// Features: table.new, table.cell, str.format, a helper that returns text, bar_state.is_last\nindicator \"Trend dashboard\" (overlay = true)\n\ninput emaLen = 50 (title = \"EMA length\", min = 1)\ninput rsiLen = 14 (title = \"RSI length\", min = 2)\n\nlet h1 = data.series(symbol, H1)\nlet h4 = data.series(symbol, H4)\nlet d1 = data.series(symbol, D1)\n\nlet emaChart = ta.ema(close, emaLen)\nlet emaH1 = ta.ema(h1.close, emaLen)\nlet emaH4 = ta.ema(h4.close, emaLen)\nlet emaD1 = ta.ema(d1.close, emaLen)\nlet rsiChart = ta.rsi(close, rsiLen)\nlet rsiH1 = ta.rsi(h1.close, rsiLen)\nlet rsiH4 = ta.rsi(h4.close, rsiLen)\nlet rsiD1 = ta.rsi(d1.close, rsiLen)\n\nfn trend_text(c: float, e: float) -> string {\n    e is na ? \"n/a\" : c > e ? \"up\" : \"down\"\n}\nfn trend_color(c: float, e: float) -> color {\n    e is na ? color.neutral : c > e ? color.up : color.down\n}\nfn rsi_text(r: float) -> string {\n    r is na ? \"n/a\" : str.format(\"{:.1f}\", r)\n}\n\nvar t = table.new(top_right, 3, 5, border_width = 1)\nif bar_state.is_last {\n    table.cell(t, 0, 0, \"Timeframe\")\n    table.cell(t, 1, 0, \"Trend\")\n    table.cell(t, 2, 0, \"RSI\")\n    table.cell(t, 0, 1, \"Chart\")\n    table.cell(t, 1, 1, trend_text(close, emaChart), bgcolor = trend_color(close, emaChart))\n    table.cell(t, 2, 1, rsi_text(rsiChart))\n    table.cell(t, 0, 2, \"1h\")\n    table.cell(t, 1, 2, trend_text(h1.close, emaH1), bgcolor = trend_color(h1.close, emaH1))\n    table.cell(t, 2, 2, rsi_text(rsiH1))\n    table.cell(t, 0, 3, \"4h\")\n    table.cell(t, 1, 3, trend_text(h4.close, emaH4), bgcolor = trend_color(h4.close, emaH4))\n    table.cell(t, 2, 3, rsi_text(rsiH4))\n    table.cell(t, 0, 4, \"1D\")\n    table.cell(t, 1, 4, trend_text(d1.close, emaD1), bgcolor = trend_color(d1.close, emaD1))\n    table.cell(t, 2, 4, rsi_text(rsiD1))\n}\n"
     },
     {
@@ -64,6 +112,18 @@
         "Fibonacci thoái lui",
         "Các mức 23.6%, 38.2%, 50%, 61.8% và 78.6% giữa đỉnh và đáy swing đã xác nhận gần nhất, vẽ lại khi có swing mới."
       ],
+      "notes": {
+        "en": {
+          "how": "The script takes the last confirmed swing high and swing low, works out which came first, and divides the distance between them by the usual ratios. After an up leg the levels are measured down from the high, after a down leg they are measured up from the low.",
+          "read": "The lines show how much of the last move price has given back. Many traders watch the area between 38.2% and 61.8%, and a close beyond 100% means the whole swing has been undone.",
+          "limits": "A swing is confirmed only after ten more bars by default, so the levels appear late and are redrawn at each new swing. There is no proof that price turns at these ratios more often than elsewhere; treat them as a ruler, not a signal."
+        },
+        "vi": {
+          "how": "Script lấy đỉnh và đáy đã xác nhận gần nhất, xem cái nào có trước, rồi chia khoảng cách giữa chúng theo các tỷ lệ quen thuộc. Sau nhịp tăng, các mức đo từ đỉnh xuống; sau nhịp giảm, các mức đo từ đáy lên.",
+          "read": "Các đường cho biết giá đã trả lại bao nhiêu phần của nhịp vừa rồi. Nhiều người theo dõi vùng 38.2% đến 61.8%, còn đóng cửa vượt 100% nghĩa là cả nhịp đã bị xóa.",
+          "limits": "Mặc định, một đỉnh hoặc đáy chỉ được xác nhận sau mười nến nữa, nên các mức hiện muộn và được vẽ lại mỗi khi có đỉnh hoặc đáy mới. Không có bằng chứng giá quay đầu ở các tỷ lệ này nhiều hơn chỗ khác; hãy xem chúng như cây thước, không phải tín hiệu."
+        }
+      },
       "source": "glot 0.3\n\n/// Fibonacci retracement of the latest swing: levels at 23.6%, 38.2%, 50%, 61.8% and 78.6%\n/// between the last confirmed swing high and swing low, redrawn when a new swing forms.\n///\n/// Category: Levels\n/// Level: Advanced\n/// Features: arrays of ratios and lines, for loops, line.new and line.delete\nindicator \"Fibonacci retracement\" (overlay = true)\n\ninput strength = 10 (title = \"Swing bars on each side\", min = 2)\n\nlet ph = ta.pivothigh(high, strength, strength)\nlet pl = ta.pivotlow(low, strength, strength)\n\nvar hiPrice: float? = na\nvar hiBar = 0\nvar loPrice: float? = na\nvar loBar = 0\nvar lines = array<Line>()\nlet ratios = [0.0, 0.236, 0.382, 0.5, 0.618, 0.786, 1.0]\n\nif ph is not na {\n    hiPrice = ph\n    hiBar = bar_index - strength\n}\nif pl is not na {\n    loPrice = pl\n    loBar = bar_index - strength\n}\n\nlet newSwing = ph is not na or pl is not na\nif newSwing and hiPrice is not na and loPrice is not na {\n    for i in 0..array.size(lines) {\n        line.delete(array.get(lines, i))\n    }\n    array.clear(lines)\n    let top = hiPrice ?? high\n    let bottom = loPrice ?? low\n    let upLeg = loBar < hiBar               // the swing went up: retrace down from the high\n    let start = math.min(hiBar, loBar)\n    for i in 0..array.size(ratios) {\n        let ratio = array.get(ratios, i)\n        let level = upLeg ? top - (top - bottom) * ratio : bottom + (top - bottom) * ratio\n        array.push(lines, line.new(start, level, bar_index, level, extend = right, color = color.accent, style = dashed))\n    }\n}\n"
     },
     {
@@ -77,6 +137,18 @@
         "Pivot points",
         "Điểm pivot cổ điển tính từ giá cao, thấp và đóng cửa hôm trước: điểm pivot P cùng ba mức kháng cự và hỗ trợ."
       ],
+      "notes": {
+        "en": {
+          "how": "The pivot P is the average of yesterday's high, low and close. R1 to R3 and S1 to S3 are then measured from P with yesterday's range, so a volatile day spreads the next day's levels wide and a calm day packs them close together.",
+          "read": "Price above P is often read as a stronger day and price below it as a weaker one. The other lines serve as places to plan ahead: where to take part of a profit, or where a stop would sit on the far side of a level.",
+          "limits": "The levels depend on when the day starts. This script uses the daily bars of your data source, so its numbers can differ slightly from a broker that closes its day at another hour."
+        },
+        "vi": {
+          "how": "Điểm pivot P là trung bình của giá cao, thấp và đóng cửa hôm qua. R1 đến R3 và S1 đến S3 được đo từ P theo biên độ hôm qua, nên sau một ngày biến động mạnh các mức giãn rộng, sau một ngày yên ắng chúng nằm sát nhau.",
+          "read": "Giá nằm trên P thường được hiểu là ngày mạnh hơn, nằm dưới P là ngày yếu hơn. Các đường còn lại là chỗ để lên kế hoạch trước: chốt bớt lời ở đâu, hoặc đặt dừng lỗ phía bên kia mức nào.",
+          "limits": "Các mức phụ thuộc vào giờ bắt đầu ngày. Script dùng nến ngày của nguồn dữ liệu bạn chọn, nên con số có thể lệch chút ít so với broker đóng ngày ở giờ khác."
+        }
+      },
       "source": "glot 0.3\n\n/// Classic floor pivot points from the previous day's high, low and close: the pivot P and\n/// three resistance and support levels.\n///   P = (H + L + C) / 3,  R1 = 2P − L,  S1 = 2P − H,  R2 = P + (H − L),  S2 = P − (H − L),\n///   R3 = H + 2 (P − L),  S3 = L − 2 (H − P)\n///\n/// Category: Levels\n/// Level: Beginner\n/// Features: data.series D1, price arithmetic with distances, step lines\nindicator \"Pivot points\" (overlay = true)\n\nlet day = data.series(symbol, D1)\nlet h = day.high\nlet l = day.low\nlet p = l + ((h - l) + (day.close - l)) / 3    // (H + L + C) / 3, written as a level plus distances\nlet range = h - l\n\nplot(h + (p - l) * 2, \"R3\", color = color.down, style = step)\nplot(p + range, \"R2\", color = color.down, style = step)\nplot(p + (p - l), \"R1\", color = color.down, style = step)\nplot(p, \"P\", color = color.neutral, style = step, linewidth = 2)\nplot(p - (h - p), \"S1\", color = color.up, style = step)\nplot(p - range, \"S2\", color = color.up, style = step)\nplot(l - (h - p) * 2, \"S3\", color = color.up, style = step)\n"
     },
     {
@@ -90,6 +162,18 @@
         "Đỉnh và đáy hôm trước",
         "Giá cao, thấp và đóng cửa hôm trước (PDH, PDL, PDC) vẽ thành đường bậc thang, lấy từ nến ngày của cùng mã."
       ],
+      "notes": {
+        "en": {
+          "how": "The script asks for the daily bars of the same symbol and draws the high, low and close of the last day that has finished. Look-ahead is off, so a new value appears only when that day has closed, in a backtest as well as live.",
+          "read": "These are the levels most day traders already have on their chart. A move through yesterday's high shows that price is reaching ground it did not hold the day before; a quick return below it is often called a failed breakout.",
+          "limits": "The lines mark places, not directions. Markets that trade around the clock have no real closing price, so there the previous day's close is only the last price before midnight in your data."
+        },
+        "vi": {
+          "how": "Script lấy nến ngày của cùng mã rồi vẽ giá cao, thấp và đóng cửa của ngày gần nhất đã kết thúc. Script không nhìn trước dữ liệu, nên giá trị mới chỉ xuất hiện khi ngày đó đã đóng, cả trong backtest lẫn khi chạy trực tiếp.",
+          "read": "Đây là những mức mà phần lớn người giao dịch trong ngày đã có sẵn trên biểu đồ. Giá vượt đỉnh hôm qua là đã tới vùng hôm trước chưa giữ được; nếu quay xuống nhanh thì thường gọi là phá vỡ thất bại.",
+          "limits": "Các đường đánh dấu vị trí, không chỉ hướng. Thị trường chạy suốt ngày đêm không có giá đóng cửa thật, nên giá đóng cửa hôm trước ở đó chỉ là giá cuối cùng trước nửa đêm trong dữ liệu của bạn."
+        }
+      },
       "source": "glot 0.3\n\n/// Previous day high, low and close (PDH, PDL, PDC) as step lines, from the daily bars of\n/// the same symbol. With look-ahead off, a daily value appears only once that day has closed.\n///\n/// Category: Levels\n/// Level: Beginner\n/// Features: data.series on a higher timeframe, struct fields .high .low .close\nindicator \"Previous day high and low\" (overlay = true)\n\nlet day = data.series(symbol, D1)   // the last closed daily bar\n\nplot(day.high, \"previous day high\", color = color.up, style = step)\nplot(day.low, \"previous day low\", color = color.down, style = step)\nplot(day.close, \"previous day close\", color = color.neutral, style = step)\n"
     },
     {
@@ -103,6 +187,18 @@
         "Đỉnh và đáy swing",
         "Nến có đỉnh (hoặc đáy) là cực trị so với `strength` nến ở mỗi bên."
       ],
+      "notes": {
+        "en": {
+          "how": "A bar is a swing high when its high is above the highs of the five bars on each side, and a swing low is the mirror image. The label goes on the bar where the swing formed, and a step line carries the level forward until the next one.",
+          "read": "Rising swing highs together with rising swing lows are the plainest definition of an uptrend. The two lines also give natural places for a stop: beyond the last swing rather than at a round distance.",
+          "limits": "A swing is known only five bars after it happened, so the label sits in the past. In a backtest, count from the bar of confirmation. A larger strength gives fewer, more important swings and a longer wait."
+        },
+        "vi": {
+          "how": "Một nến là đỉnh khi giá cao của nó vượt giá cao của năm nến ở mỗi bên, còn đáy thì ngược lại. Nhãn đặt ở đúng nến tạo đỉnh hoặc đáy, và một đường bậc thang kéo mức đó tới lần kế tiếp.",
+          "read": "Đỉnh sau cao hơn cùng đáy sau cao hơn là định nghĩa đơn giản nhất của xu hướng tăng. Hai đường này cũng gợi ý chỗ đặt dừng lỗ tự nhiên: phía ngoài đỉnh hoặc đáy gần nhất thay vì một khoảng cách tròn số.",
+          "limits": "Đỉnh hoặc đáy chỉ được biết sau năm nến, nên nhãn nằm trong quá khứ. Khi backtest, hãy tính từ nến xác nhận. Tăng độ mạnh thì có ít điểm hơn, quan trọng hơn, nhưng phải chờ lâu hơn."
+        }
+      },
       "source": "glot 0.3\n\n/// Swing highs and lows: a bar whose high (or low) is the extreme of `strength` bars on each\n/// side. The latest swing levels are carried forward as lines, and each swing gets a label at\n/// the bar where it formed (it is confirmed `strength` bars later).\n///\n/// Category: Levels\n/// Level: Intermediate\n/// Features: ta.pivothigh, ta.pivotlow, var levels, label.new at an earlier bar\nindicator \"Swing highs and lows\" (overlay = true)\n\ninput strength = 5 (title = \"Bars on each side\", min = 1)\n\nlet ph = ta.pivothigh(high, strength, strength)\nlet pl = ta.pivotlow(low, strength, strength)\n\nvar lastHigh: float? = na\nvar lastLow: float? = na\n\nif ph is not na {\n    lastHigh = ph\n    label.new(bar_index - strength, ph, text = \"H\", style = label_down, color = color.down, size = tiny)\n}\nif pl is not na {\n    lastLow = pl\n    label.new(bar_index - strength, pl, text = \"L\", style = label_up, color = color.up, size = tiny)\n}\n\nplot(lastHigh, \"last swing high\", color = color.down, style = step)\nplot(lastLow, \"last swing low\", color = color.up, style = step)\n"
     },
     {
@@ -116,6 +212,18 @@
         "Awesome Oscillator",
         "Khoảng cách giữa trung bình 5 nến và 34 nến của điểm giữa nến, vẽ thành cột."
       ],
+      "notes": {
+        "en": {
+          "how": "The oscillator is the difference between a 5-bar and a 34-bar simple average of each bar's mid-point, (high + low) / 2. It uses no closing price. The color compares each column with the one before it, not with zero.",
+          "read": "Columns above zero say the last few bars trade higher than the longer average. A change of color shows momentum slowing or picking up, often before the columns cross the zero line.",
+          "limits": "It is built from two moving averages, so it lags as they do. The values are in price units: a reading of 5 means something different on gold than on a currency pair, and levels cannot be copied between markets."
+        },
+        "vi": {
+          "how": "Chỉ báo là hiệu của trung bình đơn giản 5 nến và 34 nến, tính trên điểm giữa mỗi nến, (cao + thấp) / 2. Nó không dùng giá đóng cửa. Màu của cột so với cột ngay trước, không so với mức 0.",
+          "read": "Cột nằm trên 0 nghĩa là vài nến gần đây giao dịch cao hơn trung bình dài. Màu đổi cho thấy động lượng đang chậm lại hoặc tăng lên, thường trước khi cột cắt mức 0.",
+          "limits": "Nó dựng từ hai trung bình động nên cũng trễ như chúng. Giá trị tính theo đơn vị giá: số 5 trên vàng khác hẳn số 5 trên một cặp tiền, nên không thể chép mức từ thị trường này sang thị trường khác."
+        }
+      },
       "source": "glot 0.3\n\n/// Awesome oscillator: the gap between a 5-bar and a 34-bar average of the bar mid-point,\n/// drawn as columns. A column is blue when it is higher than the one before, orange when lower.\n///\n/// Category: Momentum\n/// Level: Beginner\n/// Features: hl2, plot style columns, comparing with the previous bar\nindicator \"Awesome oscillator\"\n\ninput fastLen = 5 (title = \"Fast length\", min = 1)\ninput slowLen = 34 (title = \"Slow length\", min = 2)\n\nlet ao = ta.sma(hl2, fastLen) - ta.sma(hl2, slowLen)\nlet prevAo = ao[1]\n\nplot(ao, \"AO\", color = ao >= prevAo ? color.up : color.down, style = columns)\n"
     },
     {
@@ -129,6 +237,18 @@
         "Commodity Channel Index (CCI)",
         "Giá điển hình cách trung bình của nó bao xa, đo bằng độ lệch tuyệt đối trung bình."
       ],
+      "notes": {
+        "en": {
+          "how": "CCI takes the typical price (high, low and close averaged), subtracts its 20-bar average and divides by the mean absolute deviation times 0.015. The constant was chosen so that most readings fall between −100 and 100.",
+          "read": "There are two opposite ways to use it. Trend followers read a move above 100 as strength worth joining, and range traders wait for the return below 100. Decide which one you are testing before you look at results.",
+          "limits": "CCI has no upper or lower limit, so there is no fixed overbought level. In a quiet market the deviation is small and an ordinary bar can produce an extreme reading."
+        },
+        "vi": {
+          "how": "CCI lấy giá điển hình (trung bình của cao, thấp và đóng cửa), trừ đi trung bình 20 nến của nó, rồi chia cho độ lệch tuyệt đối trung bình nhân 0.015. Hằng số này được chọn để phần lớn giá trị nằm giữa −100 và 100.",
+          "read": "Có hai cách dùng trái ngược nhau. Người theo xu hướng coi việc vượt 100 là sức mạnh đáng đi theo, người giao dịch vùng giá thì chờ nó quay về dưới 100. Hãy chọn cách bạn muốn kiểm tra trước khi xem kết quả.",
+          "limits": "CCI không có giới hạn trên hay dưới, nên không có mức quá mua cố định. Khi thị trường yên ắng, độ lệch nhỏ và một nến bình thường cũng có thể cho giá trị cực đoan."
+        }
+      },
       "source": "glot 0.3\n\n/// Commodity Channel Index (CCI): how far the typical price is from its average, measured in\n/// mean absolute deviations. Readings beyond ±100 mark unusually strong moves.\n///\n/// Category: Momentum\n/// Level: Beginner\n/// Features: hlc3, ta.sma, ta.dev (mean absolute deviation), per-bar colors\nindicator \"Commodity Channel Index\"\n\ninput len = 20 (title = \"Length\", min = 2)\ninput level = 100.0 (title = \"Level\", min = 10)\n\nlet tp = hlc3\nlet cci = (tp - ta.sma(tp, len)) / (ta.dev(tp, len) * 0.015)\n\nplot(cci, \"CCI\", color = cci > level ? color.up : cci < -level ? color.down : color.accent)\nhline(level, \"upper\")\nhline(0.0, \"zero\", linestyle = dotted)\nhline(-level, \"lower\")\n"
     },
     {
@@ -139,6 +259,18 @@
       "name": "MACD",
       "summary": "MACD line, signal line and histogram.",
       "vi": ["MACD", "Đường MACD, đường tín hiệu và biểu đồ cột."],
+      "notes": {
+        "en": {
+          "how": "The MACD line is the 12-bar EMA of the close minus the 26-bar EMA. The signal line is a 9-bar EMA of that difference, and the histogram is the gap between the two lines.",
+          "read": "The line above zero means the fast average is above the slow one. The histogram reacts first: it shrinks while the lines are still moving apart more slowly, then changes sign at the cross.",
+          "limits": "MACD follows price with a delay and gives many crosses in a sideways market. Its values are in price units and cannot be compared between symbols. A filter such as ADX is a common way to skip the flat periods."
+        },
+        "vi": {
+          "how": "Đường MACD là EMA 12 nến của giá đóng cửa trừ EMA 26 nến. Đường tín hiệu là EMA 9 nến của hiệu đó, còn các cột là khoảng cách giữa hai đường.",
+          "read": "Đường MACD trên 0 nghĩa là trung bình nhanh nằm trên trung bình chậm. Các cột phản ứng trước: chúng ngắn lại khi hai đường bắt đầu tiến gần nhau, rồi đổi dấu lúc hai đường cắt nhau.",
+          "limits": "MACD đi sau giá và cho nhiều lần cắt khi thị trường đi ngang. Giá trị tính theo đơn vị giá nên không so được giữa các mã. Nhiều người dùng thêm bộ lọc như ADX để bỏ qua các đoạn đi ngang."
+        }
+      },
       "source": "glot 0.3\n\n/// MACD line, signal line and histogram.\n///\n/// Category: Momentum\n/// Level: Beginner\n/// Features: a struct result (line, signal, hist), per-bar colors\nindicator \"MACD\"\n\ninput fastLen = 12 (min = 1)\ninput slowLen = 26 (min = 2)\ninput signalLen = 9 (min = 1)\n\nlet m = ta.macd(close, fastLen, slowLen, signalLen)\n\nplot(m.line, \"macd\")\nplot(m.signal, \"signal\")\nplot(m.hist, \"histogram\", color = m.hist >= 0 ? color.up : color.down)\n"
     },
     {
@@ -152,6 +284,18 @@
         "Phân kỳ RSI",
         "Giá tạo đáy thấp hơn trong khi RSI tạo đáy cao hơn (tăng), hoặc giá tạo đỉnh cao hơn trong khi RSI tạo đỉnh thấp hơn (giảm)."
       ],
+      "notes": {
+        "en": {
+          "how": "The script looks for pivots in RSI, not in price, and compares each with the previous one no more than 60 bars back. A lower low in price with a higher low in RSI is marked bullish; a higher high in price with a lower high in RSI is marked bearish.",
+          "read": "A divergence says that the latest push was weaker than the one before. It is a reason to look closer at a trend that you already hold, or to wait for price itself to turn.",
+          "limits": "The mark appears five bars after the pivot, on the bar where it becomes known, so the chart does not flatter the signal. Strong trends can print several divergences in a row before they end."
+        },
+        "vi": {
+          "how": "Script tìm đỉnh và đáy trên RSI, không phải trên giá, rồi so mỗi điểm với điểm trước đó cách không quá 60 nến. Giá tạo đáy thấp hơn mà RSI tạo đáy cao hơn thì đánh dấu phân kỳ tăng; giá tạo đỉnh cao hơn mà RSI tạo đỉnh thấp hơn thì đánh dấu phân kỳ giảm.",
+          "read": "Phân kỳ cho biết nhịp đẩy cuối yếu hơn nhịp trước. Đó là lý do để xem kỹ lại xu hướng bạn đang giữ, hoặc để chờ chính giá quay đầu.",
+          "limits": "Dấu hiện sau đỉnh hoặc đáy năm nến, đúng ở nến mà tín hiệu mới được biết, nên biểu đồ không tô đẹp tín hiệu. Xu hướng mạnh có thể cho vài phân kỳ liên tiếp trước khi kết thúc."
+        }
+      },
       "source": "glot 0.3\n\n/// Regular RSI divergence: price makes a lower low while RSI makes a higher low (bullish), or\n/// price makes a higher high while RSI makes a lower high (bearish). Swings are RSI pivots,\n/// so a divergence is only known `lookback` bars after the swing; marks appear at that bar.\n///\n/// Category: Momentum\n/// Level: Advanced\n/// Features: ta.pivotlow and ta.pivothigh on an indicator, var memory of the last swing, labels\nindicator \"RSI divergence\"\n\ninput rsiLen = 14 (title = \"RSI length\", min = 2)\ninput lookback = 5 (title = \"Pivot bars on each side\", min = 1)\ninput maxGap = 60 (title = \"Most bars between two swings\", min = 5)\n\nlet r = ta.rsi(close, rsiLen)\nlet pl = ta.pivotlow(r, lookback, lookback)\nlet ph = ta.pivothigh(r, lookback, lookback)\nlet swingLow = low[lookback]     // price at the bar of the RSI pivot\nlet swingHigh = high[lookback]\n\nvar lastLowRsi: float? = na\nvar lastLowPrice: float? = na\nvar lastLowBar = 0\nvar lastHighRsi: float? = na\nvar lastHighPrice: float? = na\nvar lastHighBar = 0\n\nmut bull = false\nmut bear = false\nif pl is not na {\n    let close_enough = bar_index - lastLowBar <= maxGap\n    bull = close_enough and swingLow < (lastLowPrice ?? swingLow) and pl > (lastLowRsi ?? 100)\n    lastLowRsi = pl\n    lastLowPrice = swingLow\n    lastLowBar = bar_index\n}\nif ph is not na {\n    let close_enough = bar_index - lastHighBar <= maxGap\n    bear = close_enough and swingHigh > (lastHighPrice ?? swingHigh) and ph < (lastHighRsi ?? 0)\n    lastHighRsi = ph\n    lastHighPrice = swingHigh\n    lastHighBar = bar_index\n}\n\nplot(r, \"RSI\", color = color.accent)\nhline(70.0, \"overbought\")\nhline(30.0, \"oversold\")\nplotshape(bull, title = \"bullish divergence\", shape = triangle_up, at = bottom, color = color.up)\nplotshape(bear, title = \"bearish divergence\", shape = triangle_down, at = top, color = color.down)\n"
     },
     {
@@ -165,6 +309,18 @@
         "RSI và các mức",
         "Chỉ số sức mạnh tương đối RSI với mức quá mua và quá bán, trong ô riêng."
       ],
+      "notes": {
+        "en": {
+          "how": "RSI compares the average gain with the average loss over the last 14 bars and scales the result from 0 to 100. The script draws it with two adjustable levels and a circle on each bar where RSI falls through the lower one.",
+          "read": "A value of 70 means that recent gains clearly outweigh recent losses. It does not mean that price must fall. In an uptrend RSI often stays between 40 and 80, and in a downtrend between 20 and 60.",
+          "limits": "A shorter length swings more and reaches the levels more often. Test the length and the levels together, because changing one changes what the other means."
+        },
+        "vi": {
+          "how": "RSI so mức tăng trung bình với mức giảm trung bình của 14 nến gần nhất rồi quy về thang 0 đến 100. Script vẽ RSI cùng hai mức chỉnh được, và một chấm tròn ở mỗi nến mà RSI rơi xuống dưới mức thấp.",
+          "read": "Mức 70 nghĩa là gần đây phần tăng vượt xa phần giảm. Nó không có nghĩa giá phải giảm. Trong xu hướng tăng, RSI thường ở khoảng 40 đến 80; trong xu hướng giảm, khoảng 20 đến 60.",
+          "limits": "Độ dài ngắn hơn thì RSI dao động mạnh hơn và chạm các mức thường hơn. Hãy thử độ dài và các mức cùng lúc, vì đổi cái này sẽ đổi ý nghĩa của cái kia."
+        }
+      },
       "source": "glot 0.3\n\n/// Relative Strength Index with overbought and oversold levels, in its own pane.\n///\n/// Category: Momentum\n/// Level: Beginner\n/// Features: separate pane, levels as inputs, plotshape\nindicator \"RSI levels\"\n\ninput len = 14 (title = \"Length\", min = 2)\ninput upper = 70.0 (title = \"Overbought\", min = 50, max = 100)\ninput lower = 30.0 (title = \"Oversold\", min = 0, max = 50)\n\nlet r = ta.rsi(close, len)\n\nplot(r, \"rsi\")\nplot(upper, \"overbought\")\nplot(lower, \"oversold\")\nplotshape(r crosses_under lower, title = \"enters oversold\", shape = circle, at = bottom)\n"
     },
     {
@@ -175,6 +331,18 @@
       "name": "Stochastic RSI",
       "summary": "The stochastic formula applied to RSI instead of price.",
       "vi": ["Stochastic RSI", "Công thức stochastic áp dụng cho RSI thay vì cho giá."],
+      "notes": {
+        "en": {
+          "how": "The script first computes RSI, then asks where that RSI sits between its own highest and lowest value of the last 14 bars. The result runs from 0 to 100. %K is a 3-bar average of it and %D a 3-bar average of %K.",
+          "read": "It reaches its extremes far more often than RSI, which makes it useful for timing inside a trend that you have found by other means. A cross of %K and %D below 20 or above 80 is the usual thing to watch.",
+          "limits": "A reading of 100 says only that RSI is at its recent high, even if RSI itself is at 52. If RSI has not moved at all in the window the formula divides by zero, and the script shows a gap instead of a number."
+        },
+        "vi": {
+          "how": "Script tính RSI trước, rồi xem RSI đó nằm ở đâu giữa giá trị cao nhất và thấp nhất của chính nó trong 14 nến gần nhất. Kết quả chạy từ 0 đến 100. %K là trung bình 3 nến của kết quả đó, %D là trung bình 3 nến của %K.",
+          "read": "Nó chạm vùng cực đoan thường hơn RSI nhiều, nên hợp để chọn thời điểm trong một xu hướng mà bạn đã xác định bằng cách khác. Người dùng thường theo dõi lúc %K và %D cắt nhau dưới 20 hoặc trên 80.",
+          "limits": "Mức 100 chỉ nói RSI đang ở đỉnh gần đây của nó, kể cả khi RSI chỉ là 52. Nếu RSI đứng yên suốt cả cửa sổ, công thức sẽ chia cho 0, và script để trống thay vì vẽ một con số."
+        }
+      },
       "source": "glot 0.3\n\n/// Stochastic RSI: the stochastic formula applied to RSI instead of price. It shows where RSI\n/// sits inside its own recent range, so it moves faster than RSI.\n///\n/// Category: Momentum\n/// Level: Intermediate\n/// Features: chaining indicators (ta.highest of a computed series), smoothing with ta.sma\nindicator \"Stochastic RSI\"\n\ninput rsiLen = 14 (title = \"RSI length\", min = 2)\ninput stochLen = 14 (title = \"Stochastic length\", min = 1)\ninput kSmooth = 3 (title = \"%K smoothing\", min = 1)\ninput dLen = 3 (title = \"%D length\", min = 1)\n\nlet r = ta.rsi(close, rsiLen)\nlet hh = ta.highest(r, stochLen)\nlet ll = ta.lowest(r, stochLen)\nlet k = ta.sma((r - ll) / (hh - ll) * 100, kSmooth)\nlet d = ta.sma(k, dLen)\n\nplot(k, \"%K\", color = color.up)\nplot(d, \"%D\", color = color.down)\nhline(80.0, \"upper\")\nhline(20.0, \"lower\")\n"
     },
     {
@@ -188,6 +356,18 @@
         "Stochastic",
         "Giá đóng cửa nằm ở đâu trong biên độ cao thấp của N nến gần nhất, từ 0 (tại đáy) tới 100 (tại đỉnh)."
       ],
+      "notes": {
+        "en": {
+          "how": "%K places the close inside the range of the last 14 bars: 100 at the highest high, 0 at the lowest low. The raw value is smoothed over three bars, and %D is a further 3-bar average that acts as a signal line.",
+          "read": "In a range, readings above 80 or below 20 show price near an edge, and the cross of %K back over %D shows it leaving. In a trend the line can stay near one edge for a long time.",
+          "limits": "Closing near the high of the range is what strong trends do, so selling every reading above 80 fails exactly when a market is moving. When all bars in the window have the same price the script shows a gap."
+        },
+        "vi": {
+          "how": "%K cho biết giá đóng cửa nằm ở đâu trong biên độ 14 nến gần nhất: 100 là tại đỉnh cao nhất, 0 là tại đáy thấp nhất. Giá trị thô được làm mượt qua ba nến, và %D là trung bình 3 nến nữa, dùng làm đường tín hiệu.",
+          "read": "Khi giá đi trong vùng, mức trên 80 hoặc dưới 20 cho thấy giá gần mép vùng, và %K cắt ngược qua %D cho thấy giá đang rời mép. Khi có xu hướng, đường này có thể nằm sát một mép rất lâu.",
+          "limits": "Đóng cửa gần đỉnh vùng chính là điều xu hướng mạnh hay làm, nên cứ thấy trên 80 là bán sẽ sai đúng lúc thị trường đang chạy. Khi mọi nến trong cửa sổ có cùng giá, script để trống."
+        }
+      },
       "source": "glot 0.3\n\n/// Stochastic oscillator: where the close sits inside the high-low range of the last N bars,\n/// from 0 (at the low) to 100 (at the high). %K is smoothed, %D is the average of %K.\n///\n/// Category: Momentum\n/// Level: Beginner\n/// Features: ta.highest, ta.lowest, division that gives na on a flat range, fill between hlines\nindicator \"Stochastic\"\n\ninput kLen = 14 (title = \"%K length\", min = 1)\ninput kSmooth = 3 (title = \"%K smoothing\", min = 1)\ninput dLen = 3 (title = \"%D length\", min = 1)\ninput upper = 80.0 (title = \"Overbought\", min = 50, max = 100)\ninput lower = 20.0 (title = \"Oversold\", min = 0, max = 50)\n\nlet hh = ta.highest(high, kLen)\nlet ll = ta.lowest(low, kLen)\nlet rawK = (close - ll) / (hh - ll) * 100     // na when the range is flat\nlet k = ta.sma(rawK, kSmooth)\nlet d = ta.sma(k, dLen)\n\nplot(k, \"%K\", color = color.up)\nplot(d, \"%D\", color = color.down)\nlet ob = hline(upper, \"overbought\")\nlet os = hline(lower, \"oversold\")\nfill(ob, os, color = color.with_alpha(color.accent, 0.06))\n"
     },
     {
@@ -201,6 +381,18 @@
         "True Strength Index (TSI)",
         "Thay đổi giá làm mượt hai lần bằng trung bình hàm mũ, chia cho giá trị tuyệt đối của nó cũng làm mượt như vậy."
       ],
+      "notes": {
+        "en": {
+          "how": "The index smooths the bar-to-bar price change twice, with a 25-bar and then a 13-bar EMA, and divides by the same smoothing of its absolute value. What remains is the direction of the change without its size, between −100 and 100.",
+          "read": "Above zero, gains have outweighed losses over the smoothing period. The cross of the signal line comes earlier than the zero cross and gives more false starts.",
+          "limits": "Double smoothing makes a calm line but adds delay. The first values rest on few bars, so leave out the start of the chart when you judge it."
+        },
+        "vi": {
+          "how": "Chỉ báo làm mượt thay đổi giá giữa các nến hai lần, bằng EMA 25 nến rồi EMA 13 nến, và chia cho giá trị tuyệt đối của thay đổi đó được làm mượt y như vậy. Phần còn lại là hướng của thay đổi, bỏ đi độ lớn, trong khoảng −100 đến 100.",
+          "read": "Trên 0 nghĩa là phần tăng đã vượt phần giảm trong giai đoạn làm mượt. Lần cắt đường tín hiệu đến sớm hơn lần cắt mức 0, nhưng cũng báo sai nhiều hơn.",
+          "limits": "Làm mượt hai lần cho đường êm nhưng trễ thêm. Các giá trị đầu dựa trên ít nến, nên hãy bỏ phần đầu biểu đồ khi đánh giá."
+        }
+      },
       "source": "glot 0.3\n\n/// True strength index (TSI): price change smoothed twice by exponential averages, divided by\n/// the same smoothing of its absolute value. Ranges from −100 to 100 with a signal line.\n///\n/// Category: Momentum\n/// Level: Intermediate\n/// Features: double smoothing with ta.ema, a user function with a series parameter\nindicator \"True strength index\"\n\ninput longLen = 25 (title = \"Long length\", min = 1)\ninput shortLen = 13 (title = \"Short length\", min = 1)\ninput signalLen = 13 (title = \"Signal length\", min = 1)\n\nfn double_ema(src: series<float>, a: int, b: int) -> series<float> {\n    ta.ema(ta.ema(src, a), b)\n}\n\nlet change = ta.change(close)\nlet tsi = double_ema(change, longLen, shortLen) / double_ema(math.abs(change), longLen, shortLen) * 100\nlet signal = ta.ema(tsi, signalLen)\n\nplot(tsi, \"TSI\", color = color.up)\nplot(signal, \"signal\", color = color.down)\nhline(0.0, \"zero\", linestyle = dotted)\n"
     },
     {
@@ -214,6 +406,18 @@
         "Williams %R",
         "Giá đóng cửa so với đỉnh cao nhất của N nến gần nhất, từ 0 (tại đỉnh) tới −100 (tại đáy)."
       ],
+      "notes": {
+        "en": {
+          "how": "%R measures how far the close is below the highest high of the last 14 bars, as a percent of the range, on a scale from 0 down to −100. It is the raw stochastic turned upside down, without smoothing.",
+          "read": "Readings above −20 mean a close near the top of the range and readings below −80 a close near the bottom. As nothing is smoothed, it reacts on the same bar.",
+          "limits": "The quick reaction also makes it noisy. Overbought describes where price is, not where it goes next, and in a trend the line can touch −20 again and again."
+        },
+        "vi": {
+          "how": "%R đo giá đóng cửa nằm dưới đỉnh cao nhất của 14 nến gần nhất bao xa, tính theo phần trăm biên độ, trên thang từ 0 xuống −100. Nó là stochastic thô lật ngược, không làm mượt.",
+          "read": "Trên −20 nghĩa là đóng cửa gần đỉnh biên độ, dưới −80 là gần đáy. Vì không làm mượt, nó phản ứng ngay trên cùng nến.",
+          "limits": "Phản ứng nhanh cũng làm nó nhiễu. Quá mua chỉ nói giá đang ở đâu, không nói giá sẽ đi đâu, và trong xu hướng đường này có thể chạm −20 hết lần này đến lần khác."
+        }
+      },
       "source": "glot 0.3\n\n/// Williams %R: the close relative to the highest high of the last N bars, from 0 (at the\n/// high) to −100 (at the low). A mirror image of the fast stochastic.\n///\n/// Category: Momentum\n/// Level: Beginner\n/// Features: ta.highest, ta.lowest, hline with a fill\nindicator \"Williams %R\"\n\ninput len = 14 (title = \"Length\", min = 1)\n\nlet hh = ta.highest(high, len)\nlet ll = ta.lowest(low, len)\nlet wpr = (hh - close) / (hh - ll) * -100\n\nplot(wpr, \"%R\", color = color.accent)\nlet top = hline(-20.0, \"overbought\")\nlet bottom = hline(-80.0, \"oversold\")\nfill(top, bottom, color = color.with_alpha(color.accent, 0.06))\n"
     },
     {
@@ -224,6 +428,18 @@
       "name": "Higher-timeframe trend",
       "summary": "An EMA computed on 1-hour and on 4-hour bars, shown on the chart.",
       "vi": ["Xu hướng khung lớn", "EMA tính trên nến 1 giờ và 4 giờ, hiện trên biểu đồ."],
+      "notes": {
+        "en": {
+          "how": "The script computes a 50-bar EMA on 1-hour bars and another on 4-hour bars, and draws both on your chart as steps. A bar is blue when it closes above both, orange when it closes below both, and keeps its own color when they disagree.",
+          "read": "Use it as a filter: look for longs only among blue bars and shorts only among orange ones. The uncolored stretches are the ones where the two timeframes argue, and many traders simply stay out.",
+          "limits": "Only closed 1-hour and 4-hour bars are used, so the steps never change afterwards. The price of that honesty is a delay of up to four hours on the slower line."
+        },
+        "vi": {
+          "how": "Script tính EMA 50 nến trên nến 1 giờ và một EMA nữa trên nến 4 giờ, rồi vẽ cả hai lên biểu đồ thành bậc thang. Nến màu xanh dương khi đóng cửa trên cả hai đường, màu cam khi đóng cửa dưới cả hai, và giữ màu gốc khi hai đường không đồng ý.",
+          "read": "Hãy dùng như bộ lọc: chỉ tìm lệnh mua giữa các nến xanh và lệnh bán giữa các nến cam. Đoạn không tô màu là lúc hai khung trái ý nhau, và nhiều người chọn đứng ngoài.",
+          "limits": "Chỉ nến 1 giờ và 4 giờ đã đóng mới được dùng, nên các bậc thang không bao giờ đổi về sau. Đổi lại, đường chậm có thể trễ tới bốn giờ."
+        }
+      },
       "source": "glot 0.3\n\n/// Higher-timeframe trend filter: an EMA computed on 1-hour and on 4-hour bars, shown on the\n/// chart. Bars are colored only when the close is on the same side of both averages.\n///\n/// Category: Multi-timeframe\n/// Level: Intermediate\n/// Features: data.series for two timeframes, ta.ema stepping on higher-timeframe bars, barcolor\nindicator \"Higher-timeframe trend\" (overlay = true)\n\ninput len = 50 (title = \"EMA length\", min = 1)\n\nlet h1 = data.series(symbol, H1)      // closed 1-hour bars only (look-ahead off)\nlet h4 = data.series(symbol, H4)\nlet emaH1 = ta.ema(h1.close, len)\nlet emaH4 = ta.ema(h4.close, len)\n\nlet bullish = close > emaH1 and close > emaH4\nlet bearish = close < emaH1 and close < emaH4\n\nplot(emaH1, \"EMA 1h\", color = color.accent, style = step)\nplot(emaH4, \"EMA 4h\", color = color.neutral, style = step, linewidth = 2)\nbarcolor(bullish ? color.up : bearish ? color.down : na)\n"
     },
     {
@@ -237,6 +453,18 @@
         "RSI đa khung thời gian",
         "RSI của ba khung trong một ô: khung biểu đồ, 1 giờ và 4 giờ."
       ],
+      "notes": {
+        "en": {
+          "how": "Three RSI lines of the same length share one pane: the chart's own bars, 1-hour bars and 4-hour bars. The background turns blue when all three are above 50 and orange when all three are below.",
+          "read": "The tinted areas show where momentum agrees across timeframes. The chart line dipping under 50 while the other two stay above it is a typical picture of a pullback inside a larger move.",
+          "limits": "The slower lines move in steps because they wait for their bars to close. On a chart of one hour or more the lines partly repeat each other, so the script is most useful on 5- to 30-minute charts."
+        },
+        "vi": {
+          "how": "Ba đường RSI cùng độ dài nằm chung một ô: theo nến của biểu đồ, nến 1 giờ và nến 4 giờ. Nền chuyển xanh dương khi cả ba trên 50 và cam khi cả ba dưới 50.",
+          "read": "Vùng tô màu là nơi động lượng của các khung đồng thuận. Đường của biểu đồ tụt xuống dưới 50 trong khi hai đường kia vẫn ở trên là hình ảnh thường gặp của một nhịp điều chỉnh trong xu hướng lớn hơn.",
+          "limits": "Các đường chậm đi theo bậc vì phải chờ nến của chúng đóng. Trên biểu đồ từ 1 giờ trở lên, các đường lặp lại nhau một phần, nên script hữu ích nhất ở khung 5 đến 30 phút."
+        }
+      },
       "source": "glot 0.3\n\n/// RSI on three timeframes in one pane: the chart, 1 hour and 4 hours. When all three agree\n/// above or below 50, the momentum lines up across timeframes.\n///\n/// Category: Multi-timeframe\n/// Level: Intermediate\n/// Features: data.series, ta.rsi on higher-timeframe closes, bgcolor\nindicator \"Multi-timeframe RSI\"\n\ninput len = 14 (title = \"RSI length\", min = 2)\n\nlet h1 = data.series(symbol, H1)\nlet h4 = data.series(symbol, H4)\nlet rChart = ta.rsi(close, len)\nlet rH1 = ta.rsi(h1.close, len)\nlet rH4 = ta.rsi(h4.close, len)\n\nlet allUp = rChart > 50 and rH1 > 50 and rH4 > 50\nlet allDown = rChart < 50 and rH1 < 50 and rH4 < 50\n\nplot(rChart, \"RSI chart\", color = color.accent)\nplot(rH1, \"RSI 1h\", color = color.up, style = step)\nplot(rH4, \"RSI 4h\", color = color.down, style = step)\nhline(50.0, \"middle\", linestyle = dotted)\nbgcolor(allUp ? color.with_alpha(color.up, 0.08) : allDown ? color.with_alpha(color.down, 0.08) : na)\n"
     },
     {
@@ -250,6 +478,18 @@
         "Biên độ mở phiên",
         "Đỉnh và đáy của những nến đầu sau giờ UTC bạn chọn, kéo dài hết ngày, có đánh dấu nơi giá đóng cửa phá ra lần đầu."
       ],
+      "notes": {
+        "en": {
+          "how": "From 07:00 UTC the script collects the high and low of the first four bars. When the range is complete it draws both edges for the rest of the day and marks only the first close above and the first close below.",
+          "read": "On a 15-minute chart the default range is the first hour of the European morning. Move the start hour to the market that you trade, for example 13 or 14 UTC for US shares, depending on the season.",
+          "limits": "Hours are in UTC and do not follow daylight saving. The first break is often a false one, so look at how many days break both edges before you build a rule on it."
+        },
+        "vi": {
+          "how": "Từ 07:00 UTC, script gom đỉnh và đáy của bốn nến đầu tiên. Khi vùng đã đủ nến, nó vẽ hai mép cho tới hết ngày và chỉ đánh dấu lần đóng cửa đầu tiên phía trên và lần đầu tiên phía dưới.",
+          "read": "Trên biểu đồ 15 phút, vùng mặc định là giờ đầu tiên của buổi sáng châu Âu. Hãy dời giờ bắt đầu theo thị trường bạn giao dịch, ví dụ 13 hoặc 14 giờ UTC cho cổ phiếu Mỹ, tùy mùa.",
+          "limits": "Giờ tính theo UTC và không theo giờ mùa hè. Lần phá vỡ đầu thường là giả, nên hãy đếm xem bao nhiêu ngày giá phá cả hai mép trước khi dựng quy tắc từ nó."
+        }
+      },
       "source": "glot 0.3\n\n/// Opening range: the high and low of the first bars after a chosen UTC hour, carried\n/// through the rest of the day, with marks where the close first breaks out of it.\n///\n/// Category: Sessions\n/// Level: Intermediate\n/// Features: counting bars with var, resetting state at a time of day, step plots\nindicator \"Opening range\" (overlay = true)\n\ninput startHour = 7 (title = \"Range start hour (UTC)\", min = 0, max = 23)\ninput rangeBars = 4 (title = \"Bars in the range\", min = 1)\n\nlet starts = time.hour(time) == startHour and time.minute(time) == 0\n\nvar count = 0\nvar rangeHigh: float? = na\nvar rangeLow: float? = na\nvar brokeUp = false\nvar brokeDown = false\n\nif starts {\n    count = 1\n    rangeHigh = high\n    rangeLow = low\n    brokeUp = false\n    brokeDown = false\n} else if count > 0 and count < rangeBars {\n    count += 1\n    rangeHigh = math.max(rangeHigh ?? high, high)\n    rangeLow = math.min(rangeLow ?? low, low)\n}\n\nlet ready = count >= rangeBars and not starts\nlet upBreak = ready and not brokeUp and close > (rangeHigh ?? close)\nlet downBreak = ready and not brokeDown and close < (rangeLow ?? close)\nif upBreak { brokeUp = true }\nif downBreak { brokeDown = true }\n\nplot(ready ? rangeHigh : na, \"range high\", color = color.up, style = step, join = false)\nplot(ready ? rangeLow : na, \"range low\", color = color.down, style = step, join = false)\nplotshape(upBreak, title = \"break up\", shape = triangle_up, at = below_bar, color = color.up)\nplotshape(downBreak, title = \"break down\", shape = triangle_down, at = above_bar, color = color.down)\n"
     },
     {
@@ -263,6 +503,18 @@
         "Khung các phiên",
         "Vẽ khung quanh phiên Á, London và New York, cao thấp theo đỉnh đáy của phiên khi nó hình thành."
       ],
+      "notes": {
+        "en": {
+          "how": "Each session is a window of UTC hours. While a session runs, its box grows to hold every new high and low, and when it ends the box stays on the chart. The default hours let London overlap with the end of Asia and with the start of New York.",
+          "read": "The boxes make it easy to compare sessions: a narrow Asian box followed by a wide London box, or a New York session that never leaves the London range.",
+          "limits": "The hours are fixed, so shift them by one when your market changes to or from daylight saving time. The windows are round numbers for study, not the official hours of an exchange."
+        },
+        "vi": {
+          "how": "Mỗi phiên là một khung giờ UTC. Khi phiên đang chạy, hộp của nó mở rộng để chứa mọi đỉnh và đáy mới; khi phiên hết, hộp ở lại trên biểu đồ. Giờ mặc định cho phiên London chồng lên cuối phiên Á và đầu phiên New York.",
+          "read": "Các hộp giúp so sánh phiên dễ dàng: hộp phiên Á hẹp rồi đến hộp London rộng, hoặc phiên New York không ra khỏi vùng của London.",
+          "limits": "Giờ được đặt cố định, nên hãy dời một giờ khi thị trường của bạn đổi giờ mùa hè. Các khung giờ là số tròn để học, không phải giờ chính thức của sàn nào."
+        }
+      },
       "source": "glot 0.3\n\n/// Boxes around the Asian, London and New York sessions, each spanning that session's high\n/// and low as it builds. Hours are in UTC and fixed: adjust them by hand for daylight saving.\n///\n/// Category: Sessions\n/// Level: Intermediate\n/// Features: time.hour, a stateless helper function, box.new and box setters on kept handles\nindicator \"Session boxes\" (overlay = true)\n\ninput asiaStart = 0 (title = \"Asia start hour (UTC)\", min = 0, max = 23, group = \"Asia\")\ninput asiaEnd = 8 (title = \"Asia end hour (UTC)\", min = 0, max = 23, group = \"Asia\")\ninput londonStart = 7 (title = \"London start hour (UTC)\", min = 0, max = 23, group = \"London\")\ninput londonEnd = 16 (title = \"London end hour (UTC)\", min = 0, max = 23, group = \"London\")\ninput nyStart = 13 (title = \"New York start hour (UTC)\", min = 0, max = 23, group = \"New York\")\ninput nyEnd = 21 (title = \"New York end hour (UTC)\", min = 0, max = 23, group = \"New York\")\n\n/// True when hour `h` is inside [start, stop); handles windows that cross midnight.\nfn in_window(h: int, start: int, stop: int) -> bool {\n    start <= stop ? h >= start and h < stop : h >= start or h < stop\n}\n\nlet h = time.hour(time)\nlet inAsia = in_window(h, asiaStart, asiaEnd)\nlet inLondon = in_window(h, londonStart, londonEnd)\nlet inNy = in_window(h, nyStart, nyEnd)\nlet wasAsia = inAsia[1]\nlet wasLondon = inLondon[1]\nlet wasNy = inNy[1]\n\nvar asiaBox: Box? = na\nvar asiaStartBar = 0\nvar asiaHigh = high\nvar asiaLow = low\nif inAsia and not wasAsia {\n    asiaStartBar = bar_index\n    asiaHigh = high\n    asiaLow = low\n    asiaBox = box.new(bar_index, high, bar_index, low, border_color = color.neutral, bgcolor = color.with_alpha(color.neutral, 0.10), text = \"Asia\")\n} else if inAsia {\n    asiaHigh = math.max(asiaHigh, high)\n    asiaLow = math.min(asiaLow, low)\n    box.set_lefttop(asiaBox, asiaStartBar, asiaHigh)\n    box.set_rightbottom(asiaBox, bar_index, asiaLow)\n}\n\nvar londonBox: Box? = na\nvar londonStartBar = 0\nvar londonHigh = high\nvar londonLow = low\nif inLondon and not wasLondon {\n    londonStartBar = bar_index\n    londonHigh = high\n    londonLow = low\n    londonBox = box.new(bar_index, high, bar_index, low, border_color = color.up, bgcolor = color.with_alpha(color.up, 0.08), text = \"London\")\n} else if inLondon {\n    londonHigh = math.max(londonHigh, high)\n    londonLow = math.min(londonLow, low)\n    box.set_lefttop(londonBox, londonStartBar, londonHigh)\n    box.set_rightbottom(londonBox, bar_index, londonLow)\n}\n\nvar nyBox: Box? = na\nvar nyStartBar = 0\nvar nyHigh = high\nvar nyLow = low\nif inNy and not wasNy {\n    nyStartBar = bar_index\n    nyHigh = high\n    nyLow = low\n    nyBox = box.new(bar_index, high, bar_index, low, border_color = color.down, bgcolor = color.with_alpha(color.down, 0.08), text = \"New York\")\n} else if inNy {\n    nyHigh = math.max(nyHigh, high)\n    nyLow = math.min(nyLow, low)\n    box.set_lefttop(nyBox, nyStartBar, nyHigh)\n    box.set_rightbottom(nyBox, bar_index, nyLow)\n}\n"
     },
     {
@@ -276,6 +528,18 @@
         "Lọc giờ giao dịch",
         "Tô nền các nến nằm trong khung giờ địa phương bạn chọn, đúng phép kiểm tra mà chiến lược dùng để chỉ giao dịch trong phiên của nó."
       ],
+      "notes": {
+        "en": {
+          "how": "The script converts the time of each bar to the zone you name and shades the bars from 14:00 up to, but not including, 23:00 local time. It draws nothing else.",
+          "read": "Its value is the one line that computes \"inside\". Copy that line into a strategy and add it to the entry condition, and the strategy trades only in those hours. The shading lets you check the window by eye first.",
+          "limits": "A fixed offset such as UTC+7 never changes with the season, which suits Vietnam but not New York or London. The simple comparison also does not handle a window that crosses midnight; the session boxes example shows how to do that."
+        },
+        "vi": {
+          "how": "Script đổi thời gian của mỗi nến sang múi giờ bạn ghi, rồi tô nền các nến từ 14:00 đến trước 23:00 giờ địa phương. Nó không vẽ gì khác.",
+          "read": "Giá trị của script nằm ở đúng dòng tính \"inside\". Chép dòng đó vào một chiến lược và thêm vào điều kiện vào lệnh, chiến lược sẽ chỉ giao dịch trong khung giờ ấy. Phần tô nền giúp bạn kiểm tra khung giờ bằng mắt trước.",
+          "limits": "Độ lệch cố định như UTC+7 không đổi theo mùa, hợp với Việt Nam nhưng không hợp với New York hay London. Phép so sánh đơn giản này cũng không xử lý được khung giờ vắt qua nửa đêm; ví dụ hộp phiên giao dịch cho thấy cách làm."
+        }
+      },
       "source": "glot 0.3\n\n/// A trading-hours filter: shades the bars inside a window of local hours in a chosen time\n/// zone, the same check a strategy uses to trade only in its session. Write the zone as a\n/// fixed offset such as \"UTC+7\".\n///\n/// Category: Sessions\n/// Level: Beginner\n/// Features: time.hour with a time zone, a string input, bgcolor\nindicator \"Trading hours filter\" (overlay = true)\n\ninput tz = \"UTC+7\" (title = \"Time zone\")\ninput fromHour = 14 (title = \"From hour (local)\", min = 0, max = 23)\ninput toHour = 23 (title = \"To hour (local)\", min = 0, max = 24)\n\nlet localHour = time.hour(time, tz)\nlet inside = localHour >= fromHour and localHour < toHour\n\nbgcolor(inside ? color.with_alpha(color.accent, 0.08) : na)\n"
     },
     {
@@ -289,6 +553,18 @@
         "Mẫu nến",
         "Nến nhấn chìm (thân nến phủ thân nến trước), pin bar (râu dài ít nhất gấp đôi thân) và inside bar (biên độ nằm trong nến trước)."
       ],
+      "notes": {
+        "en": {
+          "how": "The script tests each bar against the one before it. An engulfing bar has a body that covers the previous body in the other direction, a pin bar has one wick at least twice its body, and an inside bar stays within the previous high and low.",
+          "read": "The mark shows which bar completed a pattern, not what to do. A pin bar at a level that you had already marked says more than the same bar in the middle of a range.",
+          "limits": "Patterns this simple appear all the time, and most of them lead nowhere. On a chart that trades around the clock an engulfing bar is easier to form than on a market with overnight gaps, so results do not carry over between the two."
+        },
+        "vi": {
+          "how": "Script so mỗi nến với nến ngay trước. Nến nhấn chìm có thân phủ hết thân nến trước theo chiều ngược lại, pin bar có một bóng dài ít nhất gấp đôi thân, còn inside bar nằm gọn trong đỉnh và đáy của nến trước.",
+          "read": "Dấu cho biết nến nào hoàn thành mẫu hình, không bảo bạn phải làm gì. Một pin bar ở mức giá bạn đã đánh dấu từ trước nói lên nhiều hơn cùng nến đó ở giữa vùng giá.",
+          "limits": "Mẫu hình đơn giản như vậy xuất hiện liên tục và phần lớn không dẫn tới đâu. Ở thị trường chạy suốt ngày đêm, nến nhấn chìm dễ hình thành hơn ở thị trường có khoảng trống giá qua đêm, nên kết quả không mang từ nơi này sang nơi kia được."
+        }
+      },
       "source": "glot 0.3\n\n/// Three common candlestick patterns: engulfing (a body that covers the previous body),\n/// pin bars (a long wick at least twice the body) and inside bars (a range inside the\n/// previous range). Shapes mark the bar that completes each pattern.\n///\n/// Category: Structure\n/// Level: Beginner\n/// Features: candle anatomy (body, wicks), bool series, plotshape with text\nindicator \"Candlestick patterns\" (overlay = true)\n\ninput wickRatio = 2.0 (title = \"Pin bar: wick ÷ body\", min = 1)\n\nlet prevOpen = open[1]\nlet prevClose = close[1]\nlet prevHigh = high[1]\nlet prevLow = low[1]\nlet body = math.abs(close - open)\nlet upperWick = high - math.max(open, close)\nlet lowerWick = math.min(open, close) - low\n\nlet bullEngulf = close > open and prevClose < prevOpen and close >= prevOpen and open <= prevClose\nlet bearEngulf = close < open and prevClose > prevOpen and close <= prevOpen and open >= prevClose\nlet bullPin = lowerWick >= body * wickRatio and upperWick < body\nlet bearPin = upperWick >= body * wickRatio and lowerWick < body\nlet inside = high < prevHigh and low > prevLow\n\nplotshape(bullEngulf, title = \"bullish engulfing\", shape = label_up, at = below_bar, color = color.up, text = \"E\", size = tiny)\nplotshape(bearEngulf, title = \"bearish engulfing\", shape = label_down, at = above_bar, color = color.down, text = \"E\", size = tiny)\nplotshape(bullPin, title = \"bullish pin bar\", shape = triangle_up, at = below_bar, color = color.up, size = tiny)\nplotshape(bearPin, title = \"bearish pin bar\", shape = triangle_down, at = above_bar, color = color.down, size = tiny)\nplotshape(inside, title = \"inside bar\", shape = square, at = above_bar, color = color.neutral, size = tiny)\n"
     },
     {
@@ -302,6 +578,18 @@
         "Fair value gap (FVG)",
         "Mẫu ba nến mà đỉnh nến đầu và đáy nến ba không chồng nhau (tăng), hoặc đáy nến đầu và đỉnh nến ba không chồng nhau (giảm)."
       ],
+      "notes": {
+        "en": {
+          "how": "Three bars make a gap when the third bar's low is above the first bar's high, or the third bar's high is below the first bar's low. The box covers the prices in between and starts at the first bar. Gaps smaller than 0.3 ATR are ignored.",
+          "read": "A gap marks a stretch that price crossed in one direction without trading back. Many traders watch whether price returns to the box and how it behaves there.",
+          "limits": "The box is drawn for a fixed 20 bars and does not notice when price has filled it. The pattern is known only at the close of the third bar, so an entry on the middle bar in a backtest would be looking ahead."
+        },
+        "vi": {
+          "how": "Ba nến tạo khoảng trống khi đáy của nến thứ ba cao hơn đỉnh nến thứ nhất, hoặc đỉnh nến thứ ba thấp hơn đáy nến thứ nhất. Hộp phủ vùng giá ở giữa và bắt đầu từ nến thứ nhất. Khoảng trống nhỏ hơn 0.3 ATR được bỏ qua.",
+          "read": "Khoảng trống đánh dấu đoạn mà giá đi qua một chiều, không giao dịch trở lại. Nhiều người theo dõi xem giá có quay lại hộp không và phản ứng ra sao ở đó.",
+          "limits": "Hộp luôn dài 20 nến và không biết khi nào giá đã lấp. Mẫu hình chỉ được biết khi nến thứ ba đóng cửa, nên vào lệnh ở nến giữa trong backtest là nhìn trước tương lai."
+        }
+      },
       "source": "glot 0.3\n\n/// Fair value gaps (FVG): three-bar patterns where the first bar's high and the third bar's\n/// low do not overlap (bullish), or the first bar's low and the third bar's high do not\n/// (bearish). Gaps smaller than a fraction of ATR are skipped. Each gap is drawn as a box.\n///\n/// Category: Structure\n/// Level: Intermediate\n/// Features: history with [2], box.new with a fixed width into the future, an ATR filter\nindicator \"Fair value gaps\" (overlay = true)\n\ninput minSize = 0.3 (title = \"Smallest gap in ATRs\", min = 0, step = 0.05)\ninput boxBars = 20 (title = \"Box length in bars\", min = 1)\n\nlet atr = ta.atr(14)\nlet high2 = high[2]\nlet low2 = low[2]\n\nlet bullGap = low - high2\nlet bearGap = low2 - high\nlet bullish = bullGap > atr * minSize\nlet bearish = bearGap > atr * minSize\n\nif bullish {\n    box.new(bar_index - 2, low, bar_index + boxBars, high2, border_color = color.up, bgcolor = color.with_alpha(color.up, 0.15))\n}\nif bearish {\n    box.new(bar_index - 2, low2, bar_index + boxBars, high, border_color = color.down, bgcolor = color.with_alpha(color.down, 0.15))\n}\n"
     },
     {
@@ -315,6 +603,18 @@
         "Cấu trúc thị trường (BOS và CHoCH)",
         "Gắn nhãn chỗ phá cấu trúc (BOS) và đổi tính chất (CHoCH) tại các đỉnh và đáy swing."
       ],
+      "notes": {
+        "en": {
+          "how": "The script remembers the last confirmed swing high and low. A close beyond one of them breaks it: with the trend it is labeled BOS, against the trend CHoCH, and the background takes the color of the new trend. Each level can break only once.",
+          "read": "A row of BOS labels shows a trend that continues. A CHoCH is the first sign that it may have ended, and the next BOS in the new direction supports that view.",
+          "limits": "Swings need five bars on each side to be confirmed, so the level being tested may be older than it looks. In a range the script flips from side to side, and a longer swing strength is the simplest cure."
+        },
+        "vi": {
+          "how": "Script nhớ đỉnh và đáy đã xác nhận gần nhất. Giá đóng cửa vượt qua một trong hai là phá vỡ: cùng chiều xu hướng thì ghi BOS, ngược chiều thì ghi CHoCH, và nền chuyển sang màu của xu hướng mới. Mỗi mức chỉ bị phá một lần.",
+          "read": "Nhiều nhãn BOS liên tiếp cho thấy xu hướng đang tiếp diễn. CHoCH là dấu hiệu đầu tiên rằng xu hướng có thể đã hết, và BOS kế tiếp theo chiều mới củng cố nhận định đó.",
+          "limits": "Đỉnh và đáy cần năm nến mỗi bên để xác nhận, nên mức đang bị thử có thể cũ hơn bạn tưởng. Khi giá đi trong vùng, script lật qua lật lại; tăng độ mạnh của đỉnh và đáy là cách chữa đơn giản nhất."
+        }
+      },
       "source": "glot 0.3\n\n/// Labels breaks of structure (BOS) and changes of character (CHoCH) at swing highs and lows.\n/// A close above the last swing high is a BOS when the trend was already up, or a CHoCH when\n/// it was down; the same for closes below the last swing low. Each break draws a line from the\n/// swing to the break.\n///\n/// Category: Structure\n/// Level: Intermediate\n/// Features: pivots, var trend state, line.new and label.new inside branches, bgcolor\nindicator \"Market structure (BOS and CHoCH)\" (overlay = true)\n\ninput strength = 5 (title = \"Swing bars on each side\", min = 1)\n\nlet ph = ta.pivothigh(high, strength, strength)\nlet pl = ta.pivotlow(low, strength, strength)\n\nvar swingHigh: float? = na\nvar swingHighBar = 0\nvar swingLow: float? = na\nvar swingLowBar = 0\nvar trend = 0                 // 1 up, -1 down, 0 not known yet\n\nif ph is not na {\n    swingHigh = ph\n    swingHighBar = bar_index - strength\n}\nif pl is not na {\n    swingLow = pl\n    swingLowBar = bar_index - strength\n}\n\nlet hi = swingHigh ?? close\nlet lo = swingLow ?? close\nlet breaksUp = swingHigh is not na and close > hi\nlet breaksDown = swingLow is not na and close < lo\nif breaksUp {\n    let word = trend == -1 ? \"CHoCH\" : \"BOS\"\n    line.new(swingHighBar, hi, bar_index, hi, color = color.up, style = dashed)\n    label.new(bar_index, hi, text = word, style = label_down, color = color.up, size = tiny)\n    trend = 1\n    swingHigh = na            // a level breaks once\n} else if breaksDown {\n    let word = trend == 1 ? \"CHoCH\" : \"BOS\"\n    line.new(swingLowBar, lo, bar_index, lo, color = color.down, style = dashed)\n    label.new(bar_index, lo, text = word, style = label_up, color = color.down, size = tiny)\n    trend = -1\n    swingLow = na\n}\n\nbgcolor(trend == 1 ? color.with_alpha(color.up, 0.05) : trend == -1 ? color.with_alpha(color.down, 0.05) : na)\n"
     },
     {
@@ -325,6 +625,18 @@
       "name": "Order blocks (simplified)",
       "summary": "The last opposite candle before a strong displacement candle.",
       "vi": ["Order block (bản đơn giản)", "Nến ngược chiều cuối cùng trước một nến chạy mạnh."],
+      "notes": {
+        "en": {
+          "how": "A block needs two bars. The second has a body larger than one ATR and closes beyond the first bar, which points the other way. The box then marks the full range of that first bar for the next 30 bars.",
+          "read": "The idea is that a strong move away from a price may leave interest behind there. The box gives you the zone to watch if price comes back, and its far side is a natural place for the idea to be wrong.",
+          "limits": "There is no agreed definition of an order block, and this is a short one made for learning. The boxes do not disappear when price trades through them, and nothing here shows actual orders in the market."
+        },
+        "vi": {
+          "how": "Một khối cần hai nến. Nến thứ hai có thân lớn hơn một ATR và đóng cửa vượt ra ngoài nến thứ nhất, là nến đi chiều ngược lại. Hộp sau đó đánh dấu toàn bộ biên độ của nến thứ nhất trong 30 nến kế tiếp.",
+          "read": "Ý tưởng là một cú rời đi mạnh khỏi vùng giá có thể để lại lệnh chờ ở đó. Hộp cho bạn vùng để theo dõi nếu giá quay lại, và mép xa của hộp là chỗ tự nhiên để coi ý tưởng đã sai.",
+          "limits": "Order block không có định nghĩa thống nhất, và đây là bản ngắn viết để học. Hộp không biến mất khi giá đi xuyên qua, và không có gì ở đây cho thấy lệnh thật trên thị trường."
+        }
+      },
       "source": "glot 0.3\n\n/// Simplified order blocks: the last opposite candle before a strong displacement candle.\n/// A bullish block is a down candle followed by an up candle whose body is larger than a\n/// multiple of ATR and that closes above the down candle's high (bearish: the mirror image).\n/// This is one simple definition for learning; traders define order blocks in many ways.\n///\n/// Category: Structure\n/// Level: Intermediate\n/// Features: candle bodies, history of open and close, boxes extended to the right\nindicator \"Order blocks (simplified)\" (overlay = true)\n\ninput bodyAtr = 1.0 (title = \"Displacement body in ATRs\", min = 0.5, step = 0.1)\ninput boxBars = 30 (title = \"Box length in bars\", min = 1)\n\nlet atr = ta.atr(14)\nlet prevOpen = open[1]\nlet prevClose = close[1]\nlet prevHigh = high[1]\nlet prevLow = low[1]\nlet body = math.abs(close - open)\n\nlet strong = body > atr * bodyAtr\nlet bullBlock = strong and close > open and prevClose < prevOpen and close > prevHigh\nlet bearBlock = strong and close < open and prevClose > prevOpen and close < prevLow\n\nif bullBlock {\n    box.new(bar_index - 1, prevHigh, bar_index + boxBars, prevLow, border_color = color.up, bgcolor = color.with_alpha(color.up, 0.12), text = \"OB\")\n}\nif bearBlock {\n    box.new(bar_index - 1, prevHigh, bar_index + boxBars, prevLow, border_color = color.down, bgcolor = color.with_alpha(color.down, 0.12), text = \"OB\")\n}\n"
     },
     {
@@ -335,6 +647,18 @@
       "name": "ZigZag",
       "summary": "Joins swing points with straight lines, ignoring moves smaller than a multiple of ATR.",
       "vi": ["ZigZag", "Nối các điểm swing bằng đoạn thẳng, bỏ qua nhịp nhỏ hơn một số lần ATR."],
+      "notes": {
+        "en": {
+          "how": "The script follows one leg at a time. An up leg keeps moving its end to each new high until price falls three ATRs below that high; then the high becomes final and a down leg begins.",
+          "read": "ZigZag removes small moves so that you can measure the large ones: how far legs usually run, how deep corrections go, where the swings line up.",
+          "limits": "The last line can still move, and a turning point is known only after price has reversed by the full threshold. A strategy that buys the lows of a ZigZag is using the future. A bar that makes a new high and also falls far is counted as a new high here."
+        },
+        "vi": {
+          "how": "Script theo từng nhịp một. Nhịp tăng dời điểm cuối lên mỗi đỉnh mới cho tới khi giá giảm ba ATR so với đỉnh đó; lúc ấy đỉnh được chốt và nhịp giảm bắt đầu.",
+          "read": "ZigZag bỏ các dao động nhỏ để bạn đo các nhịp lớn: một nhịp thường dài bao nhiêu, điều chỉnh sâu tới đâu, các đỉnh đáy xếp hàng ở đâu.",
+          "limits": "Đường cuối cùng vẫn có thể dời, và một điểm quay đầu chỉ được biết sau khi giá đã đảo đủ ngưỡng. Chiến lược mua ở đáy ZigZag là đang dùng dữ liệu tương lai. Nến vừa tạo đỉnh mới vừa giảm sâu được tính là đỉnh mới."
+        }
+      },
       "source": "glot 0.3\n\n/// ZigZag: joins swing points with straight lines, ignoring moves smaller than a multiple of\n/// ATR. The last leg keeps extending until price reverses by the threshold, so the newest\n/// line can still change; older lines are final.\n///\n/// Category: Structure\n/// Level: Advanced\n/// Features: var state machine, line.new and line.set_xy2 on a kept handle\nindicator \"ZigZag\" (overlay = true)\n\ninput reversal = 3.0 (title = \"Reversal in ATRs\", min = 0.5, step = 0.1)\n\nlet atr = ta.atr(14)\n\nvar dir = 0                  // 1 = leg up in progress, -1 = leg down, 0 = start\nvar pivotPrice = low          // where the current leg started\nvar pivotBar = 0\nvar extPrice = high           // the extreme of the current leg so far\nvar extBar = 0\nvar leg: Line? = na\n\nif atr is not na {\n    if dir == 0 {\n        dir = 1\n        pivotPrice = low\n        pivotBar = bar_index\n        extPrice = high\n        extBar = bar_index\n        leg = line.new(pivotBar, pivotPrice, extBar, extPrice, color = color.accent, width = 2)\n    } else if dir == 1 {\n        if high > extPrice {\n            extPrice = high\n            extBar = bar_index\n            line.set_xy2(leg, extBar, extPrice)\n        } else if extPrice - low > atr * reversal {\n            // The up leg is final; start a down leg from its high.\n            dir = -1\n            pivotPrice = extPrice\n            pivotBar = extBar\n            extPrice = low\n            extBar = bar_index\n            leg = line.new(pivotBar, pivotPrice, extBar, extPrice, color = color.accent, width = 2)\n        }\n    } else {\n        if low < extPrice {\n            extPrice = low\n            extBar = bar_index\n            line.set_xy2(leg, extBar, extPrice)\n        } else if high - extPrice > atr * reversal {\n            dir = 1\n            pivotPrice = extPrice\n            pivotBar = extBar\n            extPrice = high\n            extBar = bar_index\n            leg = line.new(pivotBar, pivotPrice, extBar, extPrice, color = color.accent, width = 2)\n        }\n    }\n}\n"
     },
     {
@@ -348,6 +672,18 @@
         "ADX và DMI",
         "+DI và −DI cho biết bên nào đang đẩy giá, ADX cho biết xu hướng mạnh tới đâu bất kể hướng nào."
       ],
+      "notes": {
+        "en": {
+          "how": "The script draws three lines from one function. +DI and −DI compare the upward and downward reach of recent bars, and ADX smooths the difference between them, whichever way it points. The background is tinted while ADX is above 25.",
+          "read": "Read ADX for strength and the two DI lines for direction. ADX rising from a low level says a move is starting to have a direction; falling ADX says the move is losing it, even if price still drifts on.",
+          "limits": "ADX is smoothed twice and turns late, often after a good part of the move. A high value can also belong to a trend that is about to end. The threshold of 25 is a habit, so test 20 and 30 too."
+        },
+        "vi": {
+          "how": "Script vẽ ba đường từ một hàm. +DI và −DI so độ vươn lên và vươn xuống của các nến gần đây, còn ADX làm mượt chênh lệch giữa hai đường, bất kể nghiêng về phía nào. Nền được tô khi ADX trên 25.",
+          "read": "Đọc ADX để biết độ mạnh và hai đường DI để biết hướng. ADX tăng từ mức thấp là giá bắt đầu có hướng; ADX giảm là giá đang mất hướng, dù vẫn còn trôi tiếp.",
+          "limits": "ADX được làm mượt hai lần nên đổi chiều muộn, thường sau khi nhịp đã đi được một đoạn dài. Giá trị cao cũng có thể thuộc về một xu hướng sắp hết. Ngưỡng 25 chỉ là thói quen, nên hãy thử cả 20 và 30."
+        }
+      },
       "source": "glot 0.3\n\n/// Directional movement: +DI and −DI show which side is pushing, ADX shows how strong the\n/// trend is regardless of direction. The background is tinted while ADX is above a threshold.\n///\n/// Category: Trend\n/// Level: Beginner\n/// Features: ta.dmi struct result (plus, minus, adx), hline, bgcolor\nindicator \"ADX and DMI\"\n\ninput diLen = 14 (title = \"DI length\", min = 1)\ninput adxLen = 14 (title = \"ADX smoothing\", min = 1)\ninput threshold = 25.0 (title = \"Trend threshold\", min = 5, max = 60)\n\nlet d = ta.dmi(diLen, adxLen)\n\nplot(d.plus, \"+DI\", color = color.up)\nplot(d.minus, \"-DI\", color = color.down)\nplot(d.adx, \"ADX\", color = color.accent, linewidth = 2)\nhline(threshold, \"threshold\")\nbgcolor(d.adx > threshold ? color.with_alpha(color.accent, 0.08) : na)\n"
     },
     {
@@ -361,6 +697,18 @@
         "Giao cắt EMA",
         "Hai đường trung bình động hàm mũ và những nến mà đường nhanh cắt đường chậm."
       ],
+      "notes": {
+        "en": {
+          "how": "Two exponential averages of 9 and 21 bars are drawn on the price, with a triangle on each bar where the fast one crosses the slow one. An EMA gives more weight to recent bars than a simple average of the same length.",
+          "read": "The side on which the fast line lies is a simple description of the short-term trend. The distance between the lines says as much as the cross: lines that run close together mean there is no trend to follow.",
+          "limits": "Every cross comes after the move has begun. In a flat market the triangles arrive in quick pairs. This script only draws; the SMA cross strategy shows how to turn the idea into trades with a stop."
+        },
+        "vi": {
+          "how": "Hai trung bình hàm mũ 9 và 21 nến được vẽ trên giá, kèm tam giác ở mỗi nến mà đường nhanh cắt đường chậm. EMA cho nến gần đây nhiều trọng số hơn trung bình đơn giản cùng độ dài.",
+          "read": "Đường nhanh nằm phía nào là cách mô tả đơn giản về xu hướng ngắn hạn. Khoảng cách giữa hai đường quan trọng không kém lần cắt: hai đường chạy sát nhau nghĩa là chưa có xu hướng để theo.",
+          "limits": "Lần cắt nào cũng đến sau khi giá đã chạy. Khi thị trường đi ngang, các tam giác xuất hiện thành từng cặp sát nhau. Script này chỉ vẽ; chiến lược giao cắt SMA cho thấy cách biến ý tưởng thành lệnh có dừng lỗ."
+        }
+      },
       "source": "glot 0.3\n\n/// Two exponential moving averages and the bars where the fast one crosses the slow one.\n///\n/// Category: Trend\n/// Level: Beginner\n/// Features: inputs, ta.ema, crosses_over, plotshape\nindicator \"EMA cross\" (overlay = true)\n\ninput fastLen = 9 (title = \"Fast length\", min = 1)\ninput slowLen = 21 (title = \"Slow length\", min = 2)\n\nlet fast = ta.ema(close, fastLen)\nlet slow = ta.ema(close, slowLen)\n\nplot(fast, \"fast\", color = color.up)\nplot(slow, \"slow\", color = color.down)\nplotshape(fast crosses_over slow, title = \"cross up\", shape = triangle_up, at = below_bar)\nplotshape(fast crosses_under slow, title = \"cross down\", shape = triangle_down, at = above_bar)\n"
     },
     {
@@ -374,6 +722,18 @@
         "Trung bình động Hull",
         "Đường trung bình nhanh và mượt, dựng từ ba đường trung bình có trọng số."
       ],
+      "notes": {
+        "en": {
+          "how": "A Hull average doubles a fast weighted average, subtracts a slow one and smooths the result over about the square root of the length. The subtraction cancels much of the delay. With the default inputs the full length is 16 bars.",
+          "read": "The line hugs price more closely than an EMA of similar length. Its color follows its slope, so a change of color marks the bar where the average itself turned.",
+          "limits": "The same subtraction makes the line overshoot after a sharp move and turn when price only pauses. The two lengths are separate inputs; if you change the half length, set the smoothing to about the square root of twice that number."
+        },
+        "vi": {
+          "how": "Trung bình Hull nhân đôi một trung bình trọng số nhanh, trừ đi một trung bình chậm, rồi làm mượt kết quả qua số nến khoảng bằng căn bậc hai của độ dài. Phép trừ xóa đi phần lớn độ trễ. Với thông số mặc định, độ dài đầy đủ là 16 nến.",
+          "read": "Đường này bám giá sát hơn EMA có độ dài tương đương. Màu theo độ dốc của đường, nên chỗ đổi màu là nến mà chính đường trung bình quay đầu.",
+          "limits": "Cũng vì phép trừ đó, đường bị vọt quá đà sau cú chạy mạnh và quay đầu khi giá chỉ tạm nghỉ. Hai độ dài là hai thông số riêng; nếu đổi nửa độ dài, hãy đặt độ mượt khoảng bằng căn bậc hai của hai lần số đó."
+        }
+      },
       "source": "glot 0.3\n\n/// Hull moving average: a fast, smooth average built from three weighted moving averages.\n/// HMA(n) = WMA(2 × WMA(n / 2) − WMA(n), √n). The line is colored by its slope.\n/// The half and square-root lengths are inputs here, so every length stays a whole number.\n///\n/// Category: Trend\n/// Level: Beginner\n/// Features: ta.wma of a computed series, per-bar colors\nindicator \"Hull moving average\" (overlay = true)\n\ninput halfLen = 8 (title = \"Half length (n / 2)\", min = 2)\ninput rootLen = 4 (title = \"Smoothing length (about √n)\", min = 1)\ninput src = close (title = \"Source\")\n\nlet len = halfLen * 2\nlet wmaHalf = ta.wma(src, halfLen)\nlet raw = wmaHalf + (wmaHalf - ta.wma(src, len))    // 2 × WMA(n / 2) − WMA(n)\nlet hma = ta.wma(raw, rootLen)\nlet prevHma = hma[1]\n\nplot(hma, \"HMA\", color = hma >= prevHma ? color.up : color.down, linewidth = 2)\n"
     },
     {
@@ -387,6 +747,18 @@
         "Mây Ichimoku",
         "Đường chuyển đổi và đường cơ sở từ điểm giữa các biên độ gần đây, cùng đám mây vẽ về phía trước."
       ],
+      "notes": {
+        "en": {
+          "how": "The conversion and base lines are the mid-points of the last 9 and 26 bars. The cloud lies between the average of those two and the mid-point of the last 52 bars, and it is drawn 26 bars ahead.",
+          "read": "Price above the cloud is read as an uptrend, below it as a downtrend, and inside it as undecided. A thick cloud shows that the medium and long ranges are far apart, a thin one that they nearly meet.",
+          "limits": "The part of the cloud ahead of price is not a forecast; it is today's value drawn later. The lagging line is left out on purpose. The classic 9, 26 and 52 come from old daily charts and have no special meaning on a 5-minute one."
+        },
+        "vi": {
+          "how": "Đường chuyển đổi và đường cơ sở là điểm giữa của 9 và 26 nến gần nhất. Mây nằm giữa trung bình của hai đường đó và điểm giữa của 52 nến gần nhất, và được vẽ dời tới trước 26 nến.",
+          "read": "Giá trên mây được đọc là xu hướng tăng, dưới mây là xu hướng giảm, trong mây là chưa rõ. Mây dày cho thấy biên độ trung hạn và dài hạn cách xa nhau, mây mỏng cho thấy chúng gần chạm nhau.",
+          "limits": "Phần mây phía trước giá không phải dự báo; đó là giá trị hôm nay được vẽ ở vị trí muộn hơn. Đường trễ được cố ý bỏ ra. Bộ số 9, 26 và 52 đến từ biểu đồ ngày thời xưa và không có ý nghĩa đặc biệt trên khung 5 phút."
+        }
+      },
       "source": "glot 0.3\n\n/// Ichimoku cloud: conversion and base lines from mid-points of recent ranges, and a cloud\n/// projected forward. The lagging line is left out because it is drawn in the past.\n///\n/// Category: Trend\n/// Level: Intermediate\n/// Features: a user function, plot offset into the future, fill with a per-bar color\nindicator \"Ichimoku cloud\" (overlay = true)\n\ninput convLen = 9 (title = \"Conversion length\", min = 1)\ninput baseLen = 26 (title = \"Base length\", min = 1)\ninput spanBLen = 52 (title = \"Span B length\", min = 1)\ninput shift = 26 (title = \"Cloud shift\", min = 1)\n\nfn mid(len: int) -> float {\n    let lo = ta.lowest(low, len)\n    lo + (ta.highest(high, len) - lo) / 2\n}\n\nlet conversion = mid(convLen)\nlet base = mid(baseLen)\nlet spanA = base + (conversion - base) / 2\nlet spanB = mid(spanBLen)\n\nplot(conversion, \"conversion\", color = color.up)\nplot(base, \"base\", color = color.down)\nlet a = plot(spanA, \"span A\", offset = shift)\nlet b = plot(spanB, \"span B\", offset = shift)\nfill(a, b, color = spanA > spanB ? color.with_alpha(color.up, 0.12) : color.with_alpha(color.down, 0.12))\n"
     },
     {
@@ -397,6 +769,18 @@
       "name": "Kaufman adaptive moving average",
       "summary": "Fast when price moves in a straight line, slow when it chops.",
       "vi": ["Trung bình động thích ứng Kaufman", "Nhanh khi giá đi thẳng, chậm khi giá giằng co."],
+      "notes": {
+        "en": {
+          "how": "On each bar the script divides the net move of the last ten bars by the whole path price took. A straight move gives a ratio near 1 and a choppy one near 0. The ratio picks a smoothing speed between a 2-bar and a 30-bar EMA.",
+          "read": "The line follows closely when price travels in one direction and goes almost flat when it only moves back and forth. A flat KAMA is information in itself: there has been a lot of movement and little progress.",
+          "limits": "The first value is simply the close, so the early part of the line needs time to settle. After a sudden jump the ratio stays high for up to ten bars, even if the jump leads nowhere."
+        },
+        "vi": {
+          "how": "Ở mỗi nến, script lấy quãng đường giá đi được thật sự trong mười nến gần nhất chia cho tổng quãng đường giá đã di chuyển. Giá đi thẳng thì tỷ lệ gần 1, giá giằng co thì gần 0. Tỷ lệ này chọn tốc độ làm mượt giữa EMA 2 nến và EMA 30 nến.",
+          "read": "Đường bám sát khi giá đi một chiều và gần như nằm ngang khi giá chỉ chạy qua chạy lại. KAMA nằm ngang tự nó đã là thông tin: giá di chuyển nhiều mà tiến được ít.",
+          "limits": "Giá trị đầu tiên chính là giá đóng cửa, nên phần đầu của đường cần thời gian ổn định. Sau một cú nhảy bất ngờ, tỷ lệ giữ ở mức cao tới mười nến, kể cả khi cú nhảy không dẫn tới đâu."
+        }
+      },
       "source": "glot 0.3\n\n/// Kaufman adaptive moving average (KAMA): fast when price moves in a straight line, slow\n/// when it chops. The efficiency ratio (net move ÷ total path) sets the smoothing each bar.\n///\n/// Category: Trend\n/// Level: Intermediate\n/// Features: math.abs, a sum from ta.sma, a recursive average kept in var\nindicator \"Kaufman adaptive moving average\" (overlay = true)\n\ninput erLen = 10 (title = \"Efficiency length\", min = 2)\ninput fastLen = 2 (title = \"Fast length\", min = 1)\ninput slowLen = 30 (title = \"Slow length\", min = 2)\n\nlet netMove = math.abs(close - close[erLen])\nlet path = ta.sma(math.abs(ta.change(close)), erLen) * erLen\nlet er = netMove >= path ? 1.0 : netMove / path     // also covers a flat window (0 / 0)\nlet fastSc = 2.0 / (fastLen + 1)\nlet slowSc = 2.0 / (slowLen + 1)\nlet sc = math.pow(er * (fastSc - slowSc) + slowSc, 2)\n\nvar kama: float? = na\nif kama is na {\n    if path is not na { kama = close }\n} else {\n    let last = kama ?? close\n    kama = last + (close - last) * sc\n}\n\nplot(kama, \"KAMA\", color = color.accent, linewidth = 2)\n"
     },
     {
@@ -410,6 +794,18 @@
         "Trung bình động bình phương tối thiểu",
         "Điểm cuối của đường thẳng khớp với N giá đóng cửa gần nhất, kèm kênh rộng một độ lệch chuẩn."
       ],
+      "notes": {
+        "en": {
+          "how": "For every bar the script fits a straight line through the last 50 closes and keeps its end point. The channel lies two standard deviations of the closes on each side, and the color shows whether the fitted line slopes up or down.",
+          "read": "The slope is a cleaner statement of direction than the position of price against an average. A price outside the channel is far from where the recent line would put it.",
+          "limits": "The channel uses the standard deviation of price, not of the distance to the fitted line, so in a steep trend it is wider than a true regression channel. A single bar leaving the window can change the slope."
+        },
+        "vi": {
+          "how": "Ở mỗi nến, script khớp một đường thẳng qua 50 giá đóng cửa gần nhất và giữ điểm cuối của đường đó. Kênh nằm cách mỗi bên hai độ lệch chuẩn của giá đóng cửa, và màu cho biết đường khớp đang dốc lên hay dốc xuống.",
+          "read": "Độ dốc nói về hướng rõ hơn việc giá nằm trên hay dưới một đường trung bình. Giá ở ngoài kênh là đã xa chỗ mà đường thẳng gần đây đặt nó vào.",
+          "limits": "Kênh dùng độ lệch chuẩn của giá, không phải của khoảng cách tới đường khớp, nên trong xu hướng dốc nó rộng hơn kênh hồi quy đúng nghĩa. Chỉ một nến rời cửa sổ cũng có thể làm đổi độ dốc."
+        }
+      },
       "source": "glot 0.3\n\n/// Least squares moving average: the end point of a straight line fitted to the last N closes,\n/// with a channel one standard deviation wide. The slope of the fit colors the line.\n///\n/// Category: Trend\n/// Level: Intermediate\n/// Features: a rolling linear regression from running averages, bar_index as a series\nindicator \"Least squares moving average\" (overlay = true)\n\ninput len = 50 (title = \"Length\", min = 3)\ninput width = 2.0 (title = \"Channel width in standard deviations\", min = 0.5)\n\n// Fit close = a + b × x over the window, with x = bar_index. The fit works on plain numbers\n// (`close.raw`), because products of prices and bar numbers have no price unit.\nlet x = bar_index * 1.0\nlet y = close.raw\nlet meanX = ta.sma(x, len)\nlet meanY = ta.sma(y, len)\nlet meanXY = ta.sma(x * y, len)\nlet meanXX = ta.sma(x * x, len)\nlet slope = (meanXY - meanX * meanY) / (meanXX - meanX * meanX)\nlet fitted = meanY + slope * (x - meanX)\nlet dev = ta.stdev(y, len) * width\n\nplot(fitted, \"LSMA\", color = slope >= 0 ? color.up : color.down, linewidth = 2)\nplot(fitted + dev, \"upper\")\nplot(fitted - dev, \"lower\")\n"
     },
     {
@@ -420,6 +816,18 @@
       "name": "Moving average ribbon",
       "summary": "A ribbon of six exponential moving averages.",
       "vi": ["Dải trung bình động", "Một dải gồm sáu đường trung bình động hàm mũ."],
+      "notes": {
+        "en": {
+          "how": "Six EMAs run from 8 to 48 bars in steps of 8. When all six are in order, fastest on top, the area between the first and the last is shaded blue; in the reverse order it is orange; otherwise it stays gray.",
+          "read": "The ribbon shows the state of a trend at a glance. Lines fanning out mean that short and long views agree and the move is gaining; lines drawing together mean that it is tiring.",
+          "limits": "All six lines come from the same prices, so their agreement is not six separate confirmations. The full order appears late in a move and breaks at the first deep pullback."
+        },
+        "vi": {
+          "how": "Sáu EMA chạy từ 8 đến 48 nến, mỗi bước 8 nến. Khi cả sáu xếp đúng thứ tự, nhanh nhất ở trên cùng, vùng giữa đường đầu và đường cuối tô xanh dương; thứ tự ngược lại thì tô cam; còn lại để xám.",
+          "read": "Dải này cho thấy trạng thái xu hướng chỉ trong một cái nhìn. Các đường xòe ra nghĩa là góc nhìn ngắn và dài đồng ý và nhịp đang mạnh lên; các đường chụm lại nghĩa là nhịp đang mệt.",
+          "limits": "Cả sáu đường đều tính từ cùng một chuỗi giá, nên chúng đồng ý với nhau không phải là sáu lần xác nhận riêng. Thứ tự đầy đủ xuất hiện muộn trong nhịp và vỡ ở lần điều chỉnh sâu đầu tiên."
+        }
+      },
       "source": "glot 0.3\n\n/// A ribbon of six exponential moving averages. When they fan out in order the trend is\n/// strong; when they twist together the market is ranging. The area between the fastest\n/// and the slowest line is shaded by direction.\n///\n/// Category: Trend\n/// Level: Beginner\n/// Features: several ta.ema calls, fill with a per-bar color, color.with_alpha\nindicator \"Moving average ribbon\" (overlay = true)\n\ninput base = 8 (title = \"Fastest length\", min = 2)\ninput stepLen = 8 (title = \"Step between lengths\", min = 1)\n\nlet e1 = ta.ema(close, base)\nlet e2 = ta.ema(close, base + stepLen)\nlet e3 = ta.ema(close, base + stepLen * 2)\nlet e4 = ta.ema(close, base + stepLen * 3)\nlet e5 = ta.ema(close, base + stepLen * 4)\nlet e6 = ta.ema(close, base + stepLen * 5)\n\nlet bullish = e1 > e2 and e2 > e3 and e3 > e4 and e4 > e5 and e5 > e6\nlet bearish = e1 < e2 and e2 < e3 and e3 < e4 and e4 < e5 and e5 < e6\nlet shade = bullish ? color.with_alpha(color.up, 0.15) : bearish ? color.with_alpha(color.down, 0.15) : color.with_alpha(color.neutral, 0.08)\n\nlet top = plot(e1, \"EMA 1\", color = color.up)\nplot(e2, \"EMA 2\")\nplot(e3, \"EMA 3\")\nplot(e4, \"EMA 4\")\nplot(e5, \"EMA 5\")\nlet bottom = plot(e6, \"EMA 6\", color = color.down)\nfill(top, bottom, color = shade)\n"
     },
     {
@@ -430,6 +838,18 @@
       "name": "Parabolic SAR",
       "summary": "Dots that trail price and speed up as the trend makes new extremes.",
       "vi": ["Parabolic SAR", "Các chấm bám theo giá và tăng tốc khi xu hướng tạo cực trị mới."],
+      "notes": {
+        "en": {
+          "how": "In an uptrend the dot rises each bar by a fraction of its distance to the highest high so far. The fraction starts at 0.02 and grows by 0.02 with each new high, up to 0.2. When a bar's low reaches the dot, the side changes and the count starts again.",
+          "read": "The dots work best as a trailing stop: they start far away, leave room for the trend and tighten as it matures. The distance from price to the dot is the risk that is left.",
+          "limits": "The system is always long or short, so in a sideways market it flips again and again. A smaller step gives a trend more room. Always test it with costs, because it changes sides often."
+        },
+        "vi": {
+          "how": "Trong xu hướng tăng, chấm được nâng lên ở mỗi nến bằng một phần khoảng cách từ nó tới đỉnh cao nhất từ đầu nhịp. Phần này bắt đầu từ 0.02 và tăng thêm 0.02 với mỗi đỉnh mới, tối đa 0.2. Khi giá thấp của một nến chạm chấm, chiều đổi và việc đếm bắt đầu lại.",
+          "read": "Các chấm hợp nhất để làm dừng lỗ kéo theo: lúc đầu ở xa, chừa chỗ cho xu hướng, rồi siết lại khi xu hướng già đi. Khoảng cách từ giá tới chấm là phần rủi ro còn lại.",
+          "limits": "Hệ thống này luôn ở một chiều, mua hoặc bán, nên khi thị trường đi ngang nó lật liên tục. Bước nhỏ hơn cho xu hướng nhiều chỗ hơn. Luôn kiểm tra kèm chi phí, vì nó đổi chiều thường xuyên."
+        }
+      },
       "source": "glot 0.3\n\n/// Parabolic SAR (stop and reverse): dots that trail price and speed up as the trend makes\n/// new extremes. When price touches the dots the side flips. Built from the formula with var state.\n///\n/// Category: Trend\n/// Level: Advanced\n/// Features: several var values updated together, if / else chains, plot style circles\nindicator \"Parabolic SAR\" (overlay = true)\n\ninput afStart = 0.02 (title = \"Start step\", min = 0.001, step = 0.001)\ninput afStep = 0.02 (title = \"Step increment\", min = 0.001, step = 0.001)\ninput afMax = 0.2 (title = \"Maximum step\", min = 0.01, step = 0.01)\n\nlet prevHigh = high[1]\nlet prevLow = low[1]\n\nvar isLong = true\nvar sar: float? = na\nvar ep = high        // extreme point: highest high of a long run, lowest low of a short run\nvar af = 0.0         // acceleration factor\n\nif sar is na {\n    // Start on the second bar, long, from the first bar's low.\n    if prevLow is not na {\n        isLong = true\n        sar = prevLow\n        ep = high\n        af = afStart\n    }\n} else {\n    let last = sar ?? low\n    mut next = last + (ep - last) * af\n    if isLong {\n        next = math.min(next, prevLow)\n        if low < next {\n            isLong = false\n            next = ep\n            ep = low\n            af = afStart\n        } else if high > ep {\n            ep = high\n            af = math.min(af + afStep, afMax)\n        }\n    } else {\n        next = math.max(next, prevHigh)\n        if high > next {\n            isLong = true\n            next = ep\n            ep = high\n            af = afStart\n        } else if low < ep {\n            ep = low\n            af = math.min(af + afStep, afMax)\n        }\n    }\n    sar = next\n}\n\nplot(sar, \"SAR\", color = isLong ? color.up : color.down, style = circles)\n"
     },
     {
@@ -440,6 +860,18 @@
       "name": "Supertrend",
       "summary": "An ATR band that follows price and flips sides when the close crosses it.",
       "vi": ["Supertrend", "Dải ATR bám theo giá và đổi bên khi giá đóng cửa cắt qua nó."],
+      "notes": {
+        "en": {
+          "how": "Two lines are placed three ATRs from the middle of each bar. The lower one may only rise while price closes above it, the upper one may only fall while price closes below it. A close through the active line switches the side.",
+          "read": "The line gives a direction and a stop level in one drawing. Triangles mark the bars where the side changed. The Supertrend flip strategy in this library trades exactly these changes.",
+          "limits": "A small multiplier turns often, a large one gives back more before it turns. The flat parts of the line show that price has stopped making progress, which is where most false flips happen."
+        },
+        "vi": {
+          "how": "Hai đường được đặt cách điểm giữa mỗi nến ba ATR. Đường dưới chỉ được đi lên khi giá còn đóng cửa trên nó, đường trên chỉ được đi xuống khi giá còn đóng cửa dưới nó. Giá đóng cửa xuyên qua đường đang dùng thì đổi chiều.",
+          "read": "Một đường cho cả hướng lẫn mức dừng lỗ. Tam giác đánh dấu các nến đổi chiều. Chiến lược đảo chiều Supertrend trong thư viện này giao dịch đúng những lần đổi đó.",
+          "limits": "Hệ số nhỏ thì đổi chiều thường xuyên, hệ số lớn thì trả lại nhiều lời hơn trước khi đổi. Đoạn đường nằm ngang cho thấy giá đã thôi tiến, và đó là nơi phần lớn các lần đổi chiều giả xảy ra."
+        }
+      },
       "source": "glot 0.3\n\n/// Supertrend: an ATR band that follows price and flips sides when the close crosses it.\n/// In an uptrend the line sits below price and only moves up; in a downtrend it sits above\n/// price and only moves down. Built from the formula, step by step.\n///\n/// Category: Trend\n/// Level: Intermediate\n/// Features: var state kept across bars, optional types with na, ??, conditional plots, plotshape\nindicator \"Supertrend\" (overlay = true)\n\ninput atrLen = 10 (title = \"ATR length\", min = 1)\ninput mult = 3.0 (title = \"ATR multiplier\", min = 0.5, step = 0.1)\n\nlet atr = ta.atr(atrLen)\nlet prevClose = close[1]\nlet basicLong = hl2 - atr * mult     // candidate support line for an uptrend\nlet basicShort = hl2 + atr * mult    // candidate resistance line for a downtrend\n\nvar longLine: float? = na\nvar shortLine: float? = na\nvar dir = 1                          // 1 = uptrend, -1 = downtrend\n\nif atr is not na {\n    let lastLong = longLine ?? basicLong\n    let lastShort = shortLine ?? basicShort\n    // A band may only tighten while the previous close stays on its side.\n    longLine = prevClose > lastLong ? math.max(basicLong, lastLong) : basicLong\n    shortLine = prevClose < lastShort ? math.min(basicShort, lastShort) : basicShort\n    if dir == -1 and close > lastShort {\n        dir = 1\n    } else if dir == 1 and close < lastLong {\n        dir = -1\n    }\n}\n\nlet flipUp = dir == 1 and dir[1] == -1\nlet flipDown = dir == -1 and dir[1] == 1\n\nplot(dir == 1 ? longLine : na, \"uptrend line\", color = color.up, linewidth = 2, join = false)\nplot(dir == -1 ? shortLine : na, \"downtrend line\", color = color.down, linewidth = 2, join = false)\nplotshape(flipUp, title = \"turns up\", shape = triangle_up, at = below_bar, color = color.up)\nplotshape(flipDown, title = \"turns down\", shape = triangle_down, at = above_bar, color = color.down)\n"
     },
     {
@@ -453,6 +885,18 @@
         "Kênh ATR",
         "Kênh quanh giá đóng cửa, rộng theo ATR, kèm biên độ nến tính theo phần trăm của ATR."
       ],
+      "notes": {
+        "en": {
+          "how": "The channel is the close plus and minus 1.5 ATRs, so it moves with every bar instead of following an average. The script also expresses the range of each bar, high minus low, as a percent of ATR.",
+          "read": "Read the edges as the distance price usually covers in a bar and a half. They help to choose a stop that is outside ordinary noise. A range near 200% points to a bar twice as large as normal.",
+          "limits": "The channel is centered on the close, so the close can never leave it; it is a measure of distance, not a breakout tool. For that use a Keltner or Donchian channel."
+        },
+        "vi": {
+          "how": "Kênh là giá đóng cửa cộng và trừ 1.5 ATR, nên nó dời theo từng nến thay vì đi theo một đường trung bình. Script cũng tính biên độ của mỗi nến, cao trừ thấp, theo phần trăm của ATR.",
+          "read": "Hãy đọc hai mép như quãng đường giá thường đi trong một nến rưỡi. Chúng giúp chọn dừng lỗ nằm ngoài nhiễu thông thường. Biên độ gần 200% là nến lớn gấp đôi bình thường.",
+          "limits": "Kênh lấy giá đóng cửa làm tâm, nên giá đóng cửa không bao giờ ra khỏi kênh; đây là thước đo khoảng cách, không phải công cụ tìm phá vỡ. Muốn tìm phá vỡ, hãy dùng kênh Keltner hoặc Donchian."
+        }
+      },
       "source": "glot 0.3\n\n/// A channel around the close, sized by the Average True Range, and the bar range as a percent of it.\n///\n/// Category: Volatility\n/// Level: Beginner\n/// Features: ta.atr, a user function, handling na\nindicator \"ATR channel\" (overlay = true)\n\ninput len = 14 (title = \"ATR length\", min = 1)\ninput mult = 1.5 (title = \"Multiplier\", min = 0.1)\n\nlet atr = ta.atr(len)\n\nfn range_pct(a: float) -> float {\n    if a is na or a == 0 { na } else { (high - low) / a * 100 }\n}\n\nplot(close + atr * mult, \"upper\")\nplot(close - atr * mult, \"lower\")\nplot(range_pct(atr), \"range % of ATR\")\n"
     },
     {
@@ -463,6 +907,18 @@
       "name": "Bollinger Bands",
       "summary": "A moving average with bands two standard deviations away.",
       "vi": ["Bollinger Bands", "Đường trung bình động với hai dải cách hai độ lệch chuẩn."],
+      "notes": {
+        "en": {
+          "how": "The middle line is a 20-bar simple average of the close, and the bands lie two standard deviations of those same closes away. When price swings more, the bands move apart by themselves.",
+          "read": "A close at the upper band is high compared with the last 20 bars, no more than that. In a range price tends to travel from band to band; in a trend it can walk along one band for a long time.",
+          "limits": "Prices do not follow a normal distribution, so the often quoted 95% inside the bands is not a rule you can trade on. Read the bands together with something that tells a range from a trend."
+        },
+        "vi": {
+          "how": "Đường giữa là trung bình đơn giản 20 nến của giá đóng cửa, và hai dải nằm cách đó hai độ lệch chuẩn của chính các giá đóng cửa ấy. Giá dao động mạnh hơn thì hai dải tự giãn ra.",
+          "read": "Đóng cửa tại dải trên nghĩa là cao so với 20 nến gần nhất, chỉ vậy thôi. Khi đi trong vùng, giá hay chạy từ dải này sang dải kia; khi có xu hướng, giá có thể bám một dải rất lâu.",
+          "limits": "Giá không theo phân phối chuẩn, nên con số 95% nằm trong dải hay được nhắc tới không phải quy tắc để giao dịch. Hãy đọc hai dải cùng một công cụ phân biệt được đi ngang với xu hướng."
+        }
+      },
       "source": "glot 0.3\n\n/// Bollinger Bands: a moving average with bands two standard deviations away.\n///\n/// Category: Volatility\n/// Level: Beginner\n/// Features: ta.sma, ta.stdev, fill between two plots\nindicator \"Bollinger Bands\" (overlay = true)\n\ninput len = 20 (title = \"Length\", min = 2)\ninput mult = 2.0 (title = \"Width in standard deviations\", min = 0.5, max = 5)\n\nlet basis = ta.sma(close, len)\nlet dev = ta.stdev(close, len) * mult\n\nlet up = plot(basis + dev, \"upper\")\nlet lo = plot(basis - dev, \"lower\")\nplot(basis, \"basis\")\nfill(up, lo, color = color.with_alpha(#3D8BFF, 0.1))\n"
     },
     {
@@ -476,6 +932,18 @@
         "Bollinger %B và độ rộng dải",
         "Hai số đo Bollinger trong một ô: %B (giá đóng cửa nằm đâu giữa hai dải, từ 0 tới 1) và độ rộng dải theo phần trăm đường giữa."
       ],
+      "notes": {
+        "en": {
+          "how": "%B is 0 at the lower band, 1 at the upper band and 0.5 on the average; it goes beyond these when price leaves the bands. Bandwidth is the distance between the bands as a percent of the average.",
+          "read": "%B turns \"near the band\" into a number that a rule can use. Bandwidth shows calm and active periods, and a value low against its own history points to a squeeze.",
+          "limits": "Compare bandwidth only with the past of the same symbol and timeframe. The two readings have different scales, so look at the shape of each line, not at the gap between them. When all closes are equal %B has no value."
+        },
+        "vi": {
+          "how": "%B bằng 0 tại dải dưới, bằng 1 tại dải trên và bằng 0.5 tại đường trung bình; nó vượt ra ngoài các số này khi giá ra khỏi dải. Bandwidth là khoảng cách giữa hai dải tính theo phần trăm của đường trung bình.",
+          "read": "%B biến câu \"gần dải\" thành con số mà quy tắc dùng được. Bandwidth cho thấy giai đoạn yên và giai đoạn động; giá trị thấp so với lịch sử của chính nó gợi ý giá đang bị nén.",
+          "limits": "Chỉ so bandwidth với quá khứ của cùng mã và cùng khung thời gian. Hai chỉ số có thang khác nhau, nên hãy nhìn hình dạng từng đường, đừng nhìn khoảng cách giữa chúng. Khi mọi giá đóng cửa bằng nhau, %B không có giá trị."
+        }
+      },
       "source": "glot 0.3\n\n/// Two Bollinger readings in one pane: %B (where the close sits between the bands, 0 to 1)\n/// and bandwidth (band width as a percent of the middle line). Low bandwidth means a quiet market.\n///\n/// Category: Volatility\n/// Level: Beginner\n/// Features: ratios of prices (unitless), several hlines\nindicator \"Bollinger %B and bandwidth\"\n\ninput len = 20 (title = \"Length\", min = 2)\ninput mult = 2.0 (title = \"Width in standard deviations\", min = 0.5)\n\nlet basis = ta.sma(close, len)\nlet dev = ta.stdev(close, len) * mult\nlet upper = basis + dev\nlet lower = basis - dev\nlet percentB = (close - lower) / (upper - lower)\nlet bandwidth = (upper - lower) / basis * 100\n\nplot(percentB, \"%B\", color = color.accent)\nplot(bandwidth, \"bandwidth %\", color = color.neutral)\nhline(1.0, \"upper band\")\nhline(0.0, \"lower band\")\n"
     },
     {
@@ -489,6 +957,18 @@
         "Chandelier Exit",
         "Đường dừng treo dưới đỉnh cao nhất vài ATR (lệnh mua) hoặc trên đáy thấp nhất vài ATR (lệnh bán)."
       ],
+      "notes": {
+        "en": {
+          "how": "For longs, the line hangs three ATRs below the highest high of the last 22 bars. For shorts, it stands three ATRs above the lowest low. A close across the previous bar's line switches the side that is shown.",
+          "read": "It answers one question: how far may price fall from its best level before the trade is over? The stop follows the high, not the close, so one strong bar lifts it at once.",
+          "limits": "Unlike a strict trailing stop, this line can move back when volatility grows or when the highest bar leaves the window. If your stop must never loosen, keep the best value so far, as the ATR trailing exit example does."
+        },
+        "vi": {
+          "how": "Với lệnh mua, đường nằm dưới đỉnh cao nhất của 22 nến gần nhất ba ATR. Với lệnh bán, đường nằm trên đáy thấp nhất ba ATR. Giá đóng cửa vượt qua đường của nến trước thì đổi phía đang hiển thị.",
+          "read": "Nó trả lời một câu hỏi: giá được phép giảm bao xa từ mức tốt nhất trước khi coi lệnh là xong? Dừng lỗ đi theo giá cao, không phải giá đóng cửa, nên một nến mạnh nâng nó lên ngay.",
+          "limits": "Khác với dừng lỗ kéo theo nghiêm ngặt, đường này có thể lùi lại khi biến động tăng hoặc khi nến cao nhất rời cửa sổ. Nếu dừng lỗ của bạn không được phép nới ra, hãy giữ giá trị tốt nhất đã có, như ví dụ thoát lệnh theo ATR."
+        }
+      },
       "source": "glot 0.3\n\n/// Chandelier exit: a stop line hung a few ATRs below the highest high (for longs) or above\n/// the lowest low (for shorts). The side flips when the close crosses the active line.\n///\n/// Category: Volatility\n/// Level: Intermediate\n/// Features: var direction, history of the previous lines, conditional plots\nindicator \"Chandelier exit\" (overlay = true)\n\ninput len = 22 (title = \"Lookback\", min = 1)\ninput mult = 3.0 (title = \"ATR multiplier\", min = 0.5, step = 0.1)\n\nlet atr = ta.atr(len) * mult\nlet longStop = ta.highest(high, len) - atr\nlet shortStop = ta.lowest(low, len) + atr\nlet prevLongStop = longStop[1]\nlet prevShortStop = shortStop[1]\n\nvar dir = 1\nif close > prevShortStop {\n    dir = 1\n} else if close < prevLongStop {\n    dir = -1\n}\n\nplot(dir == 1 ? longStop : na, \"long stop\", color = color.up, style = step, join = false)\nplot(dir == -1 ? shortStop : na, \"short stop\", color = color.down, style = step, join = false)\n"
     },
     {
@@ -502,6 +982,18 @@
         "Kênh Donchian",
         "Đỉnh cao nhất và đáy thấp nhất của N nến gần nhất, cùng đường giữa."
       ],
+      "notes": {
+        "en": {
+          "how": "The upper line is the highest high of the last 20 bars, the lower line the lowest low, and the middle lies halfway between. The lines move in steps because they change only at a new extreme or when an old one leaves the window.",
+          "read": "A new touch of the upper line is by definition the highest price in 20 bars, which is the entry of classic trend systems. A narrow channel shows that price has gone nowhere for a while.",
+          "limits": "The channel includes the current bar, so price can never close above it. To test breakouts, compare the close with the channel of the previous bar; the Donchian breakout strategy shows how."
+        },
+        "vi": {
+          "how": "Đường trên là đỉnh cao nhất của 20 nến gần nhất, đường dưới là đáy thấp nhất, đường giữa nằm chính giữa. Các đường đi theo bậc vì chúng chỉ đổi khi có đỉnh hoặc đáy mới, hoặc khi mức cũ rời cửa sổ.",
+          "read": "Chạm mới vào đường trên, theo định nghĩa, là giá cao nhất trong 20 nến, cũng là điểm vào của các hệ thống theo xu hướng kinh điển. Kênh hẹp cho thấy giá đã một thời gian không đi đâu.",
+          "limits": "Kênh tính cả nến hiện tại, nên giá không bao giờ đóng cửa trên nó được. Muốn kiểm tra phá vỡ, hãy so giá đóng cửa với kênh của nến trước; chiến lược phá vỡ Donchian cho thấy cách làm."
+        }
+      },
       "source": "glot 0.3\n\n/// Donchian channel: the highest high and lowest low of the last N bars, and their middle.\n/// The basis of classic breakout systems.\n///\n/// Category: Volatility\n/// Level: Beginner\n/// Features: ta.highest, ta.lowest, plot style step\nindicator \"Donchian channel\" (overlay = true)\n\ninput len = 20 (title = \"Length\", min = 1)\n\nlet upper = ta.highest(high, len)\nlet lower = ta.lowest(low, len)\n\nlet up = plot(upper, \"upper\", color = color.up, style = step)\nlet lo = plot(lower, \"lower\", color = color.down, style = step)\nplot(lower + (upper - lower) / 2, \"middle\", color = color.neutral)\nfill(up, lo, color = color.with_alpha(color.accent, 0.05))\n"
     },
     {
@@ -515,6 +1007,18 @@
         "Biến động lịch sử",
         "Độ lệch chuẩn của lợi suất log, quy về một năm và tính theo phần trăm."
       ],
+      "notes": {
+        "en": {
+          "how": "The script takes the logarithm of each close divided by the one before, measures the standard deviation of the last 20 values and scales it to a year. A result of 15 means about 15% a year at the present pace.",
+          "read": "Use it to compare markets and periods on one scale: a size that is comfortable at 10% carries roughly twice the swings at 20%. It is also the figure to hold against the implied volatility of options.",
+          "limits": "The default of 35,040 bars a year fits a 15-minute chart that never closes. With the wrong number the shape stays right but the level is wrong. The measure looks back and says nothing about a jump tomorrow."
+        },
+        "vi": {
+          "how": "Script lấy logarit của giá đóng cửa chia cho giá đóng cửa nến trước, đo độ lệch chuẩn của 20 giá trị gần nhất rồi quy ra một năm. Kết quả 15 nghĩa là khoảng 15% một năm theo nhịp hiện tại.",
+          "read": "Dùng nó để so các thị trường và các giai đoạn trên cùng một thang: khối lượng thấy vừa ở mức 10% sẽ dao động khoảng gấp đôi ở mức 20%. Đây cũng là con số để đặt cạnh biến động ngụ ý của quyền chọn.",
+          "limits": "Mặc định 35,040 nến một năm hợp với biểu đồ 15 phút của thị trường không đóng cửa. Nhập sai số này thì hình dạng vẫn đúng nhưng mức bị sai. Thước đo nhìn về quá khứ và không nói gì về cú nhảy ngày mai."
+        }
+      },
       "source": "glot 0.3\n\n/// Historical volatility: the standard deviation of log returns, scaled to a year and shown in\n/// percent. Set \"Bars per year\" to match the chart (for 15-minute bars traded around the\n/// clock: 4 × 24 × 365 = 35,040).\n///\n/// Category: Volatility\n/// Level: Intermediate\n/// Features: math.log, math.sqrt, history with [1]\nindicator \"Historical volatility\"\n\ninput len = 20 (title = \"Length\", min = 2)\ninput barsPerYear = 35040 (title = \"Bars per year\", min = 1)\n\nlet prevClose = close[1]\nlet logReturn = math.log(close / prevClose)\nlet hv = ta.stdev(logReturn, len) * math.sqrt(barsPerYear) * 100\n\nplot(hv, \"HV %\", color = color.accent)\n"
     },
     {
@@ -525,6 +1029,18 @@
       "name": "Keltner channel",
       "summary": "An exponential moving average with bands a multiple of the Average True Range away.",
       "vi": ["Kênh Keltner", "Đường trung bình động hàm mũ với hai dải cách một số lần ATR."],
+      "notes": {
+        "en": {
+          "how": "The middle is a 20-bar EMA of the close, and the bands lie two ATRs away. ATR counts the whole range of each bar, gaps included, so the bands are smoother than Bollinger Bands, which use the spread of closes.",
+          "read": "In a trend price often stays between the middle and one band, and a close outside a band shows unusual strength. The slope of the middle line tells you whether that strength goes with the trend or against it.",
+          "limits": "There are several versions of this channel, some with a simple average or the bar range, so values can differ from another platform. When Bollinger Bands fit inside this channel, traders speak of a squeeze."
+        },
+        "vi": {
+          "how": "Đường giữa là EMA 20 nến của giá đóng cửa, hai dải nằm cách đó hai ATR. ATR tính cả biên độ của mỗi nến, gồm cả khoảng trống giá, nên hai dải mượt hơn Bollinger, vốn dùng độ phân tán của giá đóng cửa.",
+          "read": "Khi có xu hướng, giá thường ở giữa đường giữa và một dải, còn đóng cửa ngoài dải cho thấy sức mạnh khác thường. Độ dốc của đường giữa cho biết sức mạnh đó thuận hay ngược xu hướng.",
+          "limits": "Kênh này có vài phiên bản, có bản dùng trung bình đơn giản hoặc biên độ nến, nên giá trị có thể khác nền tảng khác. Khi dải Bollinger nằm gọn trong kênh này, người giao dịch gọi là giá bị nén (squeeze)."
+        }
+      },
       "source": "glot 0.3\n\n/// Keltner channel: an exponential moving average with bands a multiple of the Average True\n/// Range away. Wider when bars are large, narrower when the market is quiet.\n///\n/// Category: Volatility\n/// Level: Beginner\n/// Features: ta.ema, ta.atr, price plus a distance, fill\nindicator \"Keltner channel\" (overlay = true)\n\ninput len = 20 (title = \"EMA length\", min = 1)\ninput atrLen = 10 (title = \"ATR length\", min = 1)\ninput mult = 2.0 (title = \"ATR multiplier\", min = 0.1, step = 0.1)\n\nlet mid = ta.ema(close, len)\nlet width = ta.atr(atrLen) * mult\n\nlet up = plot(mid + width, \"upper\", color = color.up)\nlet lo = plot(mid - width, \"lower\", color = color.down)\nplot(mid, \"middle\", color = color.accent)\nfill(up, lo, color = color.with_alpha(color.accent, 0.06))\n"
     },
     {
@@ -538,6 +1054,18 @@
         "Nén biến động",
         "Đánh dấu nến mà Bollinger Bands nằm gọn trong kênh Keltner, dấu hiệu thị trường yên ắng bất thường, thường đến trước một nhịp lớn hơn."
       ],
+      "notes": {
+        "en": {
+          "how": "A dot marks each bar where two standard deviations of the closes are smaller than 1.5 ATRs, so the Bollinger Bands fit inside the Keltner channel. The columns measure the close against a mix of its average and the middle of the recent range.",
+          "read": "A row of dots means the market has gone quiet. The bar after the last dot is the release, and the side of the columns at that moment hints at its direction.",
+          "limits": "Quiet periods do end, but not on a schedule, and the first move after a squeeze can fail. The dots measure calm only; they do not know which way price will leave."
+        },
+        "vi": {
+          "how": "Một chấm đánh dấu mỗi nến mà hai độ lệch chuẩn của giá đóng cửa nhỏ hơn 1.5 ATR, tức dải Bollinger nằm gọn trong kênh Keltner. Các cột đo giá đóng cửa so với mức pha giữa trung bình của nó và điểm giữa của vùng giá gần đây.",
+          "read": "Một hàng chấm nghĩa là thị trường đã yên. Nến ngay sau chấm cuối là lúc bung ra, và phía của các cột lúc đó gợi ý hướng đi.",
+          "limits": "Giai đoạn yên rồi cũng hết, nhưng không theo lịch, và cú chạy đầu tiên sau khi nén có thể thất bại. Các chấm chỉ đo độ yên; chúng không biết giá sẽ ra phía nào."
+        }
+      },
       "source": "glot 0.3\n\n/// Volatility squeeze: marks bars where the Bollinger Bands sit inside the Keltner channel,\n/// a sign of unusually quiet trading that often comes before a larger move. The columns show\n/// the close against the middle of the recent range, to hint at the side of the release.\n///\n/// Category: Volatility\n/// Level: Intermediate\n/// Features: combining two band indicators, bool series, plotshape at a fixed level\nindicator \"Volatility squeeze\"\n\ninput len = 20 (title = \"Length\", min = 2)\ninput bbMult = 2.0 (title = \"Bollinger width (standard deviations)\", min = 0.5)\ninput kcMult = 1.5 (title = \"Keltner width (ATRs)\", min = 0.5)\n\nlet basis = ta.sma(close, len)\nlet bbWidth = ta.stdev(close, len) * bbMult\nlet kcWidth = ta.atr(len) * kcMult\nlet squeezeOn = bbWidth < kcWidth\n\nlet rangeMid = (ta.highest(high, len) + ta.lowest(low, len)) / 2\nlet centre = basis + (rangeMid - basis) / 2    // halfway between the two middles\nlet momentum = close - centre\nlet prevMomentum = momentum[1]\n\nplot(momentum, \"momentum\", color = momentum >= prevMomentum ? color.up : color.down, style = columns)\nplotshape(squeezeOn, title = \"squeeze on\", shape = circle, at = bottom, color = color.neutral, size = tiny)\n"
     },
     {
@@ -551,6 +1079,18 @@
         "Tích lũy/phân phối",
         "Tổng cộng dồn khối lượng, có trọng số theo vị trí đóng cửa trong biên độ mỗi nến."
       ],
+      "notes": {
+        "en": {
+          "how": "Each bar gets a number from −1, a close at the low, to 1, a close at the high. The script multiplies it by the volume and adds it to a running total.",
+          "read": "The level of the line means nothing, because it depends on where the chart starts. Its direction is what counts: price making new highs while the line does not suggests that the rise has less volume behind it.",
+          "limits": "The formula ignores gaps between bars, and a close in the middle of the range counts as zero however large the volume. In currency and many CFD markets volume is the number of price changes, not the amount traded."
+        },
+        "vi": {
+          "how": "Mỗi nến nhận một số từ −1, đóng cửa tại đáy, đến 1, đóng cửa tại đỉnh. Script nhân số đó với khối lượng rồi cộng dồn vào một tổng.",
+          "read": "Mức của đường không có ý nghĩa, vì nó phụ thuộc chỗ biểu đồ bắt đầu. Cái cần xem là hướng: giá tạo đỉnh mới mà đường không theo gợi ý nhịp tăng có ít khối lượng đỡ hơn.",
+          "limits": "Công thức bỏ qua khoảng trống giá giữa các nến, và nến đóng cửa ở giữa biên độ tính bằng 0 dù khối lượng lớn cỡ nào. Ở thị trường tiền tệ và nhiều CFD, khối lượng là số lần giá đổi, không phải lượng đã giao dịch."
+        }
+      },
       "source": "glot 0.3\n\n/// Accumulation/distribution line: a running total of volume weighted by where each bar\n/// closes within its range. A rising line while price is flat hints at quiet buying.\n///\n/// Category: Volume\n/// Level: Beginner\n/// Features: ta.cum of a computed series, guarding a zero range\nindicator \"Accumulation/distribution\"\n\nlet location = high == low ? 0.0 : ((close - low) - (high - close)) / (high - low)\nlet ad = ta.cum(location * volume)\n\nplot(ad, \"A/D\", color = color.accent)\n"
     },
     {
@@ -564,6 +1104,18 @@
         "Chaikin Money Flow",
         "Trong N nến gần nhất, bao nhiêu khối lượng khớp khi giá đóng gần đỉnh so với gần đáy."
       ],
+      "notes": {
+        "en": {
+          "how": "Each bar's volume is weighted by where the close lies in its range, from −1 to 1. The 20-bar average of that is divided by the average volume, which gives a value between −1 and 1.",
+          "read": "Above zero, more volume traded on bars that closed in their upper half. Values that stay on one side for a long time say more than a short crossing, and many traders ignore readings between −0.05 and 0.05.",
+          "limits": "One bar with very large volume can hold the line up or down until it leaves the window. The result is only as good as the volume in your data, and tick volume is a stand-in for the real thing."
+        },
+        "vi": {
+          "how": "Khối lượng mỗi nến được nhân theo chỗ giá đóng cửa trong biên độ, từ −1 đến 1. Trung bình 20 nến của số đó chia cho khối lượng trung bình, cho ra giá trị giữa −1 và 1.",
+          "read": "Trên 0 nghĩa là khối lượng dồn nhiều hơn vào các nến đóng cửa ở nửa trên. Giá trị ở lâu một phía nói lên nhiều hơn một lần cắt ngắn, và nhiều người bỏ qua khoảng −0.05 đến 0.05.",
+          "limits": "Một nến có khối lượng rất lớn có thể giữ đường ở trên hoặc dưới cho tới khi nó rời cửa sổ. Kết quả chỉ tốt bằng khối lượng trong dữ liệu của bạn, và khối lượng tick chỉ là số thay thế cho khối lượng thật."
+        }
+      },
       "source": "glot 0.3\n\n/// Chaikin money flow (CMF): over the last N bars, how much volume traded with the close near\n/// the high versus near the low. Above zero: buying pressure; below zero: selling pressure.\n///\n/// Category: Volume\n/// Level: Intermediate\n/// Features: a close location value from 1 to −1, sums from ta.sma, columns\nindicator \"Chaikin money flow\"\n\ninput len = 20 (title = \"Length\", min = 1)\n\nlet location = high == low ? 0.0 : ((close - low) - (high - close)) / (high - low)\nlet cmf = ta.sma(location * volume, len) / ta.sma(volume, len)\n\nplot(cmf, \"CMF\", color = cmf >= 0 ? color.up : color.down, style = columns)\nhline(0.0, \"zero\", linestyle = dotted)\n"
     },
     {
@@ -574,6 +1126,18 @@
       "name": "Money flow index",
       "summary": "A volume-weighted RSI.",
       "vi": ["Money Flow Index (MFI)", "RSI có trọng số theo khối lượng."],
+      "notes": {
+        "en": {
+          "how": "The script multiplies the typical price by the volume and sorts the result into rising and falling bars over the last 14. The ratio of the two is scaled from 0 to 100 in the same way as RSI.",
+          "read": "It is read like RSI, but a move on small volume counts for less. A new price high with a lower index shows that less money followed the second push.",
+          "limits": "The levels of 80 and 20 are more usual than 70 and 30, because the index swings more widely. On symbols without real volume it measures activity and not money."
+        },
+        "vi": {
+          "how": "Script nhân giá điển hình với khối lượng rồi chia kết quả thành nến tăng và nến giảm trong 14 nến gần nhất. Tỷ lệ giữa hai phần được quy về thang 0 đến 100 giống như RSI.",
+          "read": "Đọc như RSI, nhưng nhịp đi với khối lượng nhỏ được tính nhẹ hơn. Giá tạo đỉnh mới mà chỉ số thấp hơn cho thấy ít tiền đi theo nhịp đẩy thứ hai hơn.",
+          "limits": "Mức 80 và 20 thông dụng hơn 70 và 30, vì chỉ số này dao động rộng hơn. Với mã không có khối lượng thật, nó đo mức hoạt động chứ không đo tiền."
+        }
+      },
       "source": "glot 0.3\n\n/// Money flow index (MFI): a volume-weighted RSI. Money flow is typical price × volume; it\n/// counts as positive when the typical price rose and negative when it fell.\n///\n/// Category: Volume\n/// Level: Intermediate\n/// Features: sums over a window from ta.sma × length, division by zero giving na\nindicator \"Money flow index\"\n\ninput len = 14 (title = \"Length\", min = 1)\n\nlet tp = hlc3\nlet prevTp = tp[1]\nlet flow = tp * volume\nlet upFlow = ta.sma(tp > prevTp ? flow : 0.0, len) * len\nlet downFlow = ta.sma(tp < prevTp ? flow : 0.0, len) * len\nlet ratio = upFlow / downFlow                       // na when there was no down flow\nlet mfi = ratio is na ? (upFlow > downFlow ? 100.0 : na) : 100 - 100 / (1 + ratio)\n\nplot(mfi, \"MFI\", color = color.accent)\nhline(80.0, \"overbought\")\nhline(20.0, \"oversold\")\n"
     },
     {
@@ -587,6 +1151,18 @@
         "On-balance volume (OBV)",
         "Cộng khối lượng khi nến đóng tăng, trừ khi nến đóng giảm, kèm đường trung bình làm tín hiệu."
       ],
+      "notes": {
+        "en": {
+          "how": "When a bar closes higher than the one before, its whole volume is added; when it closes lower, it is subtracted. An equal close changes nothing. A 20-bar average serves as a signal line.",
+          "read": "Compare the direction of the line with the direction of price. If both make new highs, volume supports the move; if price climbs and the line does not follow, the move has fewer participants.",
+          "limits": "A close one tick higher counts as much as a large rise, which makes the line jumpy. The starting point is arbitrary, so compare shapes and never levels between symbols."
+        },
+        "vi": {
+          "how": "Khi nến đóng cửa cao hơn nến trước, toàn bộ khối lượng được cộng vào; khi đóng cửa thấp hơn, khối lượng bị trừ đi. Đóng cửa bằng nhau thì không đổi. Trung bình 20 nến làm đường tín hiệu.",
+          "read": "So hướng của đường với hướng của giá. Cả hai cùng tạo đỉnh mới là khối lượng ủng hộ nhịp đi; giá lên mà đường không theo là nhịp có ít người tham gia hơn.",
+          "limits": "Đóng cửa cao hơn chỉ một tick cũng được tính như một nến tăng lớn, nên đường hay giật. Điểm bắt đầu là tùy ý, nên hãy so hình dạng, đừng so mức giữa các mã."
+        }
+      },
       "source": "glot 0.3\n\n/// On-balance volume (OBV): a running total that adds the bar's volume on an up close and\n/// subtracts it on a down close, with an average as a signal line.\n///\n/// Category: Volume\n/// Level: Beginner\n/// Features: ta.cum, nested ternaries, history with [1]\nindicator \"On-balance volume\"\n\ninput signalLen = 20 (title = \"Signal length\", min = 1)\n\nlet prevClose = close[1]\nlet signedVolume = close > prevClose ? volume : close < prevClose ? -volume : 0.0\nlet obv = ta.cum(signedVolume)\n\nplot(obv, \"OBV\", color = color.accent)\nplot(ta.ema(obv, signalLen), \"signal\", color = color.neutral)\n"
     },
     {
@@ -597,6 +1173,18 @@
       "name": "Relative volume",
       "summary": "Each bar's volume divided by its recent average.",
       "vi": ["Khối lượng tương đối", "Khối lượng mỗi nến chia cho trung bình gần đây của nó."],
+      "notes": {
+        "en": {
+          "how": "Each bar's volume is divided by the average of the last 20 bars. A value of 1 is ordinary, 2 is twice the usual activity, and bars at or above the spike level get a diamond.",
+          "read": "Volume shows where the market paid attention. A breakout with a reading above 2 had more participation than one at 0.8, and a spike with a small bar shows that buyers and sellers met in size.",
+          "limits": "Activity follows the clock, so the opening of a large session always looks like a spike against the quiet hours before it. The average here does not correct for the time of day."
+        },
+        "vi": {
+          "how": "Khối lượng mỗi nến được chia cho trung bình 20 nến gần nhất. Giá trị 1 là bình thường, 2 là gấp đôi mức thường lệ, và nến đạt hoặc vượt mức đột biến được gắn hình thoi.",
+          "read": "Khối lượng cho thấy thị trường chú ý vào đâu. Phá vỡ với giá trị trên 2 có nhiều người tham gia hơn phá vỡ ở 0.8, còn khối lượng đột biến trên một nến nhỏ cho thấy bên mua và bên bán đụng nhau với lượng lớn.",
+          "limits": "Mức hoạt động đi theo giờ trong ngày, nên lúc mở một phiên lớn lúc nào cũng trông như đột biến so với những giờ yên trước đó. Trung bình ở đây không điều chỉnh theo giờ trong ngày."
+        }
+      },
       "source": "glot 0.3\n\n/// Relative volume: each bar's volume divided by its recent average. Columns above the spike\n/// level are marked; a spike on a wide bar often shows where larger players acted.\n///\n/// Category: Volume\n/// Level: Beginner\n/// Features: ratios, columns colored by candle direction, plotshape on a condition\nindicator \"Relative volume\"\n\ninput len = 20 (title = \"Average length\", min = 1)\ninput spike = 2.0 (title = \"Spike level\", min = 1.1, step = 0.1)\n\nlet rvol = volume / ta.sma(volume, len)\nlet isSpike = rvol >= spike\n\nplot(rvol, \"relative volume\", color = close >= open ? color.up : color.down, style = columns)\nhline(1.0, \"average\", linestyle = dotted)\nhline(spike, \"spike level\")\nplotshape(isSpike, title = \"spike\", shape = diamond, at = top, color = color.accent, size = tiny)\n"
     },
     {
@@ -610,6 +1198,18 @@
         "VWAP và các dải",
         "Giá trung bình theo khối lượng của mỗi ngày UTC, với các dải cách một và hai độ lệch chuẩn theo khối lượng."
       ],
+      "notes": {
+        "en": {
+          "how": "VWAP is the average price of the day, with each bar weighted by its volume, and it starts afresh at midnight UTC. The bands lie one and two volume-weighted standard deviations away.",
+          "read": "Price above VWAP means that the average buyer of the day is in profit. In quiet sessions price tends to come back to the line; on trending days it leaves early and does not return.",
+          "limits": "In the first bars of a day the bands are very narrow and mean little. If your market has a clear opening time, a line that restarts at midnight UTC includes hours you may not want to count."
+        },
+        "vi": {
+          "how": "VWAP là giá trung bình của ngày, mỗi nến tính theo khối lượng của nó, và bắt đầu lại lúc nửa đêm UTC. Các dải nằm cách một và hai độ lệch chuẩn tính theo khối lượng.",
+          "read": "Giá trên VWAP nghĩa là người mua trung bình trong ngày đang có lời. Ở phiên yên ắng, giá hay quay về đường này; ở ngày có xu hướng, giá rời đi sớm và không quay lại.",
+          "limits": "Ở những nến đầu ngày, các dải rất hẹp và ít ý nghĩa. Nếu thị trường của bạn có giờ mở cửa rõ ràng, đường bắt đầu lại lúc nửa đêm UTC sẽ tính cả những giờ bạn có thể không muốn tính."
+        }
+      },
       "source": "glot 0.3\n\n/// Volume-weighted average price for each UTC day, with bands one and two volume-weighted\n/// standard deviations away. The line resets at the start of every day.\n///\n/// Category: Volume\n/// Level: Beginner\n/// Features: ta.vwap struct result (basis, upper, lower), the mult argument, fill\nindicator \"VWAP bands\" (overlay = true)\n\ninput inner = 1.0 (title = \"Inner band (standard deviations)\", min = 0.1)\ninput outer = 2.0 (title = \"Outer band (standard deviations)\", min = 0.1)\n\nlet v1 = ta.vwap(hlc3, mult = inner)\nlet v2 = ta.vwap(hlc3, mult = outer)\n\nplot(v1.basis, \"VWAP\", color = color.accent, linewidth = 2)\nlet u1 = plot(v1.upper, \"upper 1\", color = color.down)\nlet l1 = plot(v1.lower, \"lower 1\", color = color.up)\nlet u2 = plot(v2.upper, \"upper 2\", color = color.down)\nlet l2 = plot(v2.lower, \"lower 2\", color = color.up)\nfill(u1, u2, color = color.with_alpha(color.down, 0.08))\nfill(l1, l2, color = color.with_alpha(color.up, 0.08))\n"
     },
     {
@@ -623,6 +1223,18 @@
         "Phá vỡ kênh Donchian",
         "Mua khi giá đóng cửa trên đỉnh cao nhất của N nến gần nhất, bán khi đóng cửa dưới đáy thấp nhất."
       ],
+      "notes": {
+        "en": {
+          "how": "The strategy buys when a bar closes above the highest high of the previous 40 bars and sells short on a close below the lowest low. It uses the channel of the bar before, so a bar can really break it. The stop is two ATRs away and the target three.",
+          "read": "In the report, look at the share of winning trades next to the size of an average win. With a target 1.5 times the stop, about 40% winners are needed just to break even, before costs.",
+          "limits": "Breakouts fail often, and in a range this strategy buys the top and sells the bottom. A longer channel trades less and needs more data before the result says anything. The strategy ignores new signals while a trade is open."
+        },
+        "vi": {
+          "how": "Chiến lược mua khi nến đóng cửa trên đỉnh cao nhất của 40 nến trước đó và bán khống khi đóng cửa dưới đáy thấp nhất. Nó dùng kênh của nến trước, nên nến hiện tại mới phá được. Dừng lỗ cách hai ATR, chốt lời cách ba ATR.",
+          "read": "Trong báo cáo, hãy xem tỷ lệ lệnh thắng cùng với độ lớn trung bình của lệnh thắng. Với chốt lời bằng 1.5 lần dừng lỗ, cần khoảng 40% lệnh thắng chỉ để hòa vốn, chưa kể chi phí.",
+          "limits": "Phá vỡ thất bại thường xuyên, và khi giá đi ngang chiến lược này mua ở đỉnh, bán ở đáy. Kênh dài hơn thì ít lệnh hơn và cần nhiều dữ liệu hơn để kết quả nói lên điều gì. Chiến lược bỏ qua tín hiệu mới khi đang có lệnh mở."
+        }
+      },
       "source": "glot 0.3\n\n/// Enters long on a close above the highest high of the last N bars, short on a close below\n/// the lowest low. Stop and target are distances measured in ATRs.\n/// An example for learning, not a recommendation. Trading involves risk of loss.\n///\n/// Category: Breakout\n/// Level: Beginner\n/// Features: long and short entries, stop and target as distances, history with [1]\nstrategy \"Donchian breakout\" (overlay = true, fill = pine, account = netting)\n\ninput len = 40 (title = \"Channel length\", min = 5)\ninput stopAtr = 2.0 (title = \"Stop in ATRs\", min = 0.5)\ninput targetAtr = 3.0 (title = \"Target in ATRs\", min = 0.5)\n\nlet upper = ta.highest(high, len)\nlet lower = ta.lowest(low, len)\nlet hi = upper[1]     // the channel of the previous bars, so the current bar can break it\nlet lo = lower[1]\n\nlet atr = ta.atr(14)\n\nif close > hi and position.size == 0 {\n    trade.buy(size = risk_pct(1%), sl = dist.price(atr * stopAtr), tp = dist.price(atr * targetAtr), reason = \"breakout_long\")\n}\nif close < lo and position.size == 0 {\n    trade.sell(size = risk_pct(1%), sl = dist.price(atr * stopAtr), tp = dist.price(atr * targetAtr), reason = \"breakout_short\")\n}\n\nplot(hi, \"channel high\")\nplot(lo, \"channel low\")\n"
     },
     {
@@ -636,6 +1248,18 @@
         "Phá vỡ biên độ mở phiên",
         "Sau những nến đầu từ giờ UTC bạn chọn, mua khi đóng cửa trên biên độ hoặc bán khi đóng cửa dưới, mỗi ngày một lần."
       ],
+      "notes": {
+        "en": {
+          "how": "The first four bars from 07:00 UTC set a range. The first close above it buys, the first close below it sells, and only one trade a day is allowed. The stop is at the other side of the range, the target 1.5 ranges away, and at 20:00 UTC everything is closed.",
+          "read": "The size follows from the range: a wide morning gives a small position and a narrow one a large position, so that each trade risks about 1%. That makes days comparable with each other.",
+          "limits": "On very narrow mornings the stop is close, and spread and slippage take a large part of the target. Include realistic costs in the backtest and check what happens when you move the start by one hour. A result that lives on one exact hour is probably luck."
+        },
+        "vi": {
+          "how": "Bốn nến đầu từ 07:00 UTC tạo thành một vùng. Lần đóng cửa đầu tiên trên vùng thì mua, lần đầu tiên dưới vùng thì bán, và mỗi ngày chỉ một lệnh. Dừng lỗ ở mép bên kia của vùng, chốt lời cách 1.5 lần độ rộng vùng, và đến 20:00 UTC thì đóng hết.",
+          "read": "Khối lượng lệnh tính từ độ rộng vùng: buổi sáng rộng thì vị thế nhỏ, buổi sáng hẹp thì vị thế lớn, để mỗi lệnh chịu rủi ro khoảng 1%. Nhờ vậy các ngày so được với nhau.",
+          "limits": "Vào buổi sáng rất hẹp, dừng lỗ nằm sát, nên spread và trượt giá ăn mất một phần lớn của mức chốt lời. Hãy tính chi phí sát thực tế trong backtest và xem điều gì xảy ra khi dời giờ bắt đầu một tiếng. Kết quả chỉ sống nhờ đúng một giờ thì có lẽ là may mắn."
+        }
+      },
       "source": "glot 0.3\n\n/// Opening range breakout: after the first bars from a chosen UTC hour, buys a close above\n/// the range or sells a close below it, once per day. The stop is the other side of the range\n/// and the target is a multiple of the range. Open trades close at a set hour.\n/// An example for learning, not a recommendation. Trading involves risk of loss.\n///\n/// Category: Breakout\n/// Level: Intermediate\n/// Features: time-of-day state, one trade per day, level() stops, trade.close_all at a time\nstrategy \"Opening range breakout\" (overlay = true, fill = pine, account = netting)\n\ninput startHour = 7 (title = \"Range start hour (UTC)\", min = 0, max = 23)\ninput rangeBars = 4 (title = \"Bars in the range\", min = 1)\ninput exitHour = 20 (title = \"Close trades at hour (UTC)\", min = 0, max = 23)\ninput targetMult = 1.5 (title = \"Target in range sizes\", min = 0.5, step = 0.5)\n\nlet hour = time.hour(time)\nlet starts = hour == startHour and time.minute(time) == 0\n\nvar count = 0\nvar rangeHigh = high\nvar rangeLow = low\nvar tradedToday = false\n\nif starts {\n    count = 1\n    rangeHigh = high\n    rangeLow = low\n    tradedToday = false\n} else if count > 0 and count < rangeBars {\n    count += 1\n    rangeHigh = math.max(rangeHigh, high)\n    rangeLow = math.min(rangeLow, low)\n}\n\nlet ready = count >= rangeBars and not starts and hour < exitHour\nlet size = rangeHigh - rangeLow\nif ready and not tradedToday and position.size == 0 {\n    if close > rangeHigh {\n        trade.buy(size = risk_pct(1%), sl = level(rangeLow), tp = dist.price(size * targetMult), reason = \"orb_long\")\n        tradedToday = true\n    } else if close < rangeLow {\n        trade.sell(size = risk_pct(1%), sl = level(rangeHigh), tp = dist.price(size * targetMult), reason = \"orb_short\")\n        tradedToday = true\n    }\n}\nif hour == exitHour and position.size != 0 {\n    trade.close_all(reason = \"end_of_day\")\n}\n\nplot(count >= rangeBars ? rangeHigh : na, \"range high\", color = color.up, style = step, join = false)\nplot(count >= rangeBars ? rangeLow : na, \"range low\", color = color.down, style = step, join = false)\n"
     },
     {
@@ -649,6 +1273,18 @@
         "Phá vỡ sau nén",
         "Chờ Bollinger Bands mở ra khỏi kênh Keltner sau khi nén, rồi vào lệnh theo phía giá đóng cửa so với đường giữa."
       ],
+      "notes": {
+        "en": {
+          "how": "The strategy waits until the Bollinger Bands have been inside the Keltner channel and come out again. On that bar it buys if the close is above the 20-bar average and sells if it is below, with a stop of 1.5 ATRs and a target of 3 ATRs.",
+          "read": "The target is twice the stop, so the strategy can lose more often than it wins and still break even: one win in three, before costs. Watch the longest losing streak and ask whether you would have kept going.",
+          "limits": "At the release ATR is still small from the quiet period, which puts the stop close to price. Signals are rare, so test on several years or markets before you trust the numbers."
+        },
+        "vi": {
+          "how": "Chiến lược chờ dải Bollinger nằm trong kênh Keltner rồi đi ra. Ở nến đó, nó mua nếu giá đóng cửa trên trung bình 20 nến và bán nếu ở dưới, với dừng lỗ 1.5 ATR và chốt lời 3 ATR.",
+          "read": "Chốt lời gấp đôi dừng lỗ, nên chiến lược có thể thua nhiều hơn thắng mà vẫn hòa vốn: cứ ba lệnh thắng một, chưa kể chi phí. Hãy xem chuỗi thua dài nhất và tự hỏi liệu bạn có giữ được kỷ luật không.",
+          "limits": "Lúc giá bung ra, ATR vẫn còn nhỏ từ giai đoạn yên, nên dừng lỗ nằm sát giá. Tín hiệu hiếm, vì vậy hãy kiểm tra trên nhiều năm hoặc nhiều thị trường trước khi tin con số."
+        }
+      },
       "source": "glot 0.3\n\n/// Volatility squeeze breakout: waits for the Bollinger Bands to come back out of the Keltner\n/// channel after a squeeze, then trades in the direction of the close against the middle line.\n/// Stop and target are ATR distances.\n/// An example for learning, not a recommendation. Trading involves risk of loss.\n///\n/// Category: Breakout\n/// Level: Intermediate\n/// Features: a state change between bars (squeeze on, then off), history of a bool\nstrategy \"Squeeze breakout\" (overlay = true, fill = pine, account = netting)\n\ninput len = 20 (title = \"Length\", min = 2)\ninput stopAtr = 1.5 (title = \"Stop in ATRs\", min = 0.5)\ninput targetAtr = 3.0 (title = \"Target in ATRs\", min = 0.5)\n\nlet basis = ta.sma(close, len)\nlet bbWidth = ta.stdev(close, len) * 2\nlet atr = ta.atr(len)\nlet squeezeOn = bbWidth < atr * 1.5\nlet wasOn = squeezeOn[1]\nlet released = wasOn and not squeezeOn\n\nif released and position.size == 0 {\n    if close > basis {\n        trade.buy(size = risk_pct(1%), sl = dist.price(atr * stopAtr), tp = dist.price(atr * targetAtr), reason = \"squeeze_long\")\n    } else {\n        trade.sell(size = risk_pct(1%), sl = dist.price(atr * stopAtr), tp = dist.price(atr * targetAtr), reason = \"squeeze_short\")\n    }\n}\n\nplot(basis + bbWidth, \"upper band\")\nplot(basis - bbWidth, \"lower band\")\nplotshape(squeezeOn, title = \"squeeze\", shape = circle, at = bottom, color = color.neutral, size = tiny)\n"
     },
     {
@@ -662,6 +1298,18 @@
         "Hồi về giữa dải Bollinger",
         "Mua khi giá đóng cửa quay lại trong dải dưới, bán khi quay lại trong dải trên, rồi thoát ở đường giữa."
       ],
+      "notes": {
+        "en": {
+          "how": "A close below the lower band is not the signal; the signal is the first close back above it. The strategy then buys and holds until price closes at the 20-bar average or beyond. The upper band works the same way for shorts.",
+          "read": "Such systems usually show many small wins and a few larger losses. Judge the average result per trade, not the share of winners, and check how much the worst ten trades cost.",
+          "limits": "There is a stop at two ATRs but no fixed target, and the average can move toward the entry, so a trade may \"reach the average\" at a loss. Strong trends are the bad case. A trend filter is the first thing to try."
+        },
+        "vi": {
+          "how": "Đóng cửa dưới dải dưới chưa phải tín hiệu; tín hiệu là lần đầu tiên giá đóng cửa trở lại trên dải. Lúc đó chiến lược mua và giữ tới khi giá đóng cửa tại hoặc vượt trung bình 20 nến. Dải trên hoạt động tương tự cho lệnh bán.",
+          "read": "Hệ thống kiểu này thường có nhiều lệnh thắng nhỏ và vài lệnh thua lớn hơn. Hãy đánh giá theo kết quả trung bình mỗi lệnh, không theo tỷ lệ thắng, và xem mười lệnh tệ nhất tốn bao nhiêu.",
+          "limits": "Có dừng lỗ hai ATR nhưng không có mức chốt lời cố định, và đường trung bình có thể dời về phía giá vào, nên một lệnh có thể \"chạm trung bình\" mà vẫn lỗ. Xu hướng mạnh là trường hợp xấu. Bộ lọc xu hướng là thứ nên thử đầu tiên."
+        }
+      },
       "source": "glot 0.3\n\n/// Bollinger band reversion: buys when the close comes back inside the lower band and sells\n/// when it comes back inside the upper band, then exits at the middle line. An ATR stop caps\n/// each loss; mean reversion loses in strong trends.\n/// An example for learning, not a recommendation. Trading involves risk of loss.\n///\n/// Category: Mean reversion\n/// Level: Beginner\n/// Features: crosses_over a band, exits by id, position.side\nstrategy \"Bollinger reversion\" (overlay = true, fill = pine, account = netting)\n\ninput len = 20 (title = \"Length\", min = 2)\ninput mult = 2.0 (title = \"Width in standard deviations\", min = 0.5)\n\nlet basis = ta.sma(close, len)\nlet dev = ta.stdev(close, len) * mult\nlet upper = basis + dev\nlet lower = basis - dev\nlet atr = ta.atr(14)\nlet backInsideLow = close crosses_over lower\nlet backInsideHigh = close crosses_under upper\n\nif backInsideLow and position.size == 0 {\n    trade.buy(size = risk_pct(1%), sl = dist.price(atr * 2), id = \"L\", reason = \"band_reentry_long\")\n}\nif backInsideHigh and position.size == 0 {\n    trade.sell(size = risk_pct(1%), sl = dist.price(atr * 2), id = \"S\", reason = \"band_reentry_short\")\n}\nif position.side == buy and close >= basis {\n    trade.close(\"L\", reason = \"basis_reached\")\n}\nif position.side == sell and close <= basis {\n    trade.close(\"S\", reason = \"basis_reached\")\n}\n\nplot(upper, \"upper\")\nplot(basis, \"basis\")\nplot(lower, \"lower\")\n"
     },
     {
@@ -675,6 +1323,18 @@
         "RSI hồi về trung bình",
         "Mua khi RSI rời vùng quá bán và đóng lệnh khi RSI về mức giữa."
       ],
+      "notes": {
+        "en": {
+          "how": "The strategy buys when RSI comes back above 30 and closes the trade when RSI reaches 50. It only buys. Each position is worth 20% of equity, and the stop is 2.5 ATRs from the entry.",
+          "read": "Size here is a share of equity and not a fixed risk, so the loss at the stop grows with volatility. Compare it with the other examples, which risk 1% per trade, to see how differently the two methods behave in wild markets.",
+          "limits": "RSI can return above 30 several times while price keeps falling, and each return is a new trade. A market that rises over the whole test also flatters a strategy that only buys, so compare it with simply holding."
+        },
+        "vi": {
+          "how": "Chiến lược mua khi RSI quay lên trên 30 và đóng lệnh khi RSI tới 50. Nó chỉ mua. Mỗi vị thế bằng 20% vốn, dừng lỗ cách giá vào 2.5 ATR.",
+          "read": "Khối lượng ở đây là một phần vốn chứ không phải mức rủi ro cố định, nên khoản lỗ khi chạm dừng lỗ tăng theo biến động. Hãy so với các ví dụ khác, vốn chịu rủi ro 1% mỗi lệnh, để thấy hai cách khác nhau thế nào khi thị trường biến động mạnh.",
+          "limits": "RSI có thể quay lên trên 30 nhiều lần trong khi giá vẫn giảm, và mỗi lần là một lệnh mới. Thị trường tăng suốt giai đoạn kiểm tra cũng tô đẹp cho chiến lược chỉ mua, nên hãy so với việc mua rồi giữ."
+        }
+      },
       "source": "glot 0.3\n\n/// Buys when RSI leaves the oversold zone and closes when it reaches the middle.\n/// Mean reversion fails in strong trends; the stop limits each loss.\n/// An example for learning, not a recommendation. Trading involves risk of loss.\n///\n/// Category: Mean reversion\n/// Level: Beginner\n/// Features: equity_pct sizing, exit on a level\nstrategy \"RSI mean reversion\" (overlay = false, fill = pine, account = netting)\n\ninput len = 14 (title = \"RSI length\", min = 2)\ninput lower = 30.0 (title = \"Oversold\", min = 5, max = 50)\ninput exitLevel = 50.0 (title = \"Exit level\", min = 30, max = 70)\n\nlet r = ta.rsi(close, len)\n\nlet atr = ta.atr(14)\n\nif r crosses_over lower and position.size == 0 {\n    trade.buy(size = equity_pct(20%), sl = dist.price(atr * 2.5), id = \"L\", reason = \"rsi_exit_oversold\")\n}\nif r >= exitLevel and position.side == buy {\n    trade.close(\"L\", reason = \"rsi_mid\")\n}\n\nplot(r, \"rsi\")\nplot(lower, \"oversold\")\n"
     },
     {
@@ -688,6 +1348,18 @@
         "Hồi về VWAP",
         "Khi giá đóng cửa dưới dải dưới (hai độ lệch chuẩn dưới VWAP trong ngày) và RSI quá bán, mua với mục tiêu quay về VWAP."
       ],
+      "notes": {
+        "en": {
+          "how": "Two things must be true on the same bar: the close is under the day's lower band, two deviations below VWAP, and RSI is below 30. The strategy then buys and closes the trade at the first close at or above VWAP.",
+          "read": "The target moves during the day as VWAP itself moves. Check in the trade list how long positions stay open and how often the exit came from the stop.",
+          "limits": "VWAP restarts at midnight UTC, and the strategy does not close trades at the end of the day, so a trade can carry over and get a new target. Buying into a fall is dangerous on days with news; the stop limits the loss but can be filled at a worse price."
+        },
+        "vi": {
+          "how": "Hai điều kiện phải đúng trên cùng một nến: giá đóng cửa dưới dải dưới của ngày, tức hai độ lệch dưới VWAP, và RSI dưới 30. Khi đó chiến lược mua, và đóng lệnh ở lần đóng cửa đầu tiên bằng hoặc trên VWAP.",
+          "read": "Mức thoát dời trong ngày vì chính VWAP dời. Hãy xem trong danh sách lệnh vị thế mở bao lâu và bao nhiêu lần thoát là do dừng lỗ.",
+          "limits": "VWAP bắt đầu lại lúc nửa đêm UTC, và chiến lược không đóng lệnh cuối ngày, nên một lệnh có thể kéo sang hôm sau và nhận mức thoát mới. Mua khi giá đang rơi rất nguy hiểm vào ngày có tin; dừng lỗ giới hạn khoản lỗ nhưng có thể khớp ở giá xấu hơn."
+        }
+      },
       "source": "glot 0.3\n\n/// VWAP reversion: when price closes below the lower band (two volume-weighted standard\n/// deviations under the day's VWAP) with RSI oversold, it buys and aims back at the VWAP.\n/// Long only. The stop is an ATR distance.\n/// An example for learning, not a recommendation. Trading involves risk of loss.\n///\n/// Category: Mean reversion\n/// Level: Intermediate\n/// Features: ta.vwap bands, combining two conditions, exit on a moving level\nstrategy \"VWAP reversion\" (overlay = true, fill = pine, account = netting)\n\ninput bandMult = 2.0 (title = \"Band in standard deviations\", min = 0.5)\ninput rsiMax = 30.0 (title = \"RSI below\", min = 5, max = 50)\n\nlet v = ta.vwap(hlc3, mult = bandMult)\nlet r = ta.rsi(close, 14)\nlet atr = ta.atr(14)\nlet stretched = close < v.lower and r < rsiMax\n\nif stretched and position.size == 0 {\n    trade.buy(size = risk_pct(1%), sl = dist.price(atr * 2), id = \"L\", reason = \"vwap_stretch_long\")\n}\nif position.side == buy and close >= v.basis {\n    trade.close(\"L\", reason = \"vwap_reached\")\n}\n\nplot(v.basis, \"VWAP\", color = color.accent)\nplot(v.lower, \"lower band\", color = color.up)\n"
     },
     {
@@ -701,6 +1373,18 @@
         "Dừng lỗ dời theo ATR",
         "Thoát lệnh ở một đường bám dưới giá vài ATR và không bao giờ hạ xuống."
       ],
+      "notes": {
+        "en": {
+          "how": "A cross of the 20-bar EMA over the 50-bar EMA opens a long. From then on the script keeps the highest value of close minus three ATRs, and closes the trade on the first bar that closes below that line. A fixed stop four ATRs away stays with the broker.",
+          "read": "The exit is the lesson here, not the entry. There is no target, so a few long trends have to pay for many small losses. A larger distance keeps you in longer and gives back more at the end.",
+          "limits": "The trailing line is checked at the close of a bar, so price can fall well below it within the bar. Only the fixed stop works in between, and in a gap even that can be filled lower."
+        },
+        "vi": {
+          "how": "EMA 20 nến cắt lên EMA 50 nến thì mở lệnh mua. Từ đó script giữ giá trị cao nhất của giá đóng cửa trừ ba ATR, và đóng lệnh ở nến đầu tiên đóng cửa dưới đường đó. Một dừng lỗ cố định cách bốn ATR được đặt sẵn ở broker.",
+          "read": "Bài học ở đây là cách thoát, không phải cách vào. Không có chốt lời, nên vài xu hướng dài phải bù cho nhiều khoản lỗ nhỏ. Khoảng cách lớn hơn giữ bạn trong lệnh lâu hơn và trả lại nhiều lời hơn lúc cuối.",
+          "limits": "Đường kéo theo chỉ được xét khi nến đóng cửa, nên trong lúc nến chạy giá có thể rơi sâu dưới nó. Giữa hai lần xét chỉ có dừng lỗ cố định hoạt động, và khi giá nhảy khoảng trống thì cả nó cũng có thể khớp ở giá thấp hơn."
+        }
+      },
       "source": "glot 0.3\n\n/// Exits on a trailing line that follows price up by a few ATRs and never moves down.\n/// Entries come from a simple EMA cross; the exit line starts three ATRs\n/// below the entry close and only ever moves up. The trade closes on the first bar that\n/// closes under the line. A fixed stop at the broker still caps the worst case.\n/// An example for learning, not a recommendation. Trading involves risk of loss.\n///\n/// Category: Risk management\n/// Level: Intermediate\n/// Features: a ratchet kept in var, position.size, exit on a bar close, plot of the trail\nstrategy \"ATR trailing exit\" (overlay = true, fill = pine, account = netting)\n\ninput trailAtr = 3.0 (title = \"Trail distance in ATRs\", min = 0.5, step = 0.5)\ninput stopAtr = 4.0 (title = \"Hard stop in ATRs\", min = 0.5, step = 0.5)\n\nlet fast = ta.ema(close, 20)\nlet slow = ta.ema(close, 50)\nlet atr = ta.atr(14)\nlet entrySignal = fast crosses_over slow\nlet candidate = close - atr * trailAtr\n\nvar trail: float? = na\nif position.size == 0 {\n    trail = na\n} else {\n    trail = math.max(trail ?? candidate, candidate)     // never moves down\n}\n\nif position.size != 0 and close < (trail ?? close) {\n    trade.close(\"L\", reason = \"trail_hit\")\n}\nif entrySignal and position.size == 0 {\n    trade.buy(size = risk_pct(1%), sl = dist.price(atr * stopAtr), id = \"L\", reason = \"ema_cross_long\")\n}\n\nplot(fast, \"fast EMA\", color = color.up)\nplot(slow, \"slow EMA\", color = color.neutral)\nplot(trail, \"trailing exit\", color = color.down, style = step, join = false)\n"
     },
     {
@@ -714,6 +1398,18 @@
         "Giới hạn lỗ ngày",
         "Giới hạn lỗ mỗi ngày và số lệnh mỗi ngày, hai hàng rào mà nhiều quỹ prop yêu cầu."
       ],
+      "notes": {
+        "en": {
+          "how": "At the start of each UTC day the script notes the equity. When equity has fallen by 2%, it closes the open trade and blocks new ones until the next day. It also stops after three trades. The entries are a plain EMA cross and only serve as an example.",
+          "read": "Copy the lines from dayStart to blocked into your own strategy to give it the same guard. The loss counts open positions too, because equity includes them.",
+          "limits": "The check runs when a bar closes, so the loss can be larger than the limit before the script reacts; use a smaller limit than the rule you must obey. Prop firms count the day and the starting value in their own ways, so read their definition first."
+        },
+        "vi": {
+          "how": "Đầu mỗi ngày UTC, script ghi lại vốn. Khi vốn giảm 2%, nó đóng lệnh đang mở và chặn lệnh mới tới ngày hôm sau. Nó cũng dừng sau ba lệnh. Điểm vào chỉ là giao cắt EMA đơn giản, dùng làm ví dụ.",
+          "read": "Chép các dòng từ dayStart đến blocked vào chiến lược của bạn để có lớp bảo vệ tương tự. Khoản lỗ tính cả vị thế đang mở, vì vốn đã bao gồm chúng.",
+          "limits": "Việc kiểm tra chạy khi nến đóng, nên khoản lỗ có thể vượt giới hạn trước khi script kịp phản ứng; hãy đặt giới hạn nhỏ hơn mức bạn phải tuân thủ. Các quỹ cấp vốn tính ngày và mức vốn đầu ngày theo cách riêng, nên hãy đọc định nghĩa của họ trước."
+        }
+      },
       "source": "glot 0.3\n\n/// A daily loss limit and a daily trade cap, the guard rails many prop-firm rules require.\n/// Equity is noted at the start of each UTC day; once it falls by the limit, open trades are\n/// closed and no new trade opens until the next day. Entries are a simple EMA cross.\n/// An example for learning, not a recommendation. Trading involves risk of loss.\n///\n/// Category: Risk management\n/// Level: Intermediate\n/// Features: account.equity, money arithmetic, counters reset each day\nstrategy \"Daily loss limit\" (overlay = true, fill = pine, account = netting)\n\ninput maxLossPct = 2.0 (title = \"Daily loss limit %\", min = 0.1, step = 0.1)\ninput maxTrades = 3 (title = \"Most trades per day\", min = 1)\n\nlet fast = ta.ema(close, 9)\nlet slow = ta.ema(close, 21)\nlet atr = ta.atr(14)\nlet crossUp = fast crosses_over slow\nlet crossDown = fast crosses_under slow\nlet newDay = time.hour(time) == 0 and time.minute(time) == 0\n\nvar dayStart = account.equity\nvar tradesToday = 0\nif newDay {\n    dayStart = account.equity\n    tradesToday = 0\n}\nlet lossPct = (dayStart - account.equity) / dayStart * 100\nlet blocked = lossPct >= maxLossPct or tradesToday >= maxTrades\n\nif lossPct >= maxLossPct and position.size != 0 {\n    trade.close_all(reason = \"daily_loss_limit\")\n}\nif not blocked and position.size == 0 {\n    if crossUp {\n        trade.buy(size = risk_pct(0.5%), sl = dist.price(atr * 2), tp = dist.price(atr * 2), reason = \"ema_cross_long\")\n        tradesToday += 1\n    } else if crossDown {\n        trade.sell(size = risk_pct(0.5%), sl = dist.price(atr * 2), tp = dist.price(atr * 2), reason = \"ema_cross_short\")\n        tradesToday += 1\n    }\n}\n\nplot(fast, \"fast EMA\", color = color.up)\nplot(slow, \"slow EMA\", color = color.down)\nbgcolor(blocked ? color.with_alpha(color.neutral, 0.10) : na)\n"
     },
     {
@@ -727,6 +1423,18 @@
         "Thoát theo thời gian",
         "Lệnh chưa chạm mục tiêu sau N nến thì đóng, và không giữ lệnh nào qua giờ chốt trong ngày."
       ],
+      "notes": {
+        "en": {
+          "how": "The strategy buys when RSI crosses back above 30, and then the clock takes over. A trade that has met neither its stop nor its target after 24 bars is closed, and from 21:00 UTC nothing stays open.",
+          "read": "Time limits free up capital from trades that go nowhere, and avoid overnight swap charges and gaps. In the report, group trades by exit reason: time_limit, daily_cutoff, stop or target.",
+          "limits": "Try several values for the bar limit. If only one of them looks good, the result is fitted to the past. New trades are allowed from 01:00 UTC until the cut-off, so a late entry has little time to work."
+        },
+        "vi": {
+          "how": "Chiến lược mua khi RSI cắt trở lại trên 30, sau đó thời gian quyết định. Lệnh nào sau 24 nến chưa chạm dừng lỗ hay chốt lời thì bị đóng, và từ 21:00 UTC không giữ lệnh nào.",
+          "read": "Giới hạn thời gian giải phóng vốn khỏi những lệnh không đi đâu, và tránh phí qua đêm cùng khoảng trống giá. Trong báo cáo, hãy nhóm lệnh theo lý do thoát: time_limit, daily_cutoff, dừng lỗ hoặc chốt lời.",
+          "limits": "Hãy thử vài giá trị cho giới hạn số nến. Nếu chỉ một giá trị cho kết quả đẹp thì kết quả đó đã bị khớp theo quá khứ. Lệnh mới được phép từ 01:00 UTC tới giờ cắt, nên lệnh vào muộn có ít thời gian để chạy."
+        }
+      },
       "source": "glot 0.3\n\n/// Time-based exits: a trade that has not reached its target after N bars is closed, and no\n/// trade is kept past a daily cut-off hour. Entries are RSI crosses; the point is the exits.\n/// An example for learning, not a recommendation. Trading involves risk of loss.\n///\n/// Category: Risk management\n/// Level: Beginner\n/// Features: position.bars_since_entry, time.hour, trade.close_all\nstrategy \"Time exit\" (overlay = false, fill = pine, account = netting)\n\ninput maxBars = 24 (title = \"Close after N bars\", min = 1)\ninput cutoffHour = 21 (title = \"Daily cut-off hour (UTC)\", min = 0, max = 23)\n\nlet r = ta.rsi(close, 14)\nlet atr = ta.atr(14)\nlet longSignal = r crosses_over 30.0\nlet hour = time.hour(time)\nlet tradingHours = hour >= 1 and hour < cutoffHour\n\nif longSignal and tradingHours and position.size == 0 {\n    trade.buy(size = risk_pct(1%), sl = dist.price(atr * 2), tp = dist.price(atr * 3), reason = \"rsi_long\")\n}\nif position.size != 0 and position.bars_since_entry >= maxBars {\n    trade.close_all(reason = \"time_limit\")\n}\nif position.size != 0 and hour >= cutoffHour {\n    trade.close_all(reason = \"daily_cutoff\")\n}\n\nplot(r, \"RSI\")\nhline(30.0, \"oversold\")\n"
     },
     {
@@ -740,6 +1448,18 @@
         "Hồi về EMA",
         "Khi EMA nhanh nằm trên EMA chậm, mua ở lần đóng cửa đầu tiên trở lại trên EMA nhanh sau khi giá lùi xuống dưới."
       ],
+      "notes": {
+        "en": {
+          "how": "The trend is up while the 20-bar EMA is above the 100-bar EMA. When price has dipped and closes back above the fast line, the strategy buys. The stop goes to the lowest low of the last ten bars and the target is twice that distance.",
+          "read": "The stop comes from the chart instead of a formula, so it lies where the pullback would have failed. The size adjusts to it and keeps the risk near 1% of equity.",
+          "limits": "In a weak trend price crosses the fast EMA often, and the strategy buys each time. When the recent low is very close, the position grows large and costs weigh more. It only buys, so test it over falling markets too."
+        },
+        "vi": {
+          "how": "Xu hướng là tăng khi EMA 20 nến nằm trên EMA 100 nến. Khi giá đã lùi xuống rồi đóng cửa trở lại trên đường nhanh, chiến lược mua. Dừng lỗ đặt ở đáy thấp nhất của mười nến gần nhất, chốt lời cách gấp đôi khoảng đó.",
+          "read": "Dừng lỗ lấy từ biểu đồ thay vì từ công thức, nên nó nằm ở chỗ mà nhịp điều chỉnh coi như đã hỏng. Khối lượng lệnh chỉnh theo đó và giữ rủi ro gần 1% vốn.",
+          "limits": "Khi xu hướng yếu, giá cắt EMA nhanh thường xuyên và lần nào chiến lược cũng mua. Khi đáy gần nhất nằm rất sát, vị thế phình to và chi phí nặng hơn. Nó chỉ mua, nên hãy kiểm tra cả trên thị trường giảm."
+        }
+      },
       "source": "glot 0.3\n\n/// Trades pullbacks in a trend: when the fast EMA is above the slow EMA, it buys the first\n/// close back above the fast EMA after price dipped below it. The stop goes under the recent\n/// low and the target is twice the risk. Long only, to keep it short.\n/// An example for learning, not a recommendation. Trading involves risk of loss.\n///\n/// Category: Trend\n/// Level: Intermediate\n/// Features: a trend filter, crosses_over, a stop from ta.lowest, a target as a multiple of risk\nstrategy \"EMA pullback\" (overlay = true, fill = pine, account = netting)\n\ninput fastLen = 20 (title = \"Fast EMA\", min = 1)\ninput slowLen = 100 (title = \"Slow EMA\", min = 2)\ninput stopBars = 10 (title = \"Stop below the low of N bars\", min = 2)\ninput reward = 2.0 (title = \"Target in multiples of risk\", min = 0.5, step = 0.5)\n\nlet fast = ta.ema(close, fastLen)\nlet slow = ta.ema(close, slowLen)\nlet recentLow = ta.lowest(low, stopBars)\nlet uptrend = fast > slow\nlet reclaim = close crosses_over fast\n\nif uptrend and reclaim and position.size == 0 {\n    let risk = close - recentLow\n    trade.buy(size = risk_pct(1%), sl = level(recentLow), tp = dist.price(risk * reward), reason = \"pullback_long\")\n}\n\nplot(fast, \"fast EMA\", color = color.up)\nplot(slow, \"slow EMA\", color = color.neutral, linewidth = 2)\n"
     },
     {
@@ -753,6 +1473,18 @@
         "MACD lọc bằng ADX",
         "Vào lệnh theo giao cắt MACD, chỉ khi ADX cho thấy đang có xu hướng."
       ],
+      "notes": {
+        "en": {
+          "how": "A cross of the MACD line and its signal opens a trade only if ADX is above 20 on the same bar. Longs and shorts work the same way, each with a stop at two ATRs and a target at four.",
+          "read": "Set the minimum ADX to 5 and run it again to see what the filter does. A useful filter removes more bad trades than good ones; one that only cuts the number of trades does not help.",
+          "limits": "ADX is slow, so it can still be high when a trend has ended, and it is often low at the start of the best moves. Each added condition also makes it easier to fit the past by accident."
+        },
+        "vi": {
+          "how": "Đường MACD cắt đường tín hiệu chỉ mở lệnh nếu ADX trên 20 ở cùng nến đó. Lệnh mua và lệnh bán hoạt động như nhau, mỗi lệnh có dừng lỗ hai ATR và chốt lời bốn ATR.",
+          "read": "Đặt ADX tối thiểu về 5 rồi chạy lại để thấy bộ lọc làm được gì. Bộ lọc hữu ích loại nhiều lệnh xấu hơn lệnh tốt; bộ lọc chỉ làm giảm số lệnh thì không giúp gì.",
+          "limits": "ADX chậm, nên nó có thể vẫn cao khi xu hướng đã hết, và thường thấp ở đầu những nhịp đẹp nhất. Mỗi điều kiện thêm vào cũng làm việc vô tình khớp theo quá khứ dễ xảy ra hơn."
+        }
+      },
       "source": "glot 0.3\n\n/// MACD crossovers, taken only while ADX shows a trend. Longs on a MACD cross above its\n/// signal, shorts on a cross below, each with an ATR stop and a target twice as far.\n/// An example for learning, not a recommendation. Trading involves risk of loss.\n///\n/// Category: Trend\n/// Level: Beginner\n/// Features: two struct results (ta.macd, ta.dmi), a filter, stop and target as distances\nstrategy \"MACD with ADX filter\" (overlay = false, fill = pine, account = netting)\n\ninput adxMin = 20.0 (title = \"Minimum ADX\", min = 5, max = 60)\ninput stopAtr = 2.0 (title = \"Stop in ATRs\", min = 0.5)\n\nlet m = ta.macd(close, 12, 26, 9)\nlet d = ta.dmi(14, 14)\nlet atr = ta.atr(14)\nlet crossUp = m.line crosses_over m.signal\nlet crossDown = m.line crosses_under m.signal\nlet trending = d.adx > adxMin\n\nif crossUp and trending and position.size == 0 {\n    trade.buy(size = risk_pct(1%), sl = dist.price(atr * stopAtr), tp = dist.price(atr * stopAtr * 2), reason = \"macd_long\")\n}\nif crossDown and trending and position.size == 0 {\n    trade.sell(size = risk_pct(1%), sl = dist.price(atr * stopAtr), tp = dist.price(atr * stopAtr * 2), reason = \"macd_short\")\n}\n\nplot(m.line, \"MACD\")\nplot(m.signal, \"signal\")\nplot(m.hist, \"histogram\", color = m.hist >= 0 ? color.up : color.down, style = histogram)\n"
     },
     {
@@ -763,6 +1495,18 @@
       "name": "SMA cross",
       "summary": "Buys when the fast SMA crosses over the slow SMA and exits on the cross back.",
       "vi": ["Giao cắt SMA", "Mua khi SMA nhanh cắt lên SMA chậm và thoát khi cắt ngược lại."],
+      "notes": {
+        "en": {
+          "how": "The strategy buys when the 10-bar average crosses over the 30-bar average and closes when it crosses back. Each trade risks 1% of equity with a stop two ATRs below the entry. It never sells short.",
+          "read": "This is the usual first strategy, and a good one for learning to read a report. Expect fewer than half of the trades to win; what matters is whether the long trends pay for the short false starts.",
+          "limits": "Trying many pairs of lengths and keeping the best one is the quickest way to a result that will not repeat. Choose on one part of the data and check on the part you have not touched."
+        },
+        "vi": {
+          "how": "Chiến lược mua khi trung bình 10 nến cắt lên trung bình 30 nến và đóng lệnh khi cắt xuống. Mỗi lệnh chịu rủi ro 1% vốn, dừng lỗ dưới giá vào hai ATR. Nó không bao giờ bán khống.",
+          "read": "Đây là chiến lược đầu tiên quen thuộc, và rất hợp để học đọc báo cáo. Hãy chờ đợi chưa tới một nửa số lệnh thắng; điều quan trọng là các xu hướng dài có bù được những lần khởi đầu sai ngắn hay không.",
+          "limits": "Thử nhiều cặp độ dài rồi giữ cặp tốt nhất là cách nhanh nhất để có một kết quả không lặp lại. Hãy chọn trên một phần dữ liệu và kiểm tra trên phần bạn chưa đụng tới."
+        }
+      },
       "source": "glot 0.3\n\n/// Buys when the fast SMA crosses over the slow SMA and exits on the cross back.\n/// Risks 1% of equity per trade with an ATR-based stop.\n/// An example for learning, not a recommendation. Trading involves risk of loss.\n///\n/// Category: Trend\n/// Level: Beginner\n/// Features: trade.buy with risk_pct sizing and a stop, trade.close by id\nstrategy \"SMA cross\" (overlay = true, fill = pine, account = netting)\n\ninput fastLen = 10 (title = \"Fast length\", min = 1)\ninput slowLen = 30 (title = \"Slow length\", min = 2)\n\nlet fast = ta.sma(close, fastLen)\nlet slow = ta.sma(close, slowLen)\n\nlet atr = ta.atr(14)\n\nif fast crosses_over slow and position.size == 0 {\n    trade.buy(size = risk_pct(1%), sl = dist.price(atr * 2), id = \"L\", reason = \"sma_cross_up\")\n}\nif fast crosses_under slow and position.side == buy {\n    trade.close(\"L\", reason = \"sma_cross_down\")\n}\n\nplot(fast, \"fast\")\nplot(slow, \"slow\")\n"
     },
     {
@@ -776,6 +1520,18 @@
         "Supertrend đổi chiều",
         "Mua khi Supertrend lật lên, bán khi lật xuống, dừng lỗ đặt ngay tại đường Supertrend."
       ],
+      "notes": {
+        "en": {
+          "how": "When the Supertrend line changes sides, the strategy closes the open trade and opens one in the new direction, with the stop at the line itself. Size follows from that distance, at 1% of equity per trade.",
+          "read": "The strategy is almost always in the market, so it catches every long trend and pays for each sideways period. Look at the results by month to see how uneven that is.",
+          "limits": "The stop stays where the line was at the entry and does not follow it; the exit in a trend comes from the next flip. After a sudden move the line can be far away or, with a small multiplier, so close that costs decide the result."
+        },
+        "vi": {
+          "how": "Khi đường Supertrend đổi phía, chiến lược đóng lệnh đang mở và mở lệnh theo chiều mới, với dừng lỗ đặt ngay tại đường đó. Khối lượng lệnh tính từ khoảng cách này, ở mức rủi ro 1% vốn mỗi lệnh.",
+          "read": "Chiến lược gần như luôn có lệnh, nên nó bắt được mọi xu hướng dài và trả giá cho mỗi giai đoạn đi ngang. Hãy xem kết quả theo từng tháng để thấy nó không đều ra sao.",
+          "limits": "Dừng lỗ ở nguyên chỗ của đường lúc vào lệnh và không đi theo đường; khi có xu hướng, lệnh thoát ở lần đổi chiều kế tiếp. Sau một cú chạy bất ngờ, đường có thể ở rất xa, hoặc với hệ số nhỏ thì sát tới mức chi phí quyết định kết quả."
+        }
+      },
       "source": "glot 0.3\n\n/// Goes long when the Supertrend line flips up and short when it flips down, with the stop\n/// placed at the line itself. Risks 1% of equity per trade.\n/// An example for learning, not a recommendation. Trading involves risk of loss.\n///\n/// Category: Trend\n/// Level: Intermediate\n/// Features: Supertrend from the formula, level() stops, closing before reversing\nstrategy \"Supertrend flip\" (overlay = true, fill = pine, account = netting)\n\ninput atrLen = 10 (title = \"ATR length\", min = 1)\ninput mult = 3.0 (title = \"ATR multiplier\", min = 0.5, step = 0.1)\n\nlet atr = ta.atr(atrLen)\nlet prevClose = close[1]\nlet basicLong = hl2 - atr * mult\nlet basicShort = hl2 + atr * mult\n\nvar longLine: float? = na\nvar shortLine: float? = na\nvar dir = 1\n\nif atr is not na {\n    let lastLong = longLine ?? basicLong\n    let lastShort = shortLine ?? basicShort\n    longLine = prevClose > lastLong ? math.max(basicLong, lastLong) : basicLong\n    shortLine = prevClose < lastShort ? math.min(basicShort, lastShort) : basicShort\n    if dir == -1 and close > lastShort {\n        dir = 1\n    } else if dir == 1 and close < lastLong {\n        dir = -1\n    }\n}\n\nlet flipUp = dir == 1 and dir[1] == -1\nlet flipDown = dir == -1 and dir[1] == 1\n\nif flipUp {\n    trade.close_all(reason = \"supertrend_up\")\n    trade.buy(size = risk_pct(1%), sl = level(longLine ?? low), reason = \"supertrend_long\")\n}\nif flipDown {\n    trade.close_all(reason = \"supertrend_down\")\n    trade.sell(size = risk_pct(1%), sl = level(shortLine ?? high), reason = \"supertrend_short\")\n}\n\nplot(dir == 1 ? longLine : na, \"uptrend line\", color = color.up, join = false)\nplot(dir == -1 ? shortLine : na, \"downtrend line\", color = color.down, join = false)\n"
     }
   ]

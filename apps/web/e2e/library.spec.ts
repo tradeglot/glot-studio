@@ -81,6 +81,17 @@ test("ready-made examples go on the chart beside the library, or open as code", 
   await expect(library.locator(".library-sample").first()).toBeVisible();
   await axe(page);
   await library.locator("input[name=sample-search]").fill("macd");
+
+  // The info button explains the example; Back returns to the same search.
+  await library.locator("[data-sample=macd] [data-action=sample-details]").click();
+  const details = library.locator(".sample-page");
+  await expect(details).toContainText("The MACD line is the 12-bar EMA of the close");
+  await expect(details.locator(".sample-inputs")).toContainText("12");
+  await axe(page);
+  await library.locator("[data-action=library-back]").click();
+  await expect(library.locator("input[name=sample-search]")).toHaveValue("macd");
+  await expect(library.locator("[data-sample=macd] [data-action=sample-details]")).toBeFocused();
+
   await library.locator("[data-sample=macd] [data-action=sample-add]").click();
   await expect(library.locator(".library-status")).toContainText("on the chart");
   await expect(library).toBeVisible();
