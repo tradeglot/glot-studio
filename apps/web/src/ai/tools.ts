@@ -28,7 +28,8 @@ export const TOOLS: ToolDef[] = [
   },
   {
     name: "read_file",
-    description: "Read one file of the open project.",
+    description:
+      "Read one file of the open project. A CSV data file comes back as its size, header and a few rows.",
     input_schema: { type: "object", properties: { path }, required: ["path"] },
   },
   {
@@ -165,7 +166,7 @@ export class ToolRunner {
       case "list_files":
         return { files: [...ws.files.keys()] };
       case "read_file":
-        return { path: str(a, "path"), content: this.file(str(a, "path")) };
+        return readable(str(a, "path"), this.file(str(a, "path")));
       case "compile_check": {
         const p = str(a, "path");
         this.file(p);
@@ -248,6 +249,32 @@ export class ToolRunner {
     if (!this.ctx.engine) throw new Error("the engine is not running");
     return this.ctx.engine;
   }
+}
+
+/** Longest file text sent to the model; about 10,000 tokens. */
+const MAX_READ = 40_000;
+
+/**
+ * What read_file returns. Bars are cut to a few rows: a whole file is tens of thousands of tokens,
+ * which used up a free answer before the model wrote a word.
+ */
+function readable(path: string, content: string): Record<string, unknown> {
+  if (path.endsWith(".csv")) {
+    const lines = content.trimEnd().split(/\r?\n/);
+    if (lines.length > 12)
+      return {
+        path,
+        rows: lines.length - 1,
+        content: [...lines.slice(0, 6), "...", ...lines.slice(-3)].join("\n"),
+        note: "First and last rows only. Backtests read the whole file: pass its path.",
+      };
+  }
+  if (content.length <= MAX_READ) return { path, content };
+  return {
+    path,
+    content: content.slice(0, MAX_READ),
+    note: `Cut: the first ${MAX_READ} of ${content.length} characters.`,
+  };
 }
 
 function summarize(r: RunResult): Record<string, unknown> {

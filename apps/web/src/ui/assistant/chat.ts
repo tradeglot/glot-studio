@@ -12,6 +12,8 @@ import { clear, h } from "../dom";
 import { ChatChart } from "./chat-chart";
 import { draftCard, type CardDeps } from "./draft-card";
 import { Composer } from "./composer";
+import { WaitLine } from "../wait-line";
+import { WAITS } from "../wait-time";
 import { reportCard } from "./report-card";
 import { UsageBadge } from "./usage-badge";
 
@@ -96,24 +98,35 @@ export class ChatView {
     this.input.value = "";
     this.log.querySelector(".chat-welcome")?.remove();
     this.add({ who: "me", text: names.length ? `${said} · 📎 ${names.join(", ")}` : said });
-    const thinking = h(
-      "p",
-      { class: "chat-thinking muted" },
+    const wait = new WaitLine(
+      files.length ? "chat/files" : "chat",
+      WAITS.chat,
       t(files.length ? "assistant.attach.reading" : "assistant.talk.thinking"),
     );
-    this.log.append(thinking);
+    /** The answer written so far, above the wait line. */
+    const live = h("p", { class: "chat-live", hidden: true });
+    this.log.append(live, wait.el);
+    this.log.scrollTop = this.log.scrollHeight;
+    // Only model answers count toward the usual time: plain commands are read at once.
+    const lastAnswer = this.deps.talk?.last;
+    let answered = false;
     const off = this.deps.talk?.onProgress((e) => {
-      thinking.textContent = progressText(e);
-      thinking.classList.toggle("chat-live", e.stage === "writing" && Boolean(e.text));
+      const writing = e.stage === "writing" && Boolean(e.text);
+      live.hidden = !writing;
+      live.textContent = writing ? e.text! : "";
+      wait.say(writing ? t("wait.writing") : progressText(e));
       this.log.scrollTop = this.log.scrollHeight;
     });
     try {
       const replies = await (answer ?? (() => this.deps.assistant.answer(said, files)))();
-      thinking.remove();
+      answered = this.deps.talk?.last !== lastAnswer;
+      live.remove();
+      wait.end(answered);
       for (const r of replies) this.add(r);
     } finally {
       off?.();
-      thinking.remove();
+      live.remove();
+      if (!answered) wait.end(false);
       this.busy = false;
       this.showUsage();
     }

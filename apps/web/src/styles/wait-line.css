@@ -1,0 +1,59 @@
+/* The line shown while an AI answer forms (`ui/wait-line.ts`). */
+.wait-line {
+  color: var(--tg-muted);
+  font-size: 13px;
+}
+.wait-line p {
+  margin: 0;
+}
+.wait-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wait-label {
+  color: var(--tg-text);
+  overflow-wrap: anywhere;
+}
+.wait-clock {
+  margin-left: auto;
+  font-family: var(--tg-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.wait-line .wait-detail {
+  margin-top: 2px;
+  font-size: 12px;
+}
+.wait-dots {
+  display: inline-flex;
+  flex: none;
+  gap: 3px;
+}
+.wait-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tg-accent);
+  animation: wait-dot 1.2s ease-in-out infinite;
+}
+.wait-dots i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.wait-dots i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes wait-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.25;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wait-dots i {
+    animation: none;
+  }
+}

@@ -48,6 +48,7 @@ export function responsesInput(messages: Msg[]): unknown[] {
 
 interface ResponsesOutput {
   model: string;
+  incomplete_details?: { reason?: string } | null;
   output: {
     type: string;
     content?: { type: string; text?: string; refusal?: string }[];
@@ -78,7 +79,13 @@ export function responsesTurn(r: ResponsesOutput): Turn {
   const tool = content.some((b) => b.type === "tool_use");
   return {
     content,
-    stopReason: refusal ? "refusal" : tool ? "tool_use" : "end_turn",
+    stopReason: refusal
+      ? "refusal"
+      : r.incomplete_details?.reason === "max_output_tokens"
+        ? "max_tokens"
+        : tool
+          ? "tool_use"
+          : "end_turn",
     model: r.model,
   };
 }
@@ -177,7 +184,14 @@ export function chatTurn(r: ChatOutput): Turn {
       input: parseArgs(t.function.arguments),
     });
   const tool = content.some((b) => b.type === "tool_use");
-  const stop = tool ? "tool_use" : c?.finish_reason === "content_filter" ? "refusal" : "end_turn";
+  const stop =
+    c?.finish_reason === "length"
+      ? "max_tokens"
+      : tool
+        ? "tool_use"
+        : c?.finish_reason === "content_filter"
+          ? "refusal"
+          : "end_turn";
   return { content, stopReason: stop, model: r.model };
 }
 

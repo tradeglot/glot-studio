@@ -8,7 +8,8 @@
 import { readAllowance, spendAllowance } from "./account-allowance.mjs";
 import { neurons, quotaClient, quotaSubject } from "./free-quota.mjs";
 export const FREE_MODEL = "@cf/qwen/qwen3.8-27b";
-export const FREE_MAX_TOKENS = 2048;
+/** Thinking counts too: 2048 was used up before a strategy was written, so the answer was empty. */
+export const FREE_MAX_TOKENS = 6144;
 const MAX_BODY = 512 * 1024;
 const MAX_MESSAGES = 80;
 const MAX_TOOLS = 32;

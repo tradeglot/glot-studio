@@ -152,8 +152,7 @@
   align-self: flex-end;
   max-width: 90%;
 }
-.ai-tool,
-.ai-pending {
+.ai-tool {
   background: none;
   padding: 0 2px;
   color: var(--tg-muted);
@@ -184,6 +183,24 @@
 .chip[aria-pressed="true"] {
   color: var(--tg-text);
   border-color: var(--tg-text-accent);
+}
+.ai-wait:empty {
+  display: none;
+}
+.ai-pill[aria-busy="true"]::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: wait-dot 1.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-pill[aria-busy="true"]::before {
+    animation: none;
+  }
 }
 .ai-compose {
   display: flex;

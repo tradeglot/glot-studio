@@ -17,6 +17,7 @@ export interface Msg {
 
 export interface Turn {
   content: Block[];
+  /** "tool_use", "end_turn", "refusal", or "max_tokens" when the answer was cut at its limit. */
   stopReason: string | null;
   /** The model that served the answer (may be a server-side fallback). */
   model: string;

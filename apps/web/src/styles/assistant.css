@@ -412,20 +412,15 @@
   position: relative;
   height: 180px;
 }
-.chat-thinking {
+/* The answer as it is written (live progress): plain text with a blinking caret. */
+.chat-live {
   margin: 0;
   font-size: 13px;
-  font-style: italic;
-}
-
-/* The answer as it is written (live progress): plain text with a blinking caret. */
-.chat-thinking.chat-live {
-  font-style: normal;
   color: var(--tg-text);
   white-space: pre-wrap;
 }
 
-.chat-thinking.chat-live::after {
+.chat-live::after {
   content: "▍";
   margin-left: 2px;
   color: var(--tg-muted);
@@ -439,7 +434,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chat-thinking.chat-live::after {
+  .chat-live::after {
     animation: none;
   }
 }

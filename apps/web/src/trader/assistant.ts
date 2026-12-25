@@ -80,6 +80,8 @@ export class Assistant {
     if (talk?.available && (r.command?.kind === "talk" || !r.command || unknownSymbol)) {
       const replies = await this.talk(text, talk);
       if (replies) return replies; // null: chat mode is off or failed, so read it as before
+      // Still available: the answer failed. Say so instead of claiming the words were unclear.
+      if (talk.available) return [say(t("assistant.talk.failed"))];
     }
     talk?.remember("user", text);
     if (r.command?.kind === "talk") {

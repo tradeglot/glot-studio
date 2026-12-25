@@ -71,7 +71,13 @@ export function geminiTurn(r: GeminiOutput, model: string): Turn {
   const tool = content.some((b) => b.type === "tool_use");
   return {
     content,
-    stopReason: blocked ? "refusal" : tool ? "tool_use" : "end_turn",
+    stopReason: blocked
+      ? "refusal"
+      : c?.finishReason === "MAX_TOKENS"
+        ? "max_tokens"
+        : tool
+          ? "tool_use"
+          : "end_turn",
     model: r.modelVersion ?? model,
   };
 }

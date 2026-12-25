@@ -11,6 +11,8 @@ import { mountAiMcp } from "./ai-mcp";
 import { AiSetup } from "./ai-setup";
 import { clear, h } from "./dom";
 import { isPhone } from "./phone";
+import { WaitLine } from "./wait-line";
+import { WAITS } from "./wait-time";
 
 export interface AiContext {
   activePath: () => string | null;
@@ -57,6 +59,9 @@ export class AiDrawer {
   /** Called after the drawer opens or closes (the chart redraws for its new size). */
   onToggle: () => void = () => undefined;
   private abort: AbortController | null = null;
+  /** What the assistant is doing and for how long; above the message box, so it stays in view. */
+  private wait: WaitLine | null = null;
+  private readonly waitSlot = h("div", { class: "ai-wait" });
   readonly dock = new AiDock(this.root, () => requestAnimationFrame(() => this.onToggle()));
 
   constructor(
@@ -110,6 +115,7 @@ export class AiDrawer {
       mountAiMcp(),
       h("p", { class: "ai-limits muted" }, t("ai.limits")),
       this.log,
+      this.waitSlot,
       chipRow,
       h("div", { class: "ai-compose" }, this.input, this.send),
     );
@@ -201,17 +207,35 @@ export class AiDrawer {
       : raw;
     this.abort = new AbortController();
     this.send.textContent = t("ai.stop");
-    const pending = this.say("pending", t("ai.thinking"));
+    const wait = this.startWait(slash ? raw.split(/\s/)[0]! : answerOnly ? "answer" : "ask");
+    let answered = false;
     try {
-      const onEvent = (e: AgentEvent) => this.onEvent(e);
+      let declined = false;
+      const onEvent = (e: AgentEvent) => {
+        declined ||= e.kind === "refusal" || e.kind === "unfinished";
+        this.onEvent(e);
+      };
       await this.agent.ask(this.withContext(text), onEvent, this.abort.signal, answerOnly);
+      answered = !declined;
     } catch (e) {
       this.say("error", errorText(e));
     } finally {
-      pending.remove();
+      wait.end(answered);
+      this.wait = null;
+      this.dock.pill.removeAttribute("aria-busy");
       this.abort = null;
       this.send.textContent = t("ai.send");
     }
+  }
+
+  /** Shows the wait line; `kind` (a slash command, a plain request) has its own usual time. */
+  private startWait(kind: string): WaitLine {
+    const model = this.agent!.providerLabel;
+    const usual = model.startsWith("Local AI") ? WAITS.local : WAITS.code;
+    this.wait = new WaitLine(`${model}/${kind}`, usual, t("ai.thinking"), true);
+    this.waitSlot.append(this.wait.el);
+    this.dock.pill.setAttribute("aria-busy", "true");
+    return this.wait;
   }
 
   private withContext(text: string): string {
@@ -232,11 +256,16 @@ export class AiDrawer {
   }
 
   private onEvent(e: AgentEvent): void {
+    if (e.kind === "tool") this.wait?.say(t("ai.tool", { name: e.name }));
+    else if (e.kind === "tool-result") this.wait?.say(t("wait.next"));
+    else if (e.kind === "retry") this.wait?.say(t("wait.retry"));
     if (e.kind === "text") this.say("assistant", e.text, `${e.provider} · ${e.model}`);
     else if (e.kind === "tool") this.say("tool", t("ai.tool", { name: e.name }));
     else if (e.kind === "tool-result" && e.isError) this.say("tool", `${e.name}: ${e.content}`);
     else if (e.kind === "refusal") this.say("error", t("ai.refusal"), `${e.provider} · ${e.model}`);
     else if (e.kind === "limit") this.say("error", t("ai.limit"));
+    else if (e.kind === "unfinished")
+      this.say("error", t(`ai.unfinished.${e.reason}`), `${e.provider} · ${e.model}`);
   }
 
   private propose(edit: ProposedEdit): void {
