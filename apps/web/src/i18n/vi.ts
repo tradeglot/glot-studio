@@ -2,6 +2,7 @@
 import type { MessageKey } from "./en";
 import { viSymbols } from "./vi-symbols";
 import { viAiServers } from "./vi-ai-servers";
+import { viHub } from "./vi-hub";
 import { viDrawings } from "./vi-drawings";
 import { viChartTools } from "./vi-chart-tools";
 import { viTrader } from "./vi-trader";
@@ -25,6 +26,7 @@ import { viProfiler } from "./vi-profiler";
 export const vi: Record<MessageKey, string> = {
   ...viDrawings,
   ...viAiServers,
+  ...viHub,
   ...viChartTools,
   ...viTrader,
   ...viDesk,

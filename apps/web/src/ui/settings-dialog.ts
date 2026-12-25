@@ -7,6 +7,7 @@ import { CANDLE_PRESETS, chooseCandles, currentCandles } from "./candles";
 import { desktopSettings } from "../desktop/wire";
 import { h } from "./dom";
 import { openMcpDialog } from "./mcp-dialog";
+import { hubSettings } from "./hub-connect";
 
 export interface SettingsHooks {
   applyEditor: (p: EditorPrefs) => void;
@@ -125,6 +126,7 @@ export function openSettings(hooks: SettingsHooks): HTMLDialogElement {
           t("mcp.open"),
         ),
       ),
+      hubSettings() ?? "",
       desktopSettings(hooks.project),
       h(
         "fieldset",

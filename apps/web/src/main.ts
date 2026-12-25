@@ -25,6 +25,8 @@ import { getLang, t } from "./i18n";
 import { chooseLang, syncLanguage } from "./i18n/sync";
 import { loadAccount } from "./account/account";
 import { loadPartner } from "./partner";
+import { startDirect } from "./hub/direct";
+import { finishHubSignIn } from "./ui/hub-connect";
 import { startEngine, type StartedEngine } from "./engine";
 import { CodeEditor, pathOf } from "./editor/editor";
 import { startLsp } from "./editor/lsp";
@@ -87,6 +89,9 @@ async function main(): Promise<void> {
   document.documentElement.lang = getLang();
   // The AI analytics partner, if this Studio is set up with one; screens read its name in t().
   await loadPartner();
+  // Without a partner from the hosting (self-hosted): the person's own TradeGlot connection, if any.
+  await finishHubSignIn();
+  await startDirect();
   // The account's language (or the network's country hint) may differ from this browser's: reload once.
   void loadAccount()
     .then((s) => syncLanguage(s))

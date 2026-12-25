@@ -15,22 +15,36 @@ import {
   type Signal,
   type ToolResult,
 } from "./scores";
-import { partnerTool } from "../partner";
+import { getPartner, partnerTool } from "../partner";
+import { canConnect, directCall, directState, isDirect } from "../hub/direct";
 
 export const SCORE_REFRESH_MS = 60_000;
 /** Most symbols asked per refresh (the hub keeps a per-person limit). */
 export const SCORE_MAX_SYMBOLS = 8;
 const TF = "M15";
 
-export type ScoreStatus = "loading" | "ok" | HiddenReason;
+/** `connect`: a self-hosted Studio not connected to TradeGlot; `hubNoPartner`: connected, partner not linked. */
+export type ScoreStatus = "loading" | "ok" | HiddenReason | "connect" | "hubNoPartner";
 
 type Hub = (tool: string, args: Record<string, unknown>) => Promise<ToolResult>;
 
 const bridge: Hub = (tool, args) =>
-  accountApi<ToolResult>(`account/hub/${tool}`, { method: "POST", body: { arguments: args } });
+  isDirect()
+    ? directCall(tool, args)
+    : accountApi<ToolResult>(`account/hub/${tool}`, { method: "POST", body: { arguments: args } });
+
+/** Why a self-hosted Studio shows no scores; null when the hub connection is up (or not offered). */
+function directReason(): ScoreStatus | null {
+  if (isDirect() || !canConnect()) return null;
+  return directState() === "noPartner"
+    ? "hubNoPartner"
+    : directState() === "error"
+      ? "error"
+      : "connect";
+}
 
 class Hidden extends Error {
-  constructor(readonly reason: HiddenReason) {
+  constructor(readonly reason: ScoreStatus) {
     super(reason);
   }
 }
@@ -96,9 +110,13 @@ export class ScoreFeed {
   }
 
   private async load(): Promise<void> {
-    const me = await this.account().catch(() => null);
-    if (!me) throw new Hidden("error");
-    if (!me.user) throw new Hidden(me.providers.length ? "signedOut" : "accountsOff");
+    const direct = this.hub === bridge ? directReason() : null;
+    if (direct) throw new Hidden(direct);
+    if (!(this.hub === bridge && isDirect() && getPartner())) {
+      const me = await this.account().catch(() => null);
+      if (!me) throw new Hidden("error");
+      if (!me.user) throw new Hidden(me.providers.length ? "signedOut" : "accountsOff");
+    }
     this.listed ??= parseSymbols(await this.call(partnerTool("list_symbols"), {}));
     const pairs = this.symbols()
       .map((paper) => [paper, partnerSymbolFor(paper, this.listed ?? [])] as const)

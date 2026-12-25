@@ -1,6 +1,7 @@
 // English source strings (brand skill §5: English source, other languages via localization).
 import { enSymbols } from "./en-symbols";
 import { enAiServers } from "./en-ai-servers";
+import { enHub } from "./en-hub";
 import { enDrawings } from "./en-drawings";
 import { enChartTools } from "./en-chart-tools";
 import { enTrader } from "./en-trader";
@@ -24,6 +25,7 @@ import { enProfiler } from "./en-profiler";
 export const en = {
   ...enDrawings,
   ...enAiServers,
+  ...enHub,
   ...enChartTools,
   ...enTrader,
   ...enDesk,
