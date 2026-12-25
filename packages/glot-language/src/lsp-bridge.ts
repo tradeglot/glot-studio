@@ -43,6 +43,8 @@ export class LspBridge {
     private readonly monaco: typeof Monaco,
     private readonly send: LspSend,
     private readonly text?: EditingText,
+    /** Wording of a marker shown in the editor; listeners always get the engine's own text. */
+    private readonly present: (m: MarkerData) => MarkerData = (m) => m,
   ) {}
 
   async start(): Promise<void> {
@@ -138,7 +140,7 @@ export class LspBridge {
       const p = msg.params as { uri: string; diagnostics: LspDiagnostic[] };
       const model = this.monaco.editor.getModel(this.monaco.Uri.parse(p.uri));
       const markers = p.diagnostics.map(toMarker);
-      if (model) this.monaco.editor.setModelMarkers(model, MARKER_OWNER, markers);
+      if (model) this.monaco.editor.setModelMarkers(model, MARKER_OWNER, markers.map(this.present));
       for (const l of this.listeners) l({ uri: p.uri, markers });
     }
   }

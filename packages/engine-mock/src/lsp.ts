@@ -139,7 +139,7 @@ export class MockLsp {
             message: e.message,
           },
         ]
-      : [];
+      : fixedLots(this.docs.get(uri) ?? "");
     return {
       jsonrpc: "2.0",
       method: "textDocument/publishDiagnostics",
@@ -195,4 +195,21 @@ export class MockLsp {
     }
     return null;
   }
+}
+
+/** The engine's warning for `lots(...)`, so the Studio's warnings can be tried without it. */
+function fixedLots(text: string) {
+  return text.split("\n").flatMap((row, line) => {
+    const character = row.search(/\blots\(/);
+    if (character < 0) return [];
+    return [
+      {
+        range: { start: { line, character }, end: { line, character: character + 1 } },
+        severity: 2,
+        code: "GLT-W0301",
+        source: "glot",
+        message: "`lots(...)` is a fixed volume\nFix: Use `risk_pct` or `equity_pct`",
+      },
+    ];
+  });
 }

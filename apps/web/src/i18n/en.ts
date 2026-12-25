@@ -19,6 +19,7 @@ import { enPass } from "./en-pass";
 import { enCalendar } from "./en-calendar";
 import { enConvert } from "./en-convert";
 import { enExport } from "./en-export";
+import { enProblems } from "./en-problems";
 import { enLibrary } from "./en-library";
 import { enProfiler } from "./en-profiler";
 import { enEditor } from "./en-editor";
@@ -44,6 +45,7 @@ export const en = {
   ...enCalendar,
   ...enConvert,
   ...enExport,
+  ...enProblems,
   ...enLibrary,
   ...enProfiler,
   ...enEditor,
@@ -153,7 +155,7 @@ export const en = {
   "editor.empty": "Open a file from the explorer, or create a new one.",
   "panel.problems": "Problems",
   "panel.output": "Output",
-  "problems.none": "No problems found.",
+  "problems.none": "No problems: no errors, no warnings.",
   "problems.count": "{errors} errors, {warnings} warnings",
   "engine.starting": "Starting engine…",
   "engine.ready": "Engine {version}",
