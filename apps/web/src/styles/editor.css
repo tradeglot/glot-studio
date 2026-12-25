@@ -1,0 +1,236 @@
+/* Script bar over the code (ui/script-bar.ts), full screen editor, tabs' close cross, and the
+   chart's camera (ui/chart-snapshot.ts). */
+.studio:not(.phone) .editor-area {
+  grid-template-rows: var(--head) 40px minmax(0, 1fr);
+}
+.studio:not(.phone) .editor-empty {
+  inset: calc(var(--head) + 40px) 0 0;
+}
+.studio:not(.phone) .editor-more[data-open="true"] {
+  top: calc(var(--head) + 38px);
+}
+.script-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding-left: 8px;
+  border-bottom: 1px solid var(--tg-border);
+  background: var(--tg-surface);
+  container: script-bar / inline-size;
+}
+.studio.phone .script-bar {
+  display: none;
+}
+.script-name {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 64px;
+}
+.script-name-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--tg-radius-small);
+  background: transparent;
+  color: var(--tg-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: text;
+}
+.script-name-button:disabled {
+  cursor: default;
+}
+.script-name-button:not(:disabled):is(:hover, :focus-visible) {
+  border-color: var(--tg-border);
+  background: var(--tg-surface2);
+}
+.script-name-button[hidden],
+.script-name-input[hidden] {
+  display: none;
+}
+.script-name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.script-name-button svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--tg-muted);
+}
+.script-name-button:disabled svg {
+  display: none;
+}
+.script-name-input {
+  width: 200px;
+  max-width: 100%;
+  height: 28px;
+  padding: 0 7px;
+  border: 1px solid var(--tg-text-accent);
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-bg);
+  color: var(--tg-text);
+  font: inherit;
+  font-size: 13px;
+}
+.script-name-input[aria-invalid="true"] {
+  border-color: var(--tg-market-down-text);
+}
+.script-name-problem:not(:empty) {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  width: max-content;
+  max-width: 300px;
+  padding: 6px 10px;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-surface);
+  color: var(--tg-market-down-text);
+  font-size: 12px;
+}
+.script-saved {
+  flex: none;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.script-bar .editor-actions {
+  margin-left: auto;
+}
+.script-bar .editor-actions > .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.script-bar .editor-actions > .btn svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.script-run svg path {
+  fill: currentColor;
+}
+.script-add[aria-pressed="true"] {
+  border-color: var(--tg-text-accent);
+  color: var(--tg-text-accent);
+}
+/* The status line says it too, so the name and the buttons get the room first. */
+@container script-bar (max-width: 660px) {
+  .script-saved {
+    display: none;
+  }
+}
+@container script-bar (max-width: 500px) {
+  .script-add span {
+    display: none;
+  }
+}
+
+/* Tabs */
+.tab-close {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin: 0 -6px 0 6px;
+  border-radius: 4px;
+  vertical-align: middle;
+}
+.tab-close::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: currentColor;
+  clip-path: polygon(
+    12% 0,
+    50% 38%,
+    88% 0,
+    100% 12%,
+    62% 50%,
+    100% 88%,
+    88% 100%,
+    50% 62%,
+    12% 100%,
+    0 88%,
+    38% 50%,
+    0 12%
+  );
+}
+.tab-close:hover {
+  background: var(--tg-surface2);
+  color: var(--tg-text);
+}
+.editor-bar .tabs {
+  flex: 0 1 auto;
+}
+.editor-bar .tab-new {
+  margin-right: auto;
+}
+.editor-bar .area-toggle svg {
+  width: 16px;
+  height: 16px;
+}
+.studio.phone :is(.tab-new, .script-full) {
+  display: none;
+}
+.file-rename svg {
+  width: 13px;
+  height: 13px;
+  vertical-align: middle;
+}
+
+/* Full screen editor: the code and its results over everything else */
+.studio.editor-full .workbench > .center {
+  position: fixed;
+  z-index: 70;
+  inset: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+.studio.editor-full .editor-bar [data-toggle="editor"] {
+  display: none;
+}
+
+/* Chart picture */
+.chart-toolbar .area-toggle.snapshot {
+  margin-left: auto;
+}
+.chart-toolbar .area-toggle.snapshot + .expand {
+  margin-left: 0;
+}
+.area-toggle.snapshot svg {
+  width: 18px;
+  height: 18px;
+}
+.snapshot-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-card);
+  background: var(--tg-surface);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.3);
+}
+.snapshot-menu .btn {
+  display: block;
+  width: 100%;
+  border-color: transparent;
+  background: transparent;
+  text-align: left;
+}
+.snapshot-menu .btn:is(:hover, :focus-visible) {
+  background: var(--tg-surface2);
+}
+.toast[data-kind="note"] {
+  border-left-color: var(--tg-text-accent);
+}

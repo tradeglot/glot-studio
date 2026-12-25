@@ -21,6 +21,7 @@ import { enConvert } from "./en-convert";
 import { enExport } from "./en-export";
 import { enLibrary } from "./en-library";
 import { enProfiler } from "./en-profiler";
+import { enEditor } from "./en-editor";
 
 export const en = {
   ...enDrawings,
@@ -45,6 +46,7 @@ export const en = {
   ...enExport,
   ...enLibrary,
   ...enProfiler,
+  ...enEditor,
   "app.name": "Glot Studio",
   "app.status.beta": "Paper trading",
   "role.switch": "Workspace role",
@@ -564,6 +566,7 @@ export const en = {
   "check.disclaimer":
     "Research on past Binance data, not financial advice. Past results do not guarantee future results; trading involves risk of loss.",
   "backtest.run": "Run backtest",
+  "backtest.open": "Backtest",
   "backtest.configure": "Run backtest",
   "backtest.entry": "Strategy: {file}",
   "backtest.data": "Data file",

@@ -4,7 +4,9 @@ import type { Workspace } from "../workspace/workspace";
 import { importPrices } from "./import-prices";
 import { askNewFile } from "./new-file-dialog";
 import { clear, h } from "./dom";
+import { icon } from "./layout";
 import { outlineView } from "./outline-view";
+import { PENCIL } from "./script-name";
 import { searchView } from "./search-view";
 
 /** Tabs that extensions add to the explorer (`location = "side"`). */
@@ -21,6 +23,7 @@ export function mountExplorer(
   onPrices: (path: string, bars: number) => void = () => undefined,
   reveal: (path: string, line: number, col: number) => void = () => undefined,
   extensions: HTMLElement | null = null,
+  rename: ((path: string) => void) | null = null,
 ): SidePanes {
   const list = h("ul", { class: "file-list", role: "tree" });
   const newFile = h(
@@ -118,6 +121,17 @@ export function mountExplorer(
             "aria-selected": String(active),
           },
           h("button", { class: "file-open", title: path, onclick: () => ws.open(path) }, path),
+          rename &&
+            h(
+              "button",
+              {
+                class: "file-delete file-rename",
+                title: `${t("script.rename")} ${path}`,
+                "aria-label": `${t("script.rename")} ${path}`,
+                onclick: () => rename(path),
+              },
+              icon(PENCIL),
+            ),
           h(
             "button",
             {

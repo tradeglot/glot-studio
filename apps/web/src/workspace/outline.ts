@@ -43,3 +43,10 @@ export function outline(source: string): OutlineItem[] {
   });
   return out;
 }
+
+/** What the file declares: an indicator only draws, a library never runs by itself. */
+export function programKind(source: string): "indicator" | "strategy" | "expert" | "library" {
+  const line = outline(source).find((o) => o.kind === "program")?.line ?? 0;
+  const word = /^\s*(strategy|expert|library)\b/.exec(source.split("\n")[line - 1] ?? "")?.[1];
+  return (word as "strategy" | "expert" | "library" | undefined) ?? "indicator";
+}

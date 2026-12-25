@@ -13,7 +13,10 @@ export class Workspace {
   private listeners: Listener[] = [];
   private editListeners: ((path: string) => void)[] = [];
   private saveErrorListeners: ((reason: string) => void)[] = [];
+  private renameListeners: ((from: string, to: string) => void)[] = [];
+  private savingListeners: Listener[] = [];
   private saveTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  private writing = 0;
 
   constructor(
     readonly root: string,
@@ -57,6 +60,26 @@ export class Workspace {
     this.saveErrorListeners.push(l);
   }
 
+  /** Called after a file got a new name, before `onChange`: keep what is stored by path. */
+  onRename(l: (from: string, to: string) => void): void {
+    this.renameListeners.push(l);
+  }
+
+  /** Called when edits start or finish being written to the store (see `saving`). */
+  onSaving(l: Listener): void {
+    this.savingListeners.push(l);
+  }
+
+  /** An edit is not in the store yet. */
+  get saving(): boolean {
+    return this.saveTimers.size > 0 || this.writing > 0;
+  }
+
+  /** Writes waiting edits now (Ctrl/Cmd+S). */
+  async flush(): Promise<void> {
+    await Promise.all([...this.saveTimers.keys()].map((p) => this.save(p)));
+  }
+
   /** Takes in files another program changed or deleted; the store has them already. */
   async takeOutside(changed: ReadonlyMap<string, string>, gone: string[]): Promise<void> {
     for (const [path, content] of changed) this.files.set(path, content);
@@ -91,8 +114,42 @@ export class Workspace {
     return clean;
   }
 
+  /** Gives a file a new path; it keeps its place in the list and stays open. */
+  async rename(from: string, to: string): Promise<string> {
+    const clean = normalize(to);
+    const content = this.files.get(from);
+    if (!clean || content === undefined) throw new Error("invalid file name");
+    if (clean === from) return from;
+    if (nameTaken(this.files.keys(), clean, from)) throw new Error(`${clean} already exists`);
+    this.dropSave(from);
+    // The new file is written first, so a full disk cannot lose the text. Only a change of
+    // upper and lower case goes the other way: on many disks both names are one file.
+    const sameFile = clean.toLowerCase() === from.toLowerCase();
+    if (sameFile) await this.store.remove(from);
+    await this.store.write(clean, content);
+    if (!sameFile) await this.store.remove(from);
+    // Typing may have gone on while the store worked.
+    const latest = this.files.get(from) ?? content;
+    this.dropSave(from);
+    const entries = [...this.files].map(([p, c]) => [p === from ? clean : p, c] as const);
+    this.files.clear();
+    for (const [p, c] of entries) this.files.set(p, c);
+    if (this.active === from) this.active = clean;
+    if (latest !== content) this.scheduleSave(clean);
+    // Sent first, awaited last: the editor must take the new name before anyone types again.
+    const sent = this.engine?.filesChanged([
+      { path: from, deleted: true },
+      { path: clean, content: latest },
+    ]);
+    for (const l of this.renameListeners) l(from, clean);
+    this.emit();
+    await sent;
+    return clean;
+  }
+
   async remove(path: string): Promise<void> {
     if (!this.files.delete(path)) return;
+    this.dropSave(path);
     await this.store.remove(path);
     await this.engine?.filesChanged([{ path, deleted: true }]);
     if (this.active === path) this.active = [...this.files.keys()][0] ?? null;
@@ -104,19 +161,44 @@ export class Workspace {
     if (this.files.get(path) === content) return;
     this.files.set(path, content);
     void this.engine?.filesChanged([{ path, content }]).catch(() => undefined);
+    this.scheduleSave(path);
+    for (const l of this.editListeners) l(path);
+  }
+
+  private scheduleSave(path: string): void {
     clearTimeout(this.saveTimers.get(path));
     this.saveTimers.set(
       path,
-      setTimeout(
-        () =>
-          void this.store.write(path, content).catch((e: unknown) => {
-            const reason = e instanceof Error ? e.message : String(e);
-            for (const l of this.saveErrorListeners) l(reason);
-          }),
-        300,
-      ),
+      setTimeout(() => void this.save(path), 300),
     );
-    for (const l of this.editListeners) l(path);
+    this.emitSaving();
+  }
+
+  private dropSave(path: string): void {
+    clearTimeout(this.saveTimers.get(path));
+    this.saveTimers.delete(path);
+    this.emitSaving();
+  }
+
+  private async save(path: string): Promise<void> {
+    clearTimeout(this.saveTimers.get(path));
+    this.saveTimers.delete(path);
+    const content = this.files.get(path);
+    if (content === undefined) return this.emitSaving();
+    this.writing++;
+    try {
+      await this.store.write(path, content);
+    } catch (e) {
+      const reason = e instanceof Error ? e.message : String(e);
+      for (const l of this.saveErrorListeners) l(reason);
+    } finally {
+      this.writing--;
+      this.emitSaving();
+    }
+  }
+
+  private emitSaving(): void {
+    for (const l of this.savingListeners) l();
   }
 
   private emit(): void {
@@ -129,4 +211,11 @@ export function normalize(path: string): string | null {
   const parts = path.trim().replace(/\\/g, "/").split("/").filter(Boolean);
   if (parts.length === 0 || parts.some((p) => p === "." || p === "..")) return null;
   return parts.join("/");
+}
+
+/** Another file has this name already; names that differ only in case are one file on many disks. */
+export function nameTaken(files: Iterable<string>, path: string, except?: string): boolean {
+  const low = path.toLowerCase();
+  for (const f of files) if (f !== except && f.toLowerCase() === low) return true;
+  return false;
 }

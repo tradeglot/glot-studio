@@ -22,6 +22,7 @@ import { viConvert } from "./vi-convert";
 import { viExport } from "./vi-export";
 import { viLibrary } from "./vi-library";
 import { viProfiler } from "./vi-profiler";
+import { viEditor } from "./vi-editor";
 
 export const vi: Record<MessageKey, string> = {
   ...viDrawings,
@@ -46,6 +47,7 @@ export const vi: Record<MessageKey, string> = {
   ...viExport,
   ...viLibrary,
   ...viProfiler,
+  ...viEditor,
   "app.name": "Glot Studio",
   "app.status.beta": "Chạy giấy",
   "role.switch": "Vai làm việc",
@@ -566,6 +568,7 @@ export const vi: Record<MessageKey, string> = {
   "check.disclaimer":
     "Nghiên cứu trên dữ liệu quá khứ của Binance, không phải lời khuyên tài chính. Kết quả quá khứ không bảo đảm kết quả tương lai; giao dịch có rủi ro mất vốn.",
   "backtest.run": "Chạy backtest",
+  "backtest.open": "Backtest",
   "backtest.configure": "Chạy backtest",
   "backtest.entry": "Chiến lược: {file}",
   "backtest.data": "Tệp dữ liệu",
