@@ -29,6 +29,10 @@ The assistant's edits always arrive as a diff you accept or reject per hunk; it 
 
 Import Pine sends `convert/pine` to the TradeGlot conversion service (the converter never runs in the browser). With a `glot` command line tool you can stand in for it locally: `pnpm build`, then `python3 scripts/serve-local.py --root apps/web/dist --glot path/to/glot`.
 
+### Signal partner scores
+
+A Studio you run yourself can show the scores of TradeGlot's signal partner in the Market table and the watchlist. Open Settings, choose "Connect TradeGlot" and sign in on TradeGlot's own page (OAuth with PKCE; the Studio registers itself, so no key is needed). Link the signal partner in your TradeGlot account first. The token is encrypted in your browser, and the Studio calls only the partner's read-only tools on the TradeGlot MCP hub; the partner's models and keys stay on TradeGlot's servers. Sign-in accepts a Studio served over https, or over http on `localhost`. Scores are third-party analytics, not advice.
+
 ## Browser extension
 
 [TradeGlot Lens](apps/extension/README.md) is a Chrome side panel that shows Glot indicators, a position size calculator and alerts beside a chart on another site. It is in development too.
