@@ -25,6 +25,7 @@ import "./styles/phone.css";
 import "./styles/frame.css";
 import "./styles/editor.css";
 import { mountBrokerDemo } from "./ui/broker/mount";
+import { mountNode } from "./ui/node/mount";
 import { getLang, t } from "./i18n";
 import { chooseLang, syncLanguage } from "./i18n/sync";
 import { loadAccount } from "./account/account";
@@ -176,6 +177,7 @@ async function main(): Promise<void> {
   const collapse = new Collapse(layout, panel);
   const roles = mountRoleSwitch(layout.roles, collapse);
   mountBrokerDemo(layout, roles);
+  mountNode(layout, roles);
   const traderBar = mountTraderBar({ toolbar: chart.toolbar, header: layout.roles }, chart, ws);
   const trader = mountTrader(layout, roles, chart, traderBar);
   const { watchlist } = wireMarket({ layout, trader, chart, ws });

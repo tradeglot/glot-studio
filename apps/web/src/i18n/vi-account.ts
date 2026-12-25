@@ -361,6 +361,28 @@ export const viAccount: Record<keyof typeof enAccount, string> = {
   "acct.alert.removed": "Đã gỡ địa chỉ. Cảnh báo gửi tới đó sẽ bị bỏ qua.",
   "acct.alert.notAffiliated":
     "TradingView là nhãn hiệu của chủ sở hữu. TradeGlot không liên kết với TradingView.",
+  // "Chạy AI trên máy của tôi" cho người có bản quyền Glot Local (ui/account/own-ai-card.ts)
+  "acct.own.title": "AI trên máy của tôi",
+  "acct.own.manage": "Bản quyền của tôi",
+  "acct.own.switch": "Chạy AI trên máy của tôi",
+  "acct.own.note":
+    "Trợ lý và phần đọc lệnh dùng máy của bạn, không dùng AI của TradeGlot, và không tính vào hạn mức. Giọng nói vẫn do điện thoại hoặc trình duyệt chuyển thành chữ.",
+  "acct.own.on.ready":
+    "Đang bật. Khi máy tắt, trợ lý chờ máy bật lại; không có gì được gửi tới AI của TradeGlot.",
+  "acct.own.on.offline":
+    "Đang bật nhưng máy chưa kết nối nên trợ lý chưa trả lời được. Hãy bật máy, hoặc tắt công tắc này để dùng AI của TradeGlot.",
+  "acct.own.on.noMachine":
+    "Đang bật nhưng bản quyền chưa gắn máy nào nên trợ lý chưa trả lời được. Hãy gắn máy, hoặc tắt công tắc này.",
+  "acct.own.on.ended":
+    "Đang bật nhưng bản quyền đã hết hạn nên trợ lý không trả lời được. Hãy gia hạn, hoặc tắt công tắc này để dùng AI của TradeGlot.",
+  "acct.own.on.unknown": "Đang bật. Hiện chưa đọc được trạng thái máy của bạn.",
+  "acct.own.off.ready": "Đang tắt. Trợ lý dùng AI của TradeGlot.",
+  "acct.own.off.offline": "Đang tắt. Trợ lý dùng AI của TradeGlot. Máy của bạn hiện chưa kết nối.",
+  "acct.own.off.noMachine": "Hãy thêm một máy trước.",
+  "acct.own.off.ended": "Đang tắt. Trợ lý dùng AI của TradeGlot.",
+  "acct.own.off.unknown": "Đang tắt. Trợ lý dùng AI của TradeGlot.",
+  "acct.own.failedOn": "Chưa bật được. Hãy xem lại bản quyền và máy rồi thử lại.",
+  "acct.own.failedOff": "Chưa tắt được. Hãy thử lại sau một phút.",
   // Thông báo về dữ liệu tài khoản mới (ui/records-notice.ts)
   "records.label": "Chính sách bảo mật thay đổi",
   "records.text":

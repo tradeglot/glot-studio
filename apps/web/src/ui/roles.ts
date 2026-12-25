@@ -6,9 +6,10 @@ import { t, type MessageKey } from "../i18n";
 import { demoAsked, demoOpen } from "./broker/offer";
 import type { Collapse, Region } from "./collapse";
 import { h } from "./dom";
+import { nodeAsked, nodeOffered } from "./node/offer";
 import { isPhone } from "./phone";
 
-export type Role = "trader" | "developer" | "broker";
+export type Role = "trader" | "developer" | "node" | "broker";
 
 interface RoleInfo {
   id: Role;
@@ -26,12 +27,20 @@ export const ROLES: readonly RoleInfo[] = [
 /** Offered only while the Broker demo is open in this browser (`broker/mount.ts`). */
 const BROKER: RoleInfo = { id: "broker", closed: [] };
 
-const offered = (): readonly RoleInfo[] => (demoOpen() && !isPhone() ? [...ROLES, BROKER] : ROLES);
+/** Open by invitation: offered after its address was followed in this browser (`node/offer.ts`). */
+const NODE: RoleInfo = { id: "node", closed: [] };
+
+const offered = (): readonly RoleInfo[] => [
+  ...ROLES,
+  ...(nodeOffered() ? [NODE] : []),
+  ...(demoOpen() && !isPhone() ? [BROKER] : []),
+];
 
 const KEY = "glot-studio.role";
 
 export function loadRole(): Role {
   if (demoAsked() && !isPhone()) return "broker";
+  if (nodeAsked()) return "node";
   try {
     const saved = localStorage.getItem(KEY);
     const found = offered().find((r) => r.id === saved);
@@ -45,15 +54,19 @@ export function loadRole(): Role {
 const label = (r: Role) => t(`role.${r}` as MessageKey);
 const note = (r: Role) => t(`role.${r}.note` as MessageKey);
 
+export interface RoleSwitch {
+  role: () => Role;
+  onChange: (fn: (role: Role) => void) => void;
+  /** Goes to a role; one that was not offered at the start joins the switch. */
+  choose: (role: Role) => void;
+}
+
 /** The role switch for the top bar: buttons on wide screens, a menu on narrow ones. */
-export function mountRoleSwitch(
-  host: HTMLElement,
-  collapse: Collapse,
-): { role: () => Role; onChange: (fn: (role: Role) => void) => void } {
+export function mountRoleSwitch(host: HTMLElement, collapse: Collapse): RoleSwitch {
   let role = loadRole();
-  const choices = offered();
+  let choices = offered();
   const listeners: ((role: Role) => void)[] = [];
-  const buttons = choices.map((r) =>
+  const button = (r: RoleInfo) =>
     h(
       "button",
       {
@@ -64,8 +77,9 @@ export function mountRoleSwitch(
         onclick: () => pick(r.id),
       },
       label(r.id),
-    ),
-  );
+    );
+  const option = (r: RoleInfo) => h("option", { value: r.id }, label(r.id));
+  let buttons = choices.map(button);
   const group = h(
     "div",
     { class: "role-switch", role: "group", "aria-label": t("role.switch") },
@@ -78,7 +92,7 @@ export function mountRoleSwitch(
       "aria-label": t("role.switch"),
       onchange: (e: Event) => pick((e.target as HTMLSelectElement).value as Role),
     },
-    ...choices.map((r) => h("option", { value: r.id }, label(r.id))),
+    ...choices.map(option),
   );
   const mode = h(
     "span",
@@ -86,6 +100,16 @@ export function mountRoleSwitch(
     t("mode.paper"),
   );
   host.append(group, select, mode);
+
+  function choose(next: Role): void {
+    if (next === "node" && !choices.includes(NODE)) {
+      choices = [...choices.slice(0, ROLES.length), NODE, ...choices.slice(ROLES.length)];
+      buttons = choices.map(button);
+      group.replaceChildren(...buttons);
+      select.replaceChildren(...choices.map(option));
+    }
+    pick(next);
+  }
 
   function pick(next: Role): void {
     role = next;
@@ -111,5 +135,5 @@ export function mountRoleSwitch(
   }
 
   show();
-  return { role: () => role, onChange: (fn) => listeners.push(fn) };
+  return { role: () => role, onChange: (fn) => listeners.push(fn), choose };
 }

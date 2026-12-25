@@ -25,6 +25,7 @@ import { enLibrary } from "./en-library";
 import { enProfiler } from "./en-profiler";
 import { enEditor } from "./en-editor";
 import { enWait } from "./en-wait";
+import { enMachines } from "./en-machines";
 
 export const en = {
   ...enDrawings,
@@ -53,6 +54,7 @@ export const en = {
   ...enProfiler,
   ...enEditor,
   ...enWait,
+  ...enMachines,
   "app.name": "Glot Studio",
   "app.status.beta": "Paper trading",
   "role.switch": "Workspace role",

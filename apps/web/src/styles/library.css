@@ -279,3 +279,53 @@
   border-color: var(--tg-text-accent);
   color: var(--tg-text-accent);
 }
+.sample-info {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--tg-radius-small);
+  background: transparent;
+  color: var(--tg-muted);
+  cursor: pointer;
+}
+.sample-info:hover,
+.sample-info:focus-visible {
+  color: var(--tg-text-accent);
+}
+.sample-info svg {
+  width: 20px;
+  height: 20px;
+}
+/* One example explained */
+.sample-page {
+  max-width: 68ch;
+  line-height: 1.6;
+}
+.sample-page h3:focus {
+  outline: none;
+}
+.sample-page h4 {
+  margin: 20px 0 4px;
+  font-size: 14px;
+}
+.sample-page h4 + p {
+  margin: 0;
+}
+.sample-inputs {
+  margin: 0 0 20px;
+}
+.sample-inputs div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--tg-border);
+}
+.sample-inputs dd {
+  margin: 0;
+  font-family: var(--tg-font-mono);
+}
