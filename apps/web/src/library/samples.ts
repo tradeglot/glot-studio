@@ -4,6 +4,13 @@ import { getLang, t, type MessageKey } from "../i18n";
 import { copyPath } from "../workspace/share";
 import type { Workspace } from "../workspace/workspace";
 
+/** The words on one example: how it works, how to read it and what to watch for. */
+export interface SampleNotes {
+  how: string;
+  read: string;
+  limits: string;
+}
+
 export interface Sample {
   slug: string;
   kind: "indicator" | "strategy" | "expert";
@@ -13,6 +20,7 @@ export interface Sample {
   summary: string;
   /** Name and summary in Vietnamese. */
   vi: [string, string];
+  notes: { en: SampleNotes; vi: SampleNotes };
   source: string;
 }
 
@@ -31,6 +39,17 @@ export async function loadSamples(): Promise<Sample[]> {
 
 export const sampleText = (s: Sample, lang: string = getLang()): { name: string; text: string } =>
   lang === "vi" ? { name: s.vi[0], text: s.vi[1] } : { name: s.name, text: s.summary };
+
+export const sampleNotes = (s: Sample, lang: string = getLang()): SampleNotes =>
+  lang === "vi" ? s.notes.vi : s.notes.en;
+
+/** The inputs of a program with their default values, as its code states them. */
+export function sampleInputs(source: string): { title: string; value: string }[] {
+  return [...source.matchAll(/^input (\w+) = (.+?)(?: \((.*)\))?$/gm)].map((m) => ({
+    title: /title = "([^"]*)"/.exec(m[3] ?? "")?.[1] ?? m[1]!,
+    value: m[2]!.replace(/^"(.*)"$/, "$1"),
+  }));
+}
 
 export const levelName = (level: Sample["level"]) =>
   t(`library.level.${level.toLowerCase()}` as MessageKey);
