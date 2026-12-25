@@ -20,6 +20,7 @@ import { viPass } from "./vi-pass";
 import { viCalendar } from "./vi-calendar";
 import { viConvert } from "./vi-convert";
 import { viExport } from "./vi-export";
+import { viProblems } from "./vi-problems";
 import { viLibrary } from "./vi-library";
 import { viProfiler } from "./vi-profiler";
 
@@ -44,6 +45,7 @@ export const vi: Record<MessageKey, string> = {
   ...viCalendar,
   ...viConvert,
   ...viExport,
+  ...viProblems,
   ...viLibrary,
   ...viProfiler,
   "app.name": "Glot Studio",
@@ -150,9 +152,9 @@ export const vi: Record<MessageKey, string> = {
   "search.badRegex": "Biểu thức chính quy không hợp lệ: {error}",
   "editor.cannotRename": "Chỉ đổi tên được các tên khai báo trong tệp này.",
   "editor.empty": "Mở một tệp ở danh sách bên trái, hoặc tạo tệp mới.",
-  "panel.problems": "Lỗi trong mã",
+  "panel.problems": "Kiểm tra mã",
   "panel.output": "Đầu ra",
-  "problems.none": "Không có lỗi.",
+  "problems.none": "Không có lỗi hay cảnh báo.",
   "problems.count": "{errors} lỗi, {warnings} cảnh báo",
   "engine.starting": "Đang khởi động engine…",
   "engine.ready": "Engine {version}",

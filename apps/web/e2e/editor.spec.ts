@@ -37,6 +37,15 @@ test("shows a GLT-E0001 syntax error inline and in Problems, then clears it", as
   await expect(page.locator(".problem")).toHaveCount(0);
 });
 
+test("a warning is labeled as one and says the program still runs", async ({ page }) => {
+  await open(page);
+  await typeAtEnd(page, "\nlet size = lots(1)");
+  const warning = page.locator(".problem.warning", { hasText: "GLT-W0301" }).last();
+  await expect(warning.locator(".problem-tag")).toContainText(/Warning|Cảnh báo/);
+  await expect(page.locator(".problem-head")).toContainText(/still runs|vẫn chạy được/);
+  await expect(page.locator(".problem.error")).toHaveCount(0);
+});
+
 test("clicking a problem moves the cursor to it", async ({ page }) => {
   await open(page);
   await typeAtEnd(page, "\nlet = 1");

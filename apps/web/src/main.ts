@@ -388,8 +388,12 @@ async function main(): Promise<void> {
   if (engine) {
     const lsp = await startLsp(engine.client);
     lsp.onDiagnostics((e) => {
+      const path = pathOf(e.uri);
+      const before = problems.hasErrors(path);
       problems.update(e);
-      errors.compile(pathOf(e.uri), e.markers);
+      errors.compile(path, e.markers);
+      // The chart may have drawn with the answer for the text before this one.
+      if (problems.hasErrors(path) !== before) chart.refresh(0);
     });
     chart.refresh(0);
   }
