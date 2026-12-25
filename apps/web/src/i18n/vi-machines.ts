@@ -63,7 +63,8 @@ export const viMachines: Record<keyof typeof enMachines, string> = {
     "Lý do: quá nhiều việc bị bỏ dở. Hãy xem lại đường mạng và chế độ ngủ của máy.",
   "mach.why.several_accounts": "Lý do: có dấu hiệu một người dùng nhiều tài khoản.",
   "mach.why.other": "Hãy liên hệ hỗ trợ để biết lý do.",
-  "mach.review.keep": "Trợ lý của riêng bạn vẫn chạy trên máy này, và điểm từ máy này được giữ lại cho đến khi máy được duyệt lại.",
+  "mach.review.keep":
+    "Trợ lý của riêng bạn vẫn chạy trên máy này, và điểm từ máy này được giữ lại cho đến khi máy được duyệt lại.",
   "mach.review.later": "Bạn có thể xin xét lại từ {time}.",
   "mach.review.ask": "Xin xét lại",
   "mach.err.too_early": "Chưa đến lúc xin xét lại.",

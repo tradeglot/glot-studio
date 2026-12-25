@@ -65,7 +65,8 @@ export const enMachines = {
     "Why: too much work was left unfinished. Check its internet line and whether it goes to sleep.",
   "mach.why.several_accounts": "Why: it looks like one person joined with several accounts.",
   "mach.why.other": "Contact support to hear why.",
-  "mach.review.keep": "Your own assistant keeps working on it, and points earned on it are kept for you, on hold until it is let in again.",
+  "mach.review.keep":
+    "Your own assistant keeps working on it, and points earned on it are kept for you, on hold until it is let in again.",
   "mach.review.later": "You can ask for another look from {time}.",
   "mach.review.ask": "Ask for another look",
   "mach.err.too_early": "It is too early to ask for another look.",
