@@ -54,6 +54,7 @@ export class StudiesView {
   private dismissed: string | null = null;
   private rows: StudyRow[] = [];
   private values = new Map<string, HTMLElement>();
+  private watchers: (() => void)[] = [];
   /** Called when the set of studies or their visibility changes (the chart redraws). */
   onChange: () => void = () => undefined;
   /** Called by the code button. */
@@ -78,6 +79,29 @@ export class StudiesView {
     if (!this.isPinned(path)) this.pinned.push({ path, hidden: false });
     if (this.dismissed === path) this.dismissed = null;
     this.save();
+  }
+
+  /** Makes sure the open file is drawn: undoes Hide and Remove. */
+  reveal(path: string): void {
+    if (this.dismissed === path) this.dismissed = null;
+    const s = this.pinned.find((p) => p.path === path);
+    if (s) s.hidden = false;
+    else this.liveHidden = false;
+    this.save();
+  }
+
+  /** A pinned file has a new name. */
+  renamed(from: string, to: string): void {
+    if (this.dismissed === from) this.dismissed = to;
+    const s = this.pinned.find((p) => p.path === from);
+    if (!s) return;
+    s.path = to;
+    this.save();
+  }
+
+  /** Calls `fn` whenever files are added, removed, shown or hidden. */
+  watch(fn: () => void): void {
+    this.watchers.push(fn);
   }
 
   unpin(path: string): void {
@@ -117,6 +141,7 @@ export class StudiesView {
       // storage unavailable: the choice lasts for this page only
     }
     this.onChange();
+    for (const w of this.watchers) w();
   }
 
   /** Draws one row per study. */

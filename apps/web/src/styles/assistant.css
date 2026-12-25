@@ -7,7 +7,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(260px, 400px);
   align-items: stretch;
   place-items: stretch;
-  gap: 12px;
+  gap: var(--gap, 12px);
   padding: 12px;
   height: 100%;
   min-height: 0;
@@ -33,7 +33,7 @@
 .assistant-side {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--gap, 12px);
   min-width: 0;
 }
 .assistant-card-head {

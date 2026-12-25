@@ -1,6 +1,6 @@
 /* BI blocks of an analysis report card (ui/assistant/report-bi.ts) and the playbook drawings on
    its technical chart (ui/assistant/chart-overlays.ts). Buy/up blue, sell/down orange. */
-.areport-card[data-layout] .areport-sec h4 {
+.areport-card[data-layout] .areport-sec h3 {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   font-size: 11px;

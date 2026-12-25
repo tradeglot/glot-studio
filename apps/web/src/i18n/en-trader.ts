@@ -59,7 +59,7 @@ export const enTrader = {
   "trader.ticket.filledRef": "Filled {side} {lots} {symbol} at {price} (paper, reference price)",
   "trader.ticket.placed": "Placed {side} {type} {lots} {symbol} at {price} (paper)",
   "trader.ticket.blocked": "The risk gate refused this order",
-  "trader.gate.title": "Risk gate",
+  "trader.gate.title": "Risk check",
   "trader.gate.pass": "Passed:",
   "trader.gate.fail": "Failed:",
   "trader.gate.within": "within {max}",

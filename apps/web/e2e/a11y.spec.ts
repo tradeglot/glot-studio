@@ -2,6 +2,7 @@
 // Monaco's own editor surface is excluded: it is checked by Monaco's maintainers and its
 // generated markup is outside this app.
 import AxeBuilder from "@axe-core/playwright";
+import { menuAction } from "./studio-helpers";
 import { expect, test } from "@playwright/test";
 
 for (const theme of ["dark", "light"] as const) {
@@ -30,7 +31,7 @@ test("dialogs have no WCAG AA violations", async ({ page }) => {
   await expect(page.locator("body[data-ready=true]")).toBeAttached({ timeout: 20_000 });
   const found: string[] = [];
   for (const action of ["settings", "new-file", "share", "pack", "git"]) {
-    await page.locator(`[data-action=${action}]`).click();
+    await menuAction(page, action);
     const dialog = page.locator("dialog[open]");
     await expect(dialog).toBeVisible();
     const r = await new AxeBuilder({ page })

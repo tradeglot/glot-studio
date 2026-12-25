@@ -109,14 +109,17 @@ function chartTools(s: ScriptPage, shell: Shell, deps: PageDeps, status: StatusL
         deps.watch(path);
         if (on) chart.refresh(0);
         else chart.studies.pin(path);
-        shell.close();
+        // Beside the chart the page stays, now with "Run again" and "Remove".
+        if (shell.isDocked) await shell.openScript(s.owner, s.slug, t("library.addedToChart"));
+        else shell.close();
       });
     },
     "btn btn-primary",
   );
   const remove = button(t("library.remove"), "library-remove", () => {
     chart.studies.unpin(path);
-    shell.close();
+    if (shell.isDocked) void shell.openScript(s.owner, s.slug);
+    else shell.close();
   });
   return h(
     "div",

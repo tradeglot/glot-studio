@@ -20,48 +20,9 @@
   margin-top: auto;
 }
 
-/* Top bar */
-.header-account {
-  margin-left: auto;
-  flex: none;
-}
-.header-account + .header-menu + .header-actions {
-  margin-left: 0;
-}
-.header-menu,
-.acct-strip,
-.trader-kbd {
+/* Top bar: the account numbers (the bar itself is in frame.css). */
+.acct-strip {
   display: none;
-}
-body[data-role="trader"] .studio:not(.phone) > .header {
-  position: relative;
-  gap: 10px;
-}
-body[data-role="trader"] .studio:not(.phone) .header-roles {
-  flex: 1;
-  min-width: 0;
-}
-body[data-role="trader"] .studio:not(.phone) .role-option:disabled {
-  display: none;
-}
-body[data-role="trader"] .studio:not(.phone) .trader-kbd {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex: 1 1 160px;
-  min-width: 0;
-  max-width: 320px;
-  min-height: 32px;
-  padding: 2px 6px 2px 10px;
-  border: 1px solid var(--tg-border);
-  background: var(--tg-bg);
-  font-size: 13px;
-}
-.trader-kbd-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 body[data-role="trader"] .studio:not(.phone) .acct-strip {
   display: flex;
@@ -88,57 +49,6 @@ body[data-role="trader"] .studio:not(.phone) .acct-strip {
 }
 .acct-value[data-dir="down"] {
   color: var(--tg-market-down-text);
-}
-body[data-role="trader"] .studio:not(.phone) .header-menu {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 1px solid var(--tg-border);
-  border-radius: var(--tg-radius-small);
-  background: var(--tg-surface2);
-  color: var(--tg-text);
-  cursor: pointer;
-}
-.header-menu svg {
-  width: 18px;
-  height: 18px;
-}
-body[data-role="trader"] .studio:not(.phone) .header-actions {
-  display: none;
-}
-body[data-role="trader"] .studio:not(.phone) .header-actions[data-open="true"] {
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 12px;
-  z-index: 60;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 4px;
-  min-width: 220px;
-  max-height: calc(100vh - 72px);
-  padding: 8px;
-  overflow: auto;
-  border: 1px solid var(--tg-border);
-  border-radius: var(--tg-radius-card);
-  background: var(--tg-surface);
-}
-body[data-role="trader"] .studio:not(.phone) .header-actions > .btn {
-  width: 100%;
-  text-align: left;
-  background: transparent;
-  color: var(--tg-text);
-}
-body[data-role="trader"] .studio:not(.phone) .header-actions > .btn:is(:hover, :focus-visible) {
-  background: var(--tg-surface2);
-}
-@media (max-width: 1439px) {
-  body[data-role="trader"] .studio:not(.phone) > .header > .badge {
-    display: none;
-  }
 }
 @media (max-width: 1359px) {
   .acct-item:has([data-item="left"]) {
@@ -204,8 +114,6 @@ body[data-role="trader"] .studio:not(.phone) .chart-toolbar {
   flex-direction: column;
 }
 .trader-section[data-section="inbox"] > .section-pane {
-  width: 100%;
-  max-width: 1080px;
   background: var(--tg-surface);
   border: 1px solid var(--tg-border);
   border-radius: var(--tg-radius-card);

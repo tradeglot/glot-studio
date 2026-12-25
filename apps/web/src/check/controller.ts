@@ -205,6 +205,7 @@ export function mountCheck(d: Omit<CheckDeps, "view" | "fetch">): HTMLButtonElem
       "aria-label": t("check.button"),
       onclick: () => void check.open(),
     },
-    t("check.button.short"),
+    h("span", { class: "check-short" }, t("check.button.short")),
+    h("span", { class: "check-full" }, t("check.button")),
   );
 }

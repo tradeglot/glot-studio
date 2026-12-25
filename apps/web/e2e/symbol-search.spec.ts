@@ -77,7 +77,7 @@ test("Ctrl/Cmd+K opens the symbol search outside the editor, also in the Develop
   await page
     .locator(".chart-panel")
     .first()
-    .click({ position: { x: 5, y: 5 } });
+    .click({ position: { x: 9, y: 20 } });
   await page.keyboard.press("ControlOrMeta+k");
   await expect(dialog).toBeVisible();
   const box = dialog.getByRole("combobox");

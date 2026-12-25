@@ -9,7 +9,8 @@ import { isSampleData } from "../workspace/sample-data";
 import type { Workspace } from "../workspace/workspace";
 import { runAnalysis } from "./analysis";
 import { runBacktest, type RunResult } from "./config";
-import { askBacktestConfig } from "./dialog";
+import type { ChartDataset } from "../ui/chart-panel";
+import { askBacktestConfig, settingsFor } from "./dialog";
 
 export function mountBacktest(opts: {
   host: HTMLElement;
@@ -20,7 +21,9 @@ export function mountBacktest(opts: {
   output: OutputView;
   onResult?: (entry: string, result: RunResult) => void;
   onError?: (entry: string, message: string) => void;
-}): { run: () => void } {
+  /** The prices on the chart. */
+  shown: () => ChartDataset | null;
+}): { run: () => void; quick: () => Promise<void> } {
   const { host, ws, engine, view, panel, output, onResult, onError } = opts;
   let busy = false;
   if (engine) {
@@ -31,22 +34,25 @@ export function mountBacktest(opts: {
   }
   const button = h(
     "button",
-    { class: "btn btn-primary btn-small", "data-action": "run-backtest" },
-    t("backtest.run"),
+    { class: "btn btn-small", "data-action": "run-backtest", title: t("backtest.run") },
+    t("backtest.open"),
   );
   const sync = () => {
     button.disabled = busy || !engine || !ws.active?.endsWith(".glot");
   };
-  button.addEventListener("click", async () => {
+  /** `quick` skips the dialog when the settings for the chart's prices are known. */
+  const start = async (quick: boolean) => {
     const entry = ws.active;
-    if (!engine || !entry) return;
+    if (!engine || !entry || busy) return;
     const dataFiles = [...ws.files.keys()].filter((f) => f.endsWith(".csv"));
-    if (dataFiles.length === 0) {
+    const shown = opts.shown();
+    if (dataFiles.length === 0 && !shown?.live) {
       view.failed(new Error(t("backtest.noData")));
       panel.show(view.id);
       return;
     }
-    const cfg = await askBacktestConfig(entry, dataFiles);
+    const known = quick && shown ? settingsFor(shown.file) : null;
+    const cfg = known ? { ...known, entry } : await askBacktestConfig(entry, dataFiles, shown);
     if (!cfg) return;
     busy = true;
     sync();
@@ -72,9 +78,10 @@ export function mountBacktest(opts: {
       busy = false;
       sync();
     }
-  });
+  };
+  button.addEventListener("click", () => void start(false));
   ws.onChange(sync);
   sync();
   host.append(button);
-  return { run: () => button.click() };
+  return { run: () => button.click(), quick: () => start(true) };
 }

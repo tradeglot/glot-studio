@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { DOC_END } from "./keys";
+import { panelTab } from "./studio-helpers";
 
 test("charts the active indicator on the sample data with attribution", async ({ page }) => {
   await page.goto("");
@@ -51,7 +52,7 @@ test("shows program tables on the chart and alert events in the panel", async ({
   const table = page.locator(".glot-chart-table[data-position=top_right]");
   await expect(table).toBeVisible({ timeout: 20_000 });
   await expect(table).toContainText("Bars");
-  await page.locator(".panel-tab[data-view=alerts]").click();
+  await panelTab(page, "alerts");
   const rows = page.locator(".alert-row");
   await expect(rows.first()).toBeVisible();
   await expect(rows.first()).toContainText("Cross up");

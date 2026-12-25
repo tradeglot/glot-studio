@@ -4,7 +4,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type Route } from "@playwright/test";
 
-test.use({ viewport: { width: 390, height: 844 } });
+// Nothing saved: a phone starts in the Developer role.
+test.use({
+  viewport: { width: 390, height: 844 },
+  storageState: { cookies: [], origins: [] },
+});
 
 const section = (page: Page) => page.locator(".trader-section.ac-section");
 const studio = (page: Page) => page.locator(".studio");

@@ -33,6 +33,7 @@ export class Collapse {
   private closed = new Set<Region>();
   private buttons: { region: Region; el: HTMLButtonElement }[] = [];
   private key = KEY;
+  private uncover: () => boolean = () => false;
 
   constructor(
     private readonly layout: Layout,
@@ -51,7 +52,10 @@ export class Collapse {
       this.button("chart", "area-toggle", true),
     );
     // Picking a panel tab (or a view showing itself, like a finished backtest) opens the panel.
-    panel.onShow = () => this.set("panel", true);
+    panel.onShow = () => {
+      this.uncover();
+      this.set("panel", true);
+    };
     this.apply();
   }
 
@@ -79,6 +83,11 @@ export class Collapse {
   openView(id: string): void {
     this.set("editor", true);
     this.panel.show(id);
+  }
+
+  /** `fn` puts away what covers the editor area (the library) and says whether anything did. */
+  onView(fn: () => boolean): void {
+    this.uncover = fn;
   }
 
   isOpen(r: Region): boolean {
@@ -111,9 +120,17 @@ export class Collapse {
         type: "button",
         class: cls,
         "data-toggle": region,
-        onclick: () => this.toggle(region),
+        onclick: () => {
+          // The rail's Code and Results first bring back what the library covers.
+          const covers = region === "editor" || region === "panel";
+          if (covers && this.uncover() && cls === "activity-item") this.set(region, true);
+          else this.toggle(region);
+        },
       },
       small ? h("span", { class: "chevron", "aria-hidden": "true" }) : icon(path ?? ICONS[region]),
+      cls === "activity-item"
+        ? h("span", { class: "rail-label" }, t(`layout.rail.${region}` as const))
+        : null,
     ) as HTMLButtonElement;
     this.buttons.push({ region, el });
     return el;

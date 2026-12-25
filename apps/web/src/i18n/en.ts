@@ -1,6 +1,7 @@
 // English source strings (brand skill §5: English source, other languages via localization).
 import { enSymbols } from "./en-symbols";
 import { enAiServers } from "./en-ai-servers";
+import { enHub } from "./en-hub";
 import { enDrawings } from "./en-drawings";
 import { enChartTools } from "./en-chart-tools";
 import { enTrader } from "./en-trader";
@@ -20,10 +21,12 @@ import { enConvert } from "./en-convert";
 import { enExport } from "./en-export";
 import { enLibrary } from "./en-library";
 import { enProfiler } from "./en-profiler";
+import { enEditor } from "./en-editor";
 
 export const en = {
   ...enDrawings,
   ...enAiServers,
+  ...enHub,
   ...enChartTools,
   ...enTrader,
   ...enDesk,
@@ -43,22 +46,16 @@ export const en = {
   ...enExport,
   ...enLibrary,
   ...enProfiler,
+  ...enEditor,
   "app.name": "Glot Studio",
   "app.status.beta": "Paper trading",
   "role.switch": "Workspace role",
   "role.trader": "Trader",
   "role.developer": "Developer",
-  "role.broker": "Broker",
-  "role.partner": "Partner",
-  "role.soon": "later",
   "role.trader.note":
     "Chart first: the chart takes the screen; open the editor or files when you need them. Your layout is kept for this role.",
   "role.developer.note":
     "Code first: Glot editor, files, bottom panel and chart. Your layout is kept for this role.",
-  "role.broker.later":
-    "Broker operations come in a later phase. TradeGlot holds no funds; a broker runs its own licensed server.",
-  "role.partner.later":
-    "Partner workspace (TGS conformance, API keys, webhooks) comes in a later phase.",
   "mode.paper": "Paper",
   "mode.paper.note":
     "Paper mode: backtests and live prices are for testing only. A real order is only ever signed by you on TradeGlot ID.",
@@ -77,6 +74,13 @@ export const en = {
   "phone.explainPrompt":
     "Explain what the open file does, step by step, in plain words. Do not change the code.",
   "phone.send": "Send to computer",
+  "layout.rail": "Areas",
+  "layout.rail.explorer": "Files",
+  "layout.rail.editor": "Code",
+  "layout.rail.panel": "Results",
+  "layout.rail.chart": "Chart",
+  "panel.more": "More",
+  "editor.more": "More: import, export, package, publish",
   "layout.hide.explorer": "Hide files",
   "layout.show.explorer": "Show files",
   "layout.hide.editor": "Hide the editor (wider chart)",
@@ -312,6 +316,26 @@ export const en = {
   "ext.title": "Extensions",
   "ext.note":
     "Reviewed by TradeGlot. Each extension runs in its own sandbox, sees only what you allow, and can never place orders or read broker accounts.",
+  "ext.search": "Search extensions",
+  "ext.none": "No extension matches your search.",
+  "ext.group.installed": "Installed ({count})",
+  "ext.group.available": "Available ({count})",
+  "ext.on": "On",
+  "ext.off": "Off",
+  "ext.state.failed": "Did not start",
+  "ext.state.revoked": "Revoked",
+  "ext.state.consent": "Asks for more access",
+  "ext.adds": "Adds",
+  "ext.access": "Access",
+  "ext.kind.panels": "Panel",
+  "ext.kind.commands": "Command",
+  "ext.kind.chartOverlays": "Chart overlay",
+  "ext.kind.reportSections": "Backtest report section",
+  "ext.kind.themes": "Color theme",
+  "ext.fact.version": "Version",
+  "ext.fact.publisher": "Publisher",
+  "ext.fact.license": "License",
+  "ext.fact.id": "ID",
   "ext.local": "From your computer",
   "ext.local.title": "Run an extension from your computer",
   "ext.local.note":
@@ -542,6 +566,7 @@ export const en = {
   "check.disclaimer":
     "Research on past Binance data, not financial advice. Past results do not guarantee future results; trading involves risk of loss.",
   "backtest.run": "Run backtest",
+  "backtest.open": "Backtest",
   "backtest.configure": "Run backtest",
   "backtest.entry": "Strategy: {file}",
   "backtest.data": "Data file",
@@ -650,7 +675,7 @@ export const en = {
   "report.risk": "Past results do not guarantee future results. Trading involves risk of loss.",
   "report.versions": "Engine {engine} · compiler {compiler} · trials {trials}",
   "report.runHash": "Run hash {hash}",
-  "panel.errors": "Errors",
+  "panel.errors": "Error log",
   "errors.none":
     "No errors logged. Conversion, compile, chart and backtest errors appear here and close by themselves once fixed.",
   "errors.summary": "{open} open · {fixed} fixed",

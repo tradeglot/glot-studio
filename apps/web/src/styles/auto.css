@@ -14,14 +14,14 @@
 }
 .auto-main > div:not(:empty):not([hidden]) {
   display: grid;
-  gap: 12px;
+  gap: var(--gap, 12px);
 }
 .auto-main > div:empty {
   display: none;
 }
 .auto-main {
   display: grid;
-  gap: 12px;
+  gap: var(--gap, 12px);
   min-width: 0;
 }
 .auto-badge {

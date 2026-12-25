@@ -4,14 +4,14 @@
   display: flex;
   flex-direction: column;
   place-items: stretch;
-  gap: 12px;
+  gap: var(--gap, 12px);
   padding: 12px;
 }
 .ac-main,
 .ac-settings {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 380px;
-  gap: 12px;
+  gap: var(--gap, 12px);
   align-items: start;
 }
 .ac-settings {
@@ -23,7 +23,7 @@
 }
 .ac-col {
   display: grid;
-  gap: 12px;
+  gap: var(--gap, 12px);
   min-width: 0;
 }
 .ac-actions {

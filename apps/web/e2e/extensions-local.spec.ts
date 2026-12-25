@@ -15,10 +15,12 @@ async function load(page: Page) {
   await expect(page.locator("body[data-ready=true]")).toBeAttached({ timeout: 20_000 });
   await page.getByRole("button", { name: "src/sma-cross-strategy.glot" }).click();
   await page.locator(".explorer-tab[data-pane=extensions]").click();
-  await expect(page.locator(".ext-card")).toHaveCount(5);
+  await expect(page.locator(".ext-row")).toHaveCount(5);
   await pick(page, FOLDER);
-  await page.locator("dialog.ext-consent [data-action=ext-consent-ok]").click();
-  const card = page.locator(`.ext-card[data-ext="${ID}"]`);
+  const consent = page.locator("dialog.ext-consent");
+  await expect(consent.locator(".ext-warning")).toBeVisible(); // not reviewed by TradeGlot
+  await consent.locator("[data-action=ext-consent-ok]").click();
+  const card = page.locator(`.ext-row[data-ext="${ID}"]`);
   await expect(card.locator(".ext-running")).toBeVisible();
   return card;
 }
@@ -51,7 +53,7 @@ test("runs a folder from this computer until the page is reloaded", async ({ pag
   await page.reload();
   await expect(page.locator("body[data-ready=true]")).toBeAttached({ timeout: 20_000 });
   await page.locator(".explorer-tab[data-pane=extensions]").click();
-  await expect(page.locator(".ext-card")).toHaveCount(5);
+  await expect(page.locator(".ext-row")).toHaveCount(5);
   await expect(card).toHaveCount(0);
 });
 

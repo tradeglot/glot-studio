@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { menuAction } from "./studio-helpers";
 
 // With the real engine the export goes to the conversion service over HTTP; the test answers it
 // with canned results. The mock engine uses the mock exporter.
@@ -26,7 +27,7 @@ test.beforeEach(async ({ page }) => {
 async function open(page: Page) {
   await page.goto("");
   await expect(page.locator("body[data-ready=true]")).toBeAttached({ timeout: 20_000 });
-  await page.locator("[data-action=export-code]").click();
+  await menuAction(page, "export-code");
   const dialog = page.locator("dialog.dialog-export");
   await expect(dialog).toBeVisible();
   return dialog;

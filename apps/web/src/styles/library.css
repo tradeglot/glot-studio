@@ -239,19 +239,43 @@
     font-size: 13px;
   }
 }
-@media (max-width: 1340px) {
-  .studio:not(.phone) > .header {
-    gap: 8px;
-    padding: 0 8px;
-  }
-  .studio:not(.phone) .header-actions > .btn {
-    padding: 4px 6px;
-    font-size: 12px;
-  }
+
+/* Ready-made examples (library/samples-view.ts) */
+.library-sample {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-card);
+  background: var(--tg-bg);
 }
-/* A narrow editor bar has no room for Publish; My scripts in the library has it too. */
-@media (max-width: 1200px) {
-  .editor-actions [data-action="library-publish"] {
-    display: none;
-  }
+.library-sample-main {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.library-sample-main > .muted {
+  font-size: 12px;
+}
+.library-sample-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.library-sample-actions {
+  display: grid;
+  flex: none;
+  gap: 4px;
+}
+.library-risk a {
+  color: var(--tg-text-accent);
+}
+.sample-add {
+  border-color: var(--tg-text-accent);
+  color: var(--tg-text-accent);
 }

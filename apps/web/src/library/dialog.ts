@@ -1,16 +1,26 @@
-// The script library dialog: Explore, My scripts and Shared with me, a script's page and the
-// publishing form. Lists are never ordered by performance.
+// The script library: ready-made examples, Explore, My scripts and Shared with me, a script's page
+// and the publishing form. Lists are never ordered by performance. In the Developer role on a
+// computer it is a pane in the editor's place, so the chart stays in view and in use; in the
+// Trader role and on a phone it is a dialog over the page.
 import { t } from "../i18n";
 import { clear, h } from "../ui/dom";
 import { explore, getScript, mine, username, type ScriptCard, type ScriptPage } from "./api";
 import { scriptPage, type PageDeps } from "./page";
 import { button, kindName, loading, problem, visibilityBadge, type Shell } from "./parts";
 import { nameForm, publishForm } from "./publish";
+import { samplesView } from "./samples-view";
 
-const TABS = ["explore", "own", "shared"] as const;
+const TABS = ["samples", "explore", "own", "shared"] as const;
 type Tab = (typeof TABS)[number];
 const KINDS = ["all", "indicator", "strategy", "library"] as const;
 const SORTS = ["new", "used", "name"] as const;
+
+/** Where the library sits in the page, or null to show it as a dialog. */
+export interface LibraryPane {
+  host(): HTMLElement | null;
+  /** The library took its place in the page, or left it. */
+  onOpen(open: boolean): void;
+}
 
 export class LibraryDialog implements Shell {
   private body = h("div", { class: "library-body" });
@@ -28,13 +38,19 @@ export class LibraryDialog implements Shell {
       t(`library.tab.${id}`),
     ),
   );
-  private tab: Tab = "explore";
+  private tab: Tab = "samples";
   private query = { q: "", kind: "", sort: "new" };
   /** The newest view: an answer for an older one is dropped. */
   private turn = 0;
   private readonly dialog: HTMLDialogElement;
 
-  constructor(private readonly deps: PageDeps) {
+  /** Shown in the page, beside the chart, not over it. */
+  private docked = false;
+
+  constructor(
+    private readonly deps: PageDeps,
+    private readonly pane: LibraryPane,
+  ) {
     this.back.addEventListener("click", () => this.onBack?.());
     this.dialog = h(
       "dialog",
@@ -53,20 +69,43 @@ export class LibraryDialog implements Shell {
       ),
       this.body,
     );
-    this.dialog.addEventListener("close", () => {
-      this.turn++;
-      this.dialog.remove();
+    this.dialog.addEventListener("close", () => this.left());
+    // A dialog in the page has no Escape of its own.
+    this.dialog.addEventListener("keydown", (e) => {
+      if (this.docked && e.key === "Escape") this.close();
     });
+  }
+
+  get isDocked(): boolean {
+    return this.docked;
   }
 
   private present(): void {
     if (this.dialog.isConnected) return;
-    document.body.append(this.dialog);
-    this.dialog.showModal();
+    const host = this.pane.host();
+    this.docked = host !== null;
+    this.dialog.classList.toggle("library-docked", this.docked);
+    if (host) {
+      host.append(this.dialog);
+      this.dialog.show();
+      this.pane.onOpen(true);
+    } else {
+      document.body.append(this.dialog);
+      this.dialog.showModal();
+    }
   }
 
   close(): void {
     this.dialog.close();
+    this.left();
+  }
+
+  private left(): void {
+    this.turn++;
+    this.dialog.remove();
+    if (!this.docked) return;
+    this.docked = false;
+    this.pane.onOpen(false);
   }
 
   show(view: Node, back?: () => void): void {
@@ -96,6 +135,7 @@ export class LibraryDialog implements Shell {
   async openTab(tab: Tab): Promise<void> {
     this.tab = tab;
     this.markTab(tab);
+    if (tab === "samples") return this.load(() => samplesView(this, this.deps));
     if (tab === "explore") {
       this.turn++;
       return this.show(this.exploreView());
