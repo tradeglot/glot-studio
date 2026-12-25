@@ -7,6 +7,10 @@ export function fileUri(path: string) {
   return monaco.Uri.parse(`file:///${path}`);
 }
 
+/** Keys for `CodeEditor.addAction`. */
+export const RUN_KEYS = [monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, monaco.KeyCode.F7];
+export const FULL_KEYS = [monaco.KeyMod.Alt | monaco.KeyCode.Enter];
+
 export function pathOf(uri: string): string {
   return decodeURIComponent(uri.replace(/^file:\/\/\//, ""));
 }
@@ -21,6 +25,9 @@ function languageOf(path: string): string {
 export class CodeEditor {
   readonly editor: monaco.editor.IStandaloneCodeEditor;
   private models = new Map<string, monaco.editor.ITextModel>();
+  /** Cursor, selection and scroll of files that are not shown now. */
+  private views = new Map<string, monaco.editor.ICodeEditorViewState | null>();
+  private shown: string | null = null;
 
   constructor(
     host: HTMLElement,
@@ -44,6 +51,13 @@ export class CodeEditor {
     this.editor.onDidChangeCursorPosition((e) =>
       onCursor(e.position.lineNumber, e.position.column),
     );
+    ws.onRename((from, to) => {
+      if (this.shown === from) {
+        this.views.set(to, this.editor.saveViewState());
+        this.shown = null;
+      } else this.views.set(to, this.views.get(from) ?? null);
+      this.views.delete(from);
+    });
     ws.onChange(() => this.sync());
     this.sync();
   }
@@ -59,6 +73,17 @@ export class CodeEditor {
 
   setTheme(mode: "dark" | "light"): void {
     monaco.editor.setTheme(mode === "dark" ? THEME_DARK : THEME_LIGHT);
+  }
+
+  /** Adds a command with its keys to the editor (also listed under F1). */
+  addAction(id: string, label: string, keybindings: number[], run: () => void): void {
+    this.editor.addAction({ id, label, keybindings, run });
+  }
+
+  /** Runs one of the editor's own commands, such as formatting or find and replace. */
+  command(id: string): void {
+    this.editor.focus();
+    this.editor.trigger("menu", id, {});
   }
 
   /** Jump to a position in a file (from the Problems panel). */
@@ -88,10 +113,18 @@ export class CodeEditor {
     }
     for (const [path, model] of this.models) {
       if (this.ws.files.has(path)) continue;
+      if (this.shown === path) this.shown = null;
       model.dispose();
       this.models.delete(path);
+      this.views.delete(path);
     }
-    const active = this.ws.active ? this.models.get(this.ws.active) : null;
-    if (this.editor.getModel() !== (active ?? null)) this.editor.setModel(active ?? null);
+    const next = this.ws.active;
+    const active = next ? this.models.get(next) : null;
+    if (this.editor.getModel() === (active ?? null)) return;
+    if (this.shown) this.views.set(this.shown, this.editor.saveViewState());
+    this.editor.setModel(active ?? null);
+    this.shown = active ? next : null;
+    const view = next ? this.views.get(next) : null;
+    if (view) this.editor.restoreViewState(view);
   }
 }
