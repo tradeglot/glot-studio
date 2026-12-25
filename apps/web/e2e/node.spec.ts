@@ -30,10 +30,23 @@ const NETWORK = {
   few: 5,
 };
 
+const PHRASES = {
+  open: false,
+  consent: "",
+  points: { sentence: 20, rating: 1 },
+  mine: [{ id: "p1", lang: "th", text: "ซื้อทองคำ", state: "waiting" }],
+  languages: [
+    { code: "vi", sentences: 420, approved: 380, supported: true, ready: false },
+    { code: "th", sentences: 312, approved: 305, supported: false, ready: true },
+  ],
+};
+const OPEN = { ...PHRASES, open: true, consent: "2027-01-draft" };
+
 interface Mock {
   state: "none" | "active";
   machines: Record<string, unknown>[];
   puts: unknown[];
+  phrases: Record<string, unknown>;
 }
 
 function machine(over: Record<string, unknown> = {}) {
@@ -52,14 +65,16 @@ function machine(over: Record<string, unknown> = {}) {
       away: null,
       hours: null,
       pausedUntil: null,
-      suspended: false,
+      improve: false,
+      improveOpen: false,
+      review: { state: "approved", reason: null, askAgainAt: null },
     },
     ...over,
   };
 }
 
 async function mock(page: Page, start: Partial<Mock> = {}): Promise<Mock> {
-  const m: Mock = { state: "active", machines: [machine()], puts: [], ...start };
+  const m: Mock = { state: "active", machines: [machine()], puts: [], phrases: PHRASES, ...start };
   await page.route("**/api/me", (r) =>
     json(r, {
       user: {
@@ -86,6 +101,17 @@ async function mock(page: Page, start: Partial<Mock> = {}): Promise<Mock> {
     if (path === "local/network") return json(r, NETWORK);
     if (path === "local/pairing-codes")
       return json(r, { code: "AB12-CD34", expiresAt: Date.now() + 1_800_000 });
+    if (path === "local/phrases" && method === "POST") {
+      m.puts.push(r.request().postDataJSON());
+      return json(r, { supported: false });
+    }
+    if (path === "local/phrases") return json(r, m.phrases);
+    if (path.startsWith("local/phrases/to-rate/"))
+      return json(r, m.puts.length > 1 ? [] : [{ id: "p2", text: "Mua vàng đi" }]);
+    if (path === "local/phrases/p2/rating" || path === "local/nodes/node_1/review") {
+      m.puts.push(path);
+      return json(r, {});
+    }
     if (path === "own-ai")
       return json(r, { on: false, licensed: m.state === "active", machines: m.machines });
     if (method === "PUT" && path === "local/nodes/node_1/share") {
@@ -156,12 +182,59 @@ test("a person joins with a code, adds a machine, uses it and shares it", async 
   expect(m.puts).toEqual([{ on: true }]);
 });
 
-for (const section of ["", "/network", "/points"])
+test("a refused machine shows why, and its owner can ask for another look", async ({ page }) => {
+  const m = await mock(page);
+  const refused = (askAgainAt: number) => [
+    machine({
+      share: {
+        ...machine().share,
+        on: true,
+        review: { state: "stopped", reason: "wrong_answers", askAgainAt },
+      },
+    }),
+  ];
+  m.machines = refused(Date.now() + 5 * DAY);
+  await open(page);
+  await expect(body(page)).toContainText("answered too many test questions wrong");
+  await expect(body(page)).toContainText("You can ask for another look from");
+  await shot(page, "stopped");
+  m.machines = refused(Date.now() - DAY);
+  await page.reload();
+  await page.getByRole("button", { name: "Ask for another look" }).click();
+  await expect.poll(() => m.puts).toEqual(["local/nodes/node_1/review"]);
+});
+
+test("sentences: hidden while closed, then any language can be given and checked", async ({
+  page,
+}) => {
+  const m = await mock(page);
+  await open(page);
+  await expect(body(page)).toContainText("Studio Mac");
+  await expect(page.locator("[data-node=contribute]")).toBeHidden();
+  m.phrases = OPEN;
+  await page.reload();
+  await page.locator("[data-node=contribute]").click();
+  await page.getByLabel("Language", { exact: true }).fill("Thai");
+  await page.getByLabel("How would you say it?").fill("ขายทองคำ");
+  await page.getByRole("button", { name: "Send the sentence" }).click();
+  await expect(body(page)).toContainText("Tick the box");
+  await page.getByLabel(/may keep this sentence/).check();
+  await page.getByRole("button", { name: "Send the sentence" }).click();
+  await expect(body(page)).toContainText("Glot does not speak this language yet");
+  expect(m.puts).toEqual([
+    { lang: "th", text: "ขายทองคำ", meant: "", open: false, consent: "2027-01-draft" },
+  ]);
+  await page.getByRole("button", { name: "Show sentences" }).click();
+  await page.getByRole("button", { name: "Sounds right" }).click();
+  await expect(body(page)).toContainText("No sentence to check");
+});
+
+for (const section of ["", "/network", "/points", "/contribute"])
   for (const width of [1440, 390])
     test(`section "${section}" fits ${width} px and passes the accessibility checks`, async ({
       page,
     }) => {
-      const m = await mock(page);
+      const m = await mock(page, { phrases: OPEN });
       m.machines = [machine({ share: { ...machine().share, on: true, open: true, away: true } })];
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
       await open(page, `#node${section}`);

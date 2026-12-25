@@ -379,3 +379,58 @@ body[data-role="node"] .studio > .workbench {
     min-height: 44px;
   }
 }
+
+/* Contribute */
+.give-form,
+.give-field,
+.mach-refused {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.give-form {
+  gap: 16px;
+}
+.give-field {
+  width: 100%;
+}
+.give-field .ac-input {
+  width: 100%;
+  max-width: 560px;
+  box-sizing: border-box;
+}
+.give-field p,
+.give-form p,
+.mach-refused p {
+  margin: 0;
+}
+.give-tick {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  max-width: 640px;
+}
+.give-quote {
+  font-size: 18px;
+}
+.give-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.give-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.give-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+}
+.give-list li > :first-child {
+  flex: 1 1 200px;
+}

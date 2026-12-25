@@ -52,8 +52,26 @@ export const enMachines = {
     "Waiting for the machine to say whether it is free. If this stays for ten minutes, choose hours instead.",
   "mach.share.outside": "Outside the hours you chose. The network waits.",
   "mach.share.paused": "Paused until {time}.",
-  "mach.share.suspended":
-    "The network stopped sending work here: too many wrong answers to test questions. The AI on it may be damaged. Contact support to start again.",
+  "mach.share.waiting":
+    "Waiting for TradeGlot to let this machine in. A person checks each one. The assistant works on it meanwhile.",
+  "mach.share.refused": "TradeGlot did not let this machine into the network.",
+  "mach.share.stopped": "This machine gets no more work from the network.",
+  "mach.why.wrong_answers":
+    "Why: it answered too many test questions wrong. The AI on it may be damaged; on that machine press Check and repair.",
+  "mach.why.numbers_dont_match":
+    "Why: the speed of its answers does not match the machine it says it is.",
+  "mach.why.same_answers": "Why: it sent the same answer to different questions.",
+  "mach.why.unstable":
+    "Why: too much work was left unfinished. Check its internet line and whether it goes to sleep.",
+  "mach.why.several_accounts": "Why: it looks like one person joined with several accounts.",
+  "mach.why.other": "Contact support to hear why.",
+  "mach.review.keep": "Your own assistant keeps working on it, and points you already have stay.",
+  "mach.review.later": "You can ask for another look from {time}.",
+  "mach.review.ask": "Ask for another look",
+  "mach.err.too_early": "It is too early to ask for another look.",
+  "mach.improve.name": "Also help Glot's own AI learn",
+  "mach.improve.note":
+    "It rewrites, translates or checks practice sentences written by Glot. Same points. Nothing of yours is used.",
   "mach.share.pause": "Pause for 1 hour",
   "mach.share.resume": "Resume",
   "mach.remove": "Remove",
@@ -107,7 +125,7 @@ export const enMachines = {
   "mach.kind.phrase": "Your sentences accepted, {n}",
   "mach.kind.spend": "Used for AI",
   "mach.points.how":
-    "1 point for every 1,000 tokens your machine writes, and 1 for every 10 minutes it is ready. Points cannot be bought, sold, given away or turned into money.",
+    "1 point for every 1,000 tokens your machine writes, and 1 for every 10 minutes it is ready (1.5 for a large machine, class C). Points cannot be bought, sold, given away or turned into money.",
   // The Node workspace (ui/node/*)
   "role.node": "Node",
   "role.node.note":
@@ -154,4 +172,49 @@ export const enMachines = {
   "node.step.3": "Use your points",
   "node.step.3.when": "Later",
   "node.step.3.text": "Spend points on AI answers from the network's machines.",
+  "node.section.contribute": "Contribute",
+  "node.intro.contribute": "Teach Glot how people really speak, in any language.",
+  "give.closed": "This part is not open yet. The machines and points work without it.",
+  "give.new": "Give a sentence",
+  "give.lang": "Language",
+  "give.lang.note":
+    "Any language or dialect. One that Glot does not speak yet is kept too, so it can be added when enough people use it.",
+  "give.text": "How would you say it?",
+  "give.text.example": "For example: buy gold, half a lot, stop at 4,090.00",
+  "give.meant": "What does it ask for? (in English or Vietnamese)",
+  "give.open": "Glot may publish this sentence and show it to others for checking",
+  "give.consent":
+    "TradeGlot may keep this sentence and use it to train its AI. I can take it back, but an AI trained before that keeps what it learned.",
+  "give.private": "Leave out names, phone numbers, emails and account numbers.",
+  "give.send": "Send the sentence",
+  "give.sent": "Thank you. A person reads it, then you get {points} points.",
+  "give.sentNew":
+    "Thank you. Glot does not speak this language yet. Your sentence is kept for when it does.",
+  "give.err.consent_needed": "Tick the box that lets TradeGlot use the sentence.",
+  "give.err.unknown_language":
+    "This language was not recognized. Pick one from the list or type its code, such as th.",
+  "give.err.bad_phrase": "Write one sentence of at most 200 characters.",
+  "give.err.personal": "Take out the phone number, email or link first.",
+  "give.err.known_phrase": "Glot already has this sentence. Try another way to say it.",
+  "give.err.enough_today": "That is enough for today. Come back tomorrow.",
+  "give.err.other": "That did not work. Try again in a minute.",
+  "give.rate": "Check sentences",
+  "give.rate.note": "Would someone who speaks {language} say it like this?",
+  "give.rate.start": "Show sentences",
+  "give.rate.none": "No sentence to check in this language now.",
+  "give.rate.natural": "Sounds right",
+  "give.rate.odd": "Nobody says it so",
+  "give.rate.not_this_language": "Another language",
+  "give.langs": "Languages so far",
+  "give.langs.count": "Sentences",
+  "give.langs.accepted": "Accepted",
+  "give.langs.state": "State",
+  "give.langs.supported": "Glot speaks it",
+  "give.langs.ready": "Enough to start on it",
+  "give.langs.kept": "Kept for later",
+  "give.mine": "Your sentences",
+  "give.mine.waiting": "Being read",
+  "give.mine.approved": "Accepted",
+  "give.mine.refused": "Not used",
+  "give.mine.back": "Take back",
 };

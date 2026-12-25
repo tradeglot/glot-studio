@@ -7,6 +7,7 @@ import {
   type Machine,
   type Share,
 } from "../src/trader/machines";
+import { codeFor, languageChoices, languageName } from "../src/trader/phrases";
 import { scaleTop } from "../src/ui/node/network";
 import { nodeSection } from "../src/ui/node/sections";
 import { MAP, WHERE, land, place } from "../src/ui/node/world";
@@ -18,7 +19,9 @@ const share = (p: Partial<Share> = {}): Share => ({
   away: false,
   hours: null,
   pausedUntil: null,
-  suspended: false,
+  improve: false,
+  improveOpen: false,
+  review: { state: "approved", reason: null, askAgainAt: null },
   ...p,
 });
 const machine = (p: Partial<Machine>): Machine => ({
@@ -63,13 +66,28 @@ describe("the Node workspace", () => {
   });
 
   it("explains why the network does or does not use a machine now", () => {
-    expect(shareState(share({ suspended: true, open: true }), 0)).toBe("suspended");
+    const review = (state: "waiting" | "refused" | "stopped") =>
+      shareState(share({ open: true, review: { state, reason: null, askAgainAt: null } }), 0);
+    expect((["waiting", "refused", "stopped"] as const).map(review)).toEqual([
+      "waiting",
+      "refused",
+      "stopped",
+    ]);
     expect(shareState(share({ pausedUntil: 5 }), 1)).toBe("paused");
     expect(shareState(share({ pausedUntil: 5, open: true }), 9)).toBe("open");
     expect(shareState(share(), 0)).toBe("inUse");
     expect(shareState(share({ away: null }), 0)).toBe("asking");
     expect(shareState(share({ idleOnly: false }), 0)).toBe("outside");
     expect(whenOf(share({ idleOnly: false, hours: { from: 1, to: 2, tz: "UTC" } }))).toBe("hours");
+  });
+
+  it("takes any language by its own name, the reader's name or its code", () => {
+    expect(
+      ["Thai", "ไทย", "tiếng thái", "th", " Tiếng Việt "].map((x) => codeFor(x, "vi")),
+    ).toEqual(["th", "th", "th", "th", "vi"]);
+    expect(codeFor("tyz", "en")).toBe("tyz");
+    expect(languageName("vi", "en")).toBe("Tiếng Việt (Vietnamese)");
+    expect(new Set(languageChoices("en")).size).toBe(languageChoices("en").length);
   });
 
   it("scales the growth chart to a round number", () => {

@@ -15,7 +15,17 @@ export interface Share {
   away: boolean | null;
   hours: { from: number; to: number; tz: string } | null;
   pausedUntil: number | null;
-  suspended: boolean;
+  /** Also work that helps Glot's own AI learn; offered only while `improveOpen`. */
+  improve: boolean;
+  improveOpen: boolean;
+  /** TradeGlot's decision about the machine; null until sharing was turned on once. */
+  review: Review | null;
+}
+export interface Review {
+  state: "waiting" | "approved" | "refused" | "stopped";
+  reason: string | null;
+  /** From when the owner may ask for another look. */
+  askAgainAt: number | null;
 }
 export interface Machine {
   id: string;
@@ -47,6 +57,7 @@ export interface Network {
 export type SharePatch = {
   on?: boolean;
   idleOnly?: boolean;
+  improve?: boolean;
   hours?: Share["hours"];
   pauseMinutes?: number;
 };
@@ -67,6 +78,7 @@ export const joinEarly = (code: string) => send<unknown>("POST", "early/join", {
 export const newCode = () => send<{ code: string; expiresAt: number }>("POST", "pairing-codes", {});
 export const setShare = (id: string, patch: SharePatch) =>
   send<Share>("PUT", `nodes/${id}/share`, patch);
+export const askReview = (id: string) => send("POST", `nodes/${id}/review`);
 export const removeMachine = (id: string) => send("DELETE", `nodes/${id}`);
 
 export type Os = "mac" | "win";
@@ -96,7 +108,7 @@ export function whenOf(s: Share): When {
 
 /** What the share line says now. */
 export function shareState(s: Share, now: number): string {
-  if (s.suspended) return "suspended";
+  if (s.review && s.review.state !== "approved") return s.review.state;
   if (s.pausedUntil !== null && s.pausedUntil > now) return "paused";
   if (s.open) return "open";
   if (s.idleOnly) return s.away === null ? "asking" : "inUse";

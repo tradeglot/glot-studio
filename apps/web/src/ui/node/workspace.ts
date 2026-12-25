@@ -4,6 +4,8 @@ import "../../styles/node.css";
 import { t } from "../../i18n";
 import { h } from "../dom";
 import { icon } from "../layout";
+import { givingOpen } from "../../trader/phrases";
+import { ContributeView } from "./contribute";
 import type { LiveView } from "./live";
 import { MachinesView } from "./machines";
 import { NetworkView } from "./network";
@@ -23,6 +25,7 @@ export function mountWorkspace(leave: () => void): Workspace {
     machines: new MachinesView(),
     network: new NetworkView(),
     points: new PointsView(),
+    contribute: new ContributeView(),
   };
   let current: NodeSection = "machines";
   const title = h("h2", {});
@@ -34,6 +37,8 @@ export function mountWorkspace(leave: () => void): Workspace {
         type: "button",
         class: "trader-rail-item",
         "data-node": s.id,
+        // Offered only once the server says people may give sentences.
+        hidden: s.id === "contribute",
         onclick: () => go(s.id),
       },
       icon(s.icon),
@@ -57,6 +62,10 @@ export function mountWorkspace(leave: () => void): Workspace {
     h("nav", { class: "node-rail", "aria-label": t("node.rail") }, ...items),
     main,
   );
+
+  void givingOpen().then((open) => {
+    for (const b of items) if (b.dataset.node === "contribute") b.hidden = !open;
+  });
 
   function draw(): void {
     title.textContent = t(`node.section.${current}`);

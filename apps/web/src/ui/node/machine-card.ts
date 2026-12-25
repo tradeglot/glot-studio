@@ -2,6 +2,7 @@
 import { getLang, t, type MessageKey } from "../../i18n";
 import {
   NIGHT,
+  askReview,
   removeMachine,
   setShare,
   shareState,
@@ -21,6 +22,7 @@ const ERRORS = [
   "slow_down",
   "update_needed",
   "machine_too_small",
+  "too_early",
 ];
 export const errorText = (e: unknown): string => {
   const code = e instanceof Error ? e.message : "";
@@ -68,8 +70,44 @@ function hourSelect(id: string, label: MessageKey, value: number, change: (h: nu
   return h("div", { class: "mach-hour" }, h("label", { for: id }, t(label)), el);
 }
 
+const REASONS = [
+  "wrong_answers",
+  "numbers_dont_match",
+  "same_answers",
+  "unstable",
+  "several_accounts",
+];
+
+/** A machine TradeGlot refused or stopped: why, and how to ask for another look. */
+function refusal(m: Machine, act: (job: Promise<unknown>) => void): HTMLElement {
+  const { reason, askAgainAt } = m.share.review!;
+  const early = askAgainAt !== null && askAgainAt > Date.now();
+  return h(
+    "div",
+    { class: "mach-refused" },
+    h("p", {}, t(`mach.why.${REASONS.includes(reason ?? "") ? reason : "other"}` as MessageKey)),
+    h("p", { class: "muted" }, t("mach.review.keep")),
+    early
+      ? h("p", { class: "muted" }, t("mach.review.later", { time: clock(askAgainAt) }))
+      : h(
+          "button",
+          {
+            type: "button",
+            class: "btn",
+            id: `mach-review-${m.id}`,
+            onclick: () => act(askReview(m.id)),
+          },
+          t("mach.review.ask"),
+        ),
+  );
+}
+
 /** When the network may use the machine, what it does now, and a pause. */
-function shareDetails(m: Machine, save: (p: SharePatch) => void): HTMLElement {
+function shareDetails(
+  m: Machine,
+  save: (p: SharePatch) => void,
+  act: (job: Promise<unknown>) => void,
+): HTMLElement {
   const s = m.share;
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
   const when = whenOf(s);
@@ -81,6 +119,7 @@ function shareDetails(m: Machine, save: (p: SharePatch) => void): HTMLElement {
   };
   const state = shareState(s, Date.now());
   const paused = state === "paused";
+  const out = state === "refused" || state === "stopped";
   return h(
     "div",
     { class: "mach-share" },
@@ -123,7 +162,7 @@ function shareDetails(m: Machine, save: (p: SharePatch) => void): HTMLElement {
         { role: "status" },
         t(`mach.share.${state}` as MessageKey, { time: clock(s.pausedUntil ?? 0) }),
       ),
-      state === "suspended"
+      out || state === "waiting"
         ? null
         : h(
             "button",
@@ -136,19 +175,25 @@ function shareDetails(m: Machine, save: (p: SharePatch) => void): HTMLElement {
             t(paused ? "mach.share.resume" : "mach.share.pause"),
           ),
     ),
+    out ? refusal(m, act) : null,
+    s.improveOpen ? improveRow(m, save) : null,
   );
 }
 
-function shareRow(m: Machine, save: (p: SharePatch) => void): HTMLElement {
-  const id = `mach-share-${m.id}`;
+function switchRow(
+  id: string,
+  checked: boolean,
+  words: [MessageKey, MessageKey],
+  change: (on: boolean) => void,
+): HTMLElement {
   const input = h("input", {
     type: "checkbox",
     role: "switch",
     class: "ac-switch",
     id,
-    checked: m.share.on,
+    checked,
     "aria-describedby": `${id}-note`,
-    onchange: () => save({ on: input.checked }),
+    onchange: () => change(input.checked),
   });
   return h(
     "div",
@@ -157,11 +202,23 @@ function shareRow(m: Machine, save: (p: SharePatch) => void): HTMLElement {
     h(
       "div",
       {},
-      h("label", { for: id, class: "ac-share-name" }, t("mach.share.name")),
-      h("div", { id: `${id}-note`, class: "ac-share-note muted" }, t("mach.share.note")),
+      h("label", { for: id, class: "ac-share-name" }, t(words[0])),
+      h("div", { id: `${id}-note`, class: "ac-share-note muted" }, t(words[1])),
     ),
   );
 }
+const improveRow = (m: Machine, save: (p: SharePatch) => void) =>
+  switchRow(
+    `mach-improve-${m.id}`,
+    m.share.improve,
+    ["mach.improve.name", "mach.improve.note"],
+    (improve) => save({ improve }),
+  );
+
+const shareRow = (m: Machine, save: (p: SharePatch) => void) =>
+  switchRow(`mach-share-${m.id}`, m.share.on, ["mach.share.name", "mach.share.note"], (on) =>
+    save({ on }),
+  );
 
 export function machineCard(m: Machine, reload: () => void): HTMLElement {
   const stage = stageOf(m);
@@ -192,7 +249,7 @@ export function machineCard(m: Machine, reload: () => void): HTMLElement {
       ...stageNote(m),
       // Sharing is offered once the AI on the machine works, and stays reachable to turn off.
       stage === "ready" || m.share.on ? shareRow(m, save) : null,
-      m.share.on ? shareDetails(m, save) : null,
+      m.share.on ? shareDetails(m, save, act) : null,
       failed,
       h(
         "details",
