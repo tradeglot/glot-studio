@@ -84,14 +84,14 @@ export const enMachines = {
   "mach.useOwn": "Use the AI on this machine",
   "mach.add.title": "Add a machine",
   "mach.add.os": "The machine to add runs",
-  "mach.add.mac": "Mac",
+  "mach.add.mac": "Mac, Linux",
   "mach.add.win": "Windows",
-  "mach.add.open.mac":
-    "On that machine open Terminal: press Command and the space bar, type Terminal, press Return.",
-  "mach.add.open.win":
-    "On that machine open PowerShell: press the Windows key, type PowerShell, press Enter.",
-  "mach.add.paste.mac": "Copy this line, paste it with Command V, press Return.",
-  "mach.add.paste.win": "Copy this line, paste it with a right click, press Enter.",
+  "mach.add.winLater":
+    "Windows is not open yet: the installer still has to pass a test on a real Windows machine.",
+  "mach.add.open":
+    "On that machine open Terminal. On a Mac: press Command and the space bar, type Terminal, press Return.",
+  "mach.add.paste":
+    "Copy this line, paste it there (Command V on a Mac, Ctrl Shift V on Linux), then press Return.",
   "mach.add.line": "Install line",
   "mach.add.copy": "Copy the line",
   "mach.add.copied": "Copied",
