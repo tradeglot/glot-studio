@@ -69,6 +69,18 @@ export class ChatView {
     let n = 0;
     for (const m of msgs) this.log.append(this.message(m, Boolean(m.chart) && n++ >= liveFrom));
     if (!deps.store.messages.length) this.log.append(this.welcome());
+    this.openAtLatest();
+  }
+
+  /** A hidden log loses its scroll position: each time it shows again, it shows the last message. */
+  private openAtLatest(): void {
+    if (typeof ResizeObserver === "undefined") return;
+    let shown = false;
+    new ResizeObserver(() => {
+      const now = this.log.clientHeight > 0;
+      if (now && !shown) this.log.scrollTop = this.log.scrollHeight;
+      shown = now;
+    }).observe(this.log);
   }
 
   /** Sends what the person typed (or picked) and adds the assistant's answer. */
