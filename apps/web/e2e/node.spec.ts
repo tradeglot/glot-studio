@@ -165,7 +165,10 @@ test("a person joins with a code, adds a machine, uses it and shares it", async 
   await page.getByRole("button", { name: "Start the trial" }).click();
   await expect(body(page)).toContainText("Free trial until");
   await page.getByRole("button", { name: "Add a machine" }).click();
-  await page.getByLabel("Mac", { exact: true }).check();
+  await page.getByLabel("Windows", { exact: true }).check();
+  await expect(page.getByText("Windows is not open yet")).toBeVisible();
+  await expect(page.locator("#mach-line")).toHaveCount(0);
+  await page.getByLabel("Mac, Linux", { exact: true }).check();
   await expect(page.getByLabel("Install line")).toHaveValue(
     /install\.sh \| sh -s -- --code AB12-CD34$/,
   );
