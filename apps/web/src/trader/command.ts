@@ -78,7 +78,6 @@ function level(t: string, words: string): { at: number | null; dist: number | nu
 
 function sideOf(t: string): Side | null {
   if (BUY.test(t)) return "BUY";
-  // "bán" (sell) and "bạn" (you) read the same without accents: only when nothing says buy.
   if (SELL.test(t) || /\bban\b/.test(t)) return "SELL";
   return null;
 }
@@ -206,6 +205,23 @@ const TALK = new RegExp(
       "how does",
       "how do",
       "tell me about",
+      // a call on the direction, answered with analysis instead of only the price
+      "tang hay giam",
+      "giam hay tang",
+      "len hay xuong",
+      "xuong hay len",
+      "(?:con|se|co|dang) (?:tang|giam|len|xuong)(?: (?:nua|tiep))? (?:khong|ko|k|chua)",
+      "(?:con|se) (?:tang|giam|len|xuong)(?: (?:nua|tiep))?",
+      "xu huong",
+      "trend",
+      "going (?:up|down)",
+      "up or down",
+      "bullish",
+      "bearish",
+      // the chat knows the account shown on screen
+      "so du",
+      "balance",
+      "equity",
       "news",
       String.raw`summar[iy]\w*`,
       "report",
@@ -222,7 +238,8 @@ export function parseCommand(
   const t = expand(words, text);
   if (!t) return null;
   const symbol = symbolIn(words, text, known);
-  const side = sideOf(t);
+  // Read with the look-alikes marked: "cảm ơn bạn" or "số dư" is not a buy or a sell.
+  const side = sideOf(expand(words, text, true));
   if (WATCH_PHRASE.test(t) || (WATCH_VERB.test(t) && !/\d{3,}/.test(t)))
     return { kind: "watch", symbol, tf: tfIn(t) };
   // A question to think about, unless it is an order with numbers ("buy 0.01 gold, why not"); a
@@ -231,7 +248,7 @@ export function parseCommand(
     return {
       kind: "talk",
       symbol,
-      fallback: symbol ? { kind: "price", symbol, tf: tfIn(t) } : null,
+      fallback: symbol || PRICE.test(t) ? { kind: "price", symbol, tf: tfIn(t) } : null,
     };
   if (/\bclose half\b|\bclose 50 ?%|\bdong 50 ?%/.test(t))
     return { kind: "close", symbol, fraction: 0.5 };

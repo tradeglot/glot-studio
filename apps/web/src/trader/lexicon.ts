@@ -170,15 +170,52 @@ export function symbolIn(
   return null;
 }
 
-/** The text normalized, with action words replaced by their plain words, longest phrase first. */
-export function expand(words: readonly Word[], text: string): string {
-  let t = ` ${norm(text)} `;
+/**
+ * Short buy and sell words that read like everyday words once the accents are gone: "dư" is not
+ * "đu", "mức" is not "múc", "bạn" is not "bán". In a text typed without
+ * accents they still count, except those in `ACCENT_ONLY` ("du", and the English "up").
+ */
+const SIDE_WORDS = new Map(
+  ["đu", "úp", "múc", "xúc", "xả", "bán", "mua"].map((w) => [norm(w), w] as const),
+);
+const ACCENT_ONLY = new Set(["du", "up"]);
+/** Put after such a word so that nothing reads it as buy or sell. */
+const NOT_SIDE = "qzq";
+
+/** Letters and accents of a word, wherever the accent is typed ("huỷ" = "hủy"). */
+const spelling = (w: string) =>
+  [...w.toLowerCase().replace(/đ/g, "d\u0335").normalize("NFD")].sort().join("");
+
+function markLookalikes(words: readonly Word[], text: string): string {
+  // In a text with accents, a word without them is meant so: "còn xa" (far) is not "xả".
+  const plain = !/[^a-z\P{L}]/iu.test(text);
+  const own = new Set(words.filter((e) => e.layer === "yours").map((e) => norm(e.word)));
+  return text.normalize("NFC").replace(/\p{L}+/gu, (w: string, at: number, all: string) => {
+    const k = norm(w);
+    const real = SIDE_WORDS.get(k);
+    if (!real || own.has(k) || spelling(w) === spelling(real)) return w;
+    const after = norm(all.slice(at + w.length));
+    // "bản 0.01 vàng": speech recognizers often miss this accent.
+    if (k === "ban" && /^\d/.test(after)) return w;
+    const bare = /^[a-z]+$/i.test(w) && !ACCENT_ONLY.has(k) && (plain || /^\d/.test(after));
+    const level = k === "muc" && /^(tieu|ho tro|khang cu|gia|rui ro)\b/.test(after);
+    return bare && !level ? w : w + NOT_SIDE;
+  });
+}
+
+/**
+ * The text normalized, with action words replaced by their plain words, longest phrase first.
+ * `forSide` keeps the mark on words that only look like buy or sell.
+ */
+export function expand(words: readonly Word[], text: string, forSide = false): string {
+  let t = ` ${norm(markLookalikes(words, text))} `;
   const acts = words
     .filter((e) => e.kind === "action" && e.meaning in PLAIN)
     .map((e) => ({ w: norm(e.word), to: PLAIN[e.meaning as Action] }))
     .filter((e) => e.w)
     .sort((a, b) => b.w.length - a.w.length);
   for (const e of acts) t = t.split(` ${e.w} `).join(` ${e.to} `);
+  if (!forSide) t = t.replaceAll(NOT_SIDE, "");
   return t.replace(/\s+/g, " ").trim();
 }
 

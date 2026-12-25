@@ -721,7 +721,7 @@ export const vi: Record<MessageKey, string> = {
   "mcp.open": "Kết nối công cụ AI của bạn (MCP)",
   "mcp.title": "Dùng Glot trong công cụ AI của bạn",
   "mcp.intro":
-    "Thêm máy chủ MCP của Studio này vào Claude, Cursor, VS Code hay bất kỳ ứng dụng MCP nào. Trợ lý của bạn sẽ kiểm tra được code Glot, chuyển Pine Script và MQL sang Glot, và chạy các bài test của một file.",
+    "Thêm máy chủ MCP của Studio này vào Claude, Cursor, VS Code hay bất kỳ ứng dụng MCP nào. Trợ lý của bạn sẽ kiểm tra được code Glot, chuyển Pine Script sang Glot, và chạy các bài test của một file.",
   "mcp.url": "Địa chỉ máy chủ",
   "mcp.tools":
     "Công cụ: {tools}. Không có công cụ giao dịch: không bao giờ chạm tới broker hay đặt lệnh.",

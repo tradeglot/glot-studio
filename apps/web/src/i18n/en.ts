@@ -718,7 +718,7 @@ export const en = {
   "mcp.open": "Connect your AI tool (MCP)",
   "mcp.title": "Use Glot in your AI tool",
   "mcp.intro":
-    "Add this Studio's MCP server to Claude, Cursor, VS Code or any MCP client. Your assistant can then check Glot code, convert Pine Script and MQL code to Glot, and run a file's tests.",
+    "Add this Studio's MCP server to Claude, Cursor, VS Code or any MCP client. Your assistant can then check Glot code, convert Pine Script code to Glot, and run a file's tests.",
   "mcp.url": "Server address",
   "mcp.tools": "Tools: {tools}. No trading tools: it never touches a broker or places orders.",
   "mcp.claudeApp":
