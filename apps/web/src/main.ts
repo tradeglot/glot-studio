@@ -10,6 +10,7 @@ import "./styles/app.css";
 import "./styles/chart.css";
 import "./styles/convert.css";
 import "./styles/ai.css";
+import "./styles/wait-line.css";
 import "./styles/analysis.css";
 import "./styles/sidebar.css";
 import "./styles/extensions.css";

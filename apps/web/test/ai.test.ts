@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyHunks, lineDiff } from "../src/ai/diff";
 import { Agent, type AgentEvent } from "../src/ai/agent";
-import { MockProvider } from "../src/ai/provider";
+import { MockProvider, type Turn } from "../src/ai/provider";
 import { ToolRunner, TOOLS, type ProposedEdit } from "../src/ai/tools";
 import type { Workspace } from "../src/workspace/workspace";
 
@@ -112,5 +112,68 @@ describe("Agent with the mock provider", () => {
     await agent.ask("explain", onEvent, new AbortController().signal, true);
     expect(proposed).toHaveLength(0);
     expect(results[0]).toMatch(/cannot accept edits/);
+  });
+});
+
+describe("Agent never ends in silence", () => {
+  const turn = (stopReason: string, content: Turn["content"] = []): Turn => ({
+    stopReason,
+    content,
+    model: "m",
+  });
+  const thought = { type: "reasoning", text: "hmm" };
+  async function run(turns: Turn[]) {
+    const sent: string[] = [];
+    const provider = {
+      label: "P",
+      model: "m",
+      send: async (_s: string, messages: unknown) => {
+        sent.push(JSON.stringify(messages));
+        return turns.shift()!;
+      },
+    };
+    const events: AgentEvent[] = [];
+    const agent = new Agent(provider, runner([]));
+    await agent.ask("write a strategy", (e) => events.push(e), new AbortController().signal);
+    return { agent, events: events.map((e) => ("reason" in e ? e.reason : e.kind)), sent };
+  }
+
+  it("asks once more when a turn holds only thinking, and keeps no empty turn", async () => {
+    const r = await run([
+      turn("max_tokens", [thought]),
+      turn("end_turn", [{ type: "text", text: "Here." }]),
+    ]);
+    expect(r.events).toEqual(["retry", "text"]);
+    expect(r.sent[1]).toContain("ended before you wrote anything");
+    expect(r.sent[1]).not.toContain("hmm");
+    expect(r.agent.history.map((m) => m.role)).toEqual(["user", "assistant"]);
+  });
+
+  it("says so when the second try is empty too", async () => {
+    const r = await run([turn("max_tokens", [thought]), turn("max_tokens", [thought])]);
+    expect(r.events).toEqual(["retry", "cut"]);
+    expect(r.agent.history).toEqual([]);
+    expect((await run([turn("end_turn"), turn("end_turn")])).events).toEqual(["retry", "empty"]);
+  });
+
+  it("shows a cut answer as cut and never runs a cut tool call", async () => {
+    const call = { type: "tool_use", id: "1", name: "write_file", input: {} };
+    const r = await run([turn("max_tokens", [{ type: "text", text: "Part" }, call])]);
+    expect(r.events).toEqual(["text", "cut"]);
+    expect(JSON.stringify(r.agent.history)).not.toContain("tool_use");
+  });
+});
+
+describe("read_file", () => {
+  it("sends a few rows of a data file, not all of it", async () => {
+    const csv = ["time,close", ...Array.from({ length: 2000 }, (_, i) => `${i},1`)].join("\n");
+    const ws = { files: new Map([["data/a.csv", csv]]) } as unknown as Workspace;
+    const tools = new ToolRunner({ ws, engine: null, propose: () => undefined });
+    const out = await tools.run("read_file", { path: "data/a.csv" });
+    const body = JSON.parse(out.content) as { rows: number; content: string };
+    expect(body.rows).toBe(2000);
+    expect(body.content).toMatch(/^time,close\n0,1\n/);
+    expect(body.content).toMatch(/1999,1$/);
+    expect(out.content.length).toBeLessThan(400);
   });
 });

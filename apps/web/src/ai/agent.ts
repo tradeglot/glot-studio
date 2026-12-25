@@ -4,6 +4,9 @@ import { portable, type AiProvider, type Block, type Msg } from "./provider";
 import { ANSWER_ONLY, EDIT_TOOLS, type ToolRunner } from "./tools";
 
 const MAX_STEPS = 10;
+/** Asked once when a turn ends with nothing for the user (a model can spend it all on thinking). */
+const NUDGE =
+  "[Studio] Your last turn ended before you wrote anything. Think briefly, then answer or call the tool now.";
 
 export const SYSTEM_PROMPT = `You are the assistant inside Glot Studio, the TradeGlot IDE for the Glot trading language (Glot 0.3 grammar).
 You help the user write, fix, explain and backtest Glot code in their open project, using the tools.
@@ -22,7 +25,11 @@ export type AgentEvent =
   | { kind: "tool"; name: string; input: Record<string, unknown> }
   | { kind: "tool-result"; name: string; isError: boolean; content: string }
   | { kind: "refusal"; provider: string; model: string }
-  | { kind: "limit" };
+  | { kind: "limit" }
+  /** The model wrote nothing; it is being asked once more. */
+  | { kind: "retry" }
+  /** The model stopped without finishing: cut at its length limit, or it wrote nothing. */
+  | { kind: "unfinished"; reason: "cut" | "empty"; provider: string; model: string };
 
 export class Agent {
   readonly history: Msg[] = [];
@@ -70,20 +77,34 @@ export class Agent {
       role: "user",
       content: [{ type: "text", text: [...notes, text].join("\n\n") }],
     });
+    let nudged = false;
     for (let step = 0; step < MAX_STEPS; step++) {
       const turn = await this.provider.send(SYSTEM_PROMPT, this.history, this.tools.defs(), signal);
-      this.history.push({ role: "assistant", content: turn.content });
       const meta = { provider: this.provider.label, model: turn.model };
+      const cut = turn.stopReason === "max_tokens";
+      // A call cut short has broken arguments, so it is never run.
+      const content = cut ? turn.content.filter((b) => !isToolUse(b)) : turn.content;
+      const silent = !content.some((b) => isToolUse(b) || isText(b));
+      if (silent && turn.stopReason !== "refusal") {
+        if (nudged) {
+          onEvent({ kind: "unfinished", reason: cut ? "cut" : "empty", ...meta });
+          this.history.length = start;
+          return;
+        }
+        nudged = true;
+        this.history.at(-1)!.content.push({ type: "text", text: NUDGE });
+        onEvent({ kind: "retry" });
+        continue;
+      }
+      this.history.push({ role: "assistant", content });
       if (turn.stopReason === "refusal") {
         onEvent({ kind: "refusal", ...meta });
         this.history.length = start;
         return;
       }
-      for (const b of turn.content) {
-        if (b.type === "text" && typeof b.text === "string" && b.text.trim())
-          onEvent({ kind: "text", text: b.text, ...meta });
-      }
-      const uses = turn.content.filter(isToolUse);
+      for (const b of content) if (isText(b)) onEvent({ kind: "text", text: b.text, ...meta });
+      if (cut) return onEvent({ kind: "unfinished", reason: "cut", ...meta });
+      const uses = content.filter(isToolUse);
       if (turn.stopReason !== "tool_use" || uses.length === 0) return;
       const results: Block[] = [];
       for (const u of uses) {
@@ -108,6 +129,10 @@ export class Agent {
   reset(): void {
     this.history.length = 0;
   }
+}
+
+function isText(b: Block): b is { type: "text"; text: string } {
+  return b.type === "text" && typeof b.text === "string" && b.text.trim() !== "";
 }
 
 function isToolUse(

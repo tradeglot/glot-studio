@@ -167,3 +167,17 @@ describe("AI drawer width", () => {
     expect(clampAiWidth(1400, 1600)).toBe(1040);
   });
 });
+
+describe("answers cut at the length limit", () => {
+  it("are marked for every provider", () => {
+    const chat = { finish_reason: "length", message: { content: null, reasoning_content: "…" } };
+    expect(chatTurn({ model: "m", choices: [chat] }).stopReason).toBe("max_tokens");
+    const incomplete_details = { reason: "max_output_tokens" };
+    expect(responsesTurn({ model: "m", output: [], incomplete_details }).stopReason).toBe(
+      "max_tokens",
+    );
+    expect(geminiTurn({ candidates: [{ finishReason: "MAX_TOKENS" }] }, "m").stopReason).toBe(
+      "max_tokens",
+    );
+  });
+});
