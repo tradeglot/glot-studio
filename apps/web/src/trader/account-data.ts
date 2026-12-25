@@ -15,6 +15,8 @@ import {
   type IdVenue,
   type Shares,
 } from "./venues";
+import { parseEarly, type Early } from "./machines";
+import { parseOwnAi, type OwnAi } from "./own-ai";
 import { partnerId } from "../partner";
 import { parsePassAccounts, realOrdersIn, type PassAccount } from "./pass-accounts";
 import { parseTerminals, type Terminal } from "./terminals";
@@ -44,6 +46,10 @@ export interface AccountData {
   mandate: boolean;
   /** True when the person has an address for TradingView alerts. */
   alerts: boolean;
+  /** The "Run AI on my machine" switch; null for people without a Glot Local license. */
+  ownAi: OwnAi | null;
+  /** The free trial on the person's own machine; null when this server does not offer it. */
+  early: Early | null;
 }
 
 const quiet = async <T>(p: Promise<T>): Promise<T | null> => {
@@ -83,9 +89,11 @@ export async function loadAccountData(): Promise<AccountData> {
     shares: parseShares(null),
     mandate: false,
     alerts: false,
+    ownAi: null,
+    early: null,
   };
   if (!state.user) return empty;
-  const [ids, profile, venues, partners, shares, mandates, alerts, terminals, pass] =
+  const [ids, profile, venues, partners, shares, mandates, alerts, terminals, own, pass, early] =
     await Promise.all([
       quiet(
         accountApi<{ identities?: { provider?: unknown }[]; passkeys?: unknown }>(
@@ -99,7 +107,9 @@ export async function loadAccountData(): Promise<AccountData> {
       quiet(accountApi("account/mandates")),
       quiet(accountApi("account/alert-source")),
       quiet(accountApi("account/terminals")),
+      quiet(accountApi("account/own-ai")),
       quiet(accountApi("account/pass-accounts")),
+      quiet(accountApi("account/local/early")),
     ]);
   const country = countryOf(profile);
   const levels = await countryLevels(country, idOrigin);
@@ -119,6 +129,8 @@ export async function loadAccountData(): Promise<AccountData> {
     shares: parseShares(shares),
     mandate: hasMandate(mandates),
     alerts: Boolean(parseAlertData(alerts)?.source),
+    ownAi: parseOwnAi(own),
+    early: parseEarly(early),
   };
 }
 

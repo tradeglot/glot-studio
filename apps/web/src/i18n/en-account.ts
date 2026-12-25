@@ -368,6 +368,29 @@ export const enAccount = {
   "acct.alert.removed": "Address removed. Alerts sent to it are ignored.",
   "acct.alert.notAffiliated":
     "TradingView is a trademark of its owner. TradeGlot is not affiliated with it.",
+  // "Run AI on my machine" for Glot Local owners (ui/node/own-ai-card.ts)
+  "acct.own.title": "AI on my machine",
+  "acct.own.manage": "My license",
+  "acct.own.switch": "Run AI on my machine",
+  "acct.own.note":
+    "The assistant and command reading use your machine, not TradeGlot's AI, and do not count toward your allowance. Voice is still turned into text by your phone or browser.",
+  "acct.own.on.ready":
+    "On. If your machine is off, the assistant waits for it; nothing is sent to TradeGlot's AI.",
+  "acct.own.on.offline":
+    "On, but your machine is not connected, so the assistant cannot answer. Turn the machine on, or turn this off to use TradeGlot's AI.",
+  "acct.own.on.noMachine":
+    "On, but no machine is on your license, so the assistant cannot answer. Add your machine, or turn this off.",
+  "acct.own.on.ended":
+    "On, but your license has ended, so the assistant cannot answer. Renew it, or turn this off to use TradeGlot's AI.",
+  "acct.own.on.unknown": "On. The state of your machine could not be read right now.",
+  "acct.own.off.ready": "Off. The assistant uses TradeGlot's AI.",
+  "acct.own.off.offline":
+    "Off. The assistant uses TradeGlot's AI. Your machine is not connected right now.",
+  "acct.own.off.noMachine": "Add a machine first.",
+  "acct.own.off.ended": "Off. The assistant uses TradeGlot's AI.",
+  "acct.own.off.unknown": "Off. The assistant uses TradeGlot's AI.",
+  "acct.own.failedOn": "Could not turn it on. Check your license and your machine, then try again.",
+  "acct.own.failedOff": "Could not turn it off. Try again in a minute.",
   // Notice about new account records (ui/records-notice.ts)
   "records.label": "Privacy policy change",
   "records.text":
