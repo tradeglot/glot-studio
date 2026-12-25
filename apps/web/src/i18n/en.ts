@@ -16,6 +16,7 @@ import { enPartner } from "./en-partner";
 import { enWatch } from "./en-watch";
 import { enAppBack } from "./en-app-back";
 import { enDesktop } from "./en-desktop";
+import { enMt5Login } from "./en-mt5-login";
 import { enPass } from "./en-pass";
 import { enCalendar } from "./en-calendar";
 import { enConvert } from "./en-convert";
@@ -45,6 +46,7 @@ export const en = {
   ...enWatch,
   ...enAppBack,
   ...enDesktop,
+  ...enMt5Login,
   ...enPass,
   ...enCalendar,
   ...enConvert,

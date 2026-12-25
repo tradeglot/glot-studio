@@ -1,0 +1,42 @@
+/* MT5 demo accounts signed in to with a password. Teal marks demo money, never gold. */
+.ac-demo {
+  font-weight: 700;
+}
+.ac-mt5-desk {
+  width: min(960px, calc(100vw - 32px));
+}
+.ac-mt5-ticket {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--tg-mode-paper-text);
+  border-radius: var(--tg-radius-small);
+}
+.ac-mt5-ticket h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.ac-mt5-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.ac-mt5-desk [data-dir="up"] {
+  color: var(--tg-market-up-text);
+}
+.ac-mt5-desk [data-dir="down"] {
+  color: var(--tg-market-down-text);
+}
+.ac-mt5-desk .hold-button {
+  width: auto;
+}
+.ac-mt5-go {
+  min-width: 160px;
+}
+.ac-mt5-desk .ac-mt5-close {
+  min-height: 32px;
+  border: 1px solid var(--tg-border);
+  background: var(--tg-surface2);
+  color: var(--tg-text);
+}

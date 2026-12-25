@@ -18,6 +18,7 @@ import {
 import { h } from "../dom";
 import { partnerId } from "../../partner";
 import { AlertPanel } from "./alert-panel";
+import { mt5LoginPanel } from "./mt5-login";
 import { passPanel } from "./pass-form";
 import { terminalPanel } from "./terminal";
 
@@ -257,6 +258,7 @@ export function venuePanel(entry: CatalogEntry, deps: PanelDeps): HTMLElement[] 
   const venue = d.venues.find((v) => v.id === entry.id);
   if (entry.how === "key") return keyForm(entry, venue, deps);
   if (entry.how === "webhook") return [heading(entry.name), new AlertPanel(deps.saved).el];
+  if (entry.how === "login") return [heading(t("acct.mt5login.heading")), mt5LoginPanel(deps)];
   if (entry.how === "oauth") return oauthPanel(entry, venue, d);
   if (entry.how === "partner") {
     const linked = d.partners.includes(entry.id);

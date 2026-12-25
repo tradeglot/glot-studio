@@ -11,6 +11,7 @@ import { h } from "../dom";
 import { HoldButton } from "../hold-button";
 import { card } from "../portfolio/parts";
 import type { Terminal } from "../../trader/terminals";
+import { mt5LoginRow } from "./mt5-login";
 import { passRow } from "./pass-row";
 import { openTerminal, terminalNote } from "./terminal";
 import { openVenuePnl } from "./venue-pnl";
@@ -224,6 +225,7 @@ function rows(deps: ConnectionsDeps): HTMLElement[] {
       ...d.venues.filter((v) => v.connected).map((v) => venueRow(v, deps)),
       ...(d.alerts ? [alertsRow(deps)] : []),
       ...d.passAccounts.map((a) => passRow(a, d, deps.reload)),
+      ...d.mt5.accounts.map((a) => mt5LoginRow(a, d.mt5.on, deps.reload)),
       ...(d.terminals.length ? d.terminals.map((x) => terminalRow(x, deps)) : [mt5Row(deps)]),
     );
   }

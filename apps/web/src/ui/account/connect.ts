@@ -79,7 +79,9 @@ export class ConnectView {
   }
 
   private entries(): CatalogEntry[] {
-    return catalogWith(this.data?.venues ?? []);
+    // Signing in to MT5 is offered only while the service is switched on.
+    const mt5 = this.data?.mt5.on === true;
+    return catalogWith(this.data?.venues ?? []).filter((e) => e.how !== "login" || mt5);
   }
 
   private linked(e: CatalogEntry): boolean {
@@ -87,6 +89,7 @@ export class ConnectView {
     if (!d) return false;
     if (e.how === "webhook") return d.alerts;
     if (e.how === "ea") return d.terminals.length > 0;
+    if (e.how === "login") return d.mt5.accounts.length > 0;
     if (e.how === "pass") return d.passAccounts.length > 0;
     return e.how === "partner"
       ? d.partners.includes(e.id)
