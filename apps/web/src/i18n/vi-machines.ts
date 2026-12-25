@@ -82,14 +82,12 @@ export const viMachines: Record<keyof typeof enMachines, string> = {
   "mach.useOwn": "Dùng AI trên máy này",
   "mach.add.title": "Thêm máy",
   "mach.add.os": "Máy muốn thêm chạy",
-  "mach.add.mac": "Mac",
+  "mach.add.mac": "Mac, Linux",
   "mach.add.win": "Windows",
+  "mach.add.winLater": "Windows chưa mở: bộ cài còn phải thử trên một máy Windows thật.",
   "mach.add.open.mac":
     "Trên máy muốn thêm, mở Terminal: bấm Command và phím cách, gõ Terminal, nhấn Return.",
-  "mach.add.open.win":
-    "Trên máy muốn thêm, mở PowerShell: bấm phím Windows, gõ PowerShell, nhấn Enter.",
   "mach.add.paste.mac": "Chép dòng này, dán bằng Command V, rồi nhấn Return.",
-  "mach.add.paste.win": "Chép dòng này, dán bằng chuột phải, rồi nhấn Enter.",
   "mach.add.line": "Dòng cài đặt",
   "mach.add.copy": "Chép dòng này",
   "mach.add.copied": "Đã chép",

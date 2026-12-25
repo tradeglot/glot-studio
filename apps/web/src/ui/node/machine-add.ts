@@ -81,16 +81,20 @@ export class AddMachine {
           ),
         ),
       ),
+      ...(this.os === "win"
+        ? [h("p", { class: "muted", role: "status" }, t("mach.add.winLater"))]
+        : this.paste(old)),
+    ];
+  }
+
+  /** Where to paste the line, the line itself, and how long it still works. */
+  private paste(old: boolean): HTMLElement[] {
+    return [
       h(
         "ol",
         { class: "mach-steps" },
-        h("li", {}, t(`mach.add.open.${this.os}`)),
-        h(
-          "li",
-          {},
-          t(`mach.add.paste.${this.os}`),
-          this.code && !old ? this.line(this.code.code) : null,
-        ),
+        h("li", {}, t("mach.add.open.mac")),
+        h("li", {}, t("mach.add.paste.mac"), this.code && !old ? this.line(this.code.code) : null),
       ),
       h(
         "p",
