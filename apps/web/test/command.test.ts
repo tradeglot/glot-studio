@@ -90,6 +90,49 @@ describe("parseCommand: orders", () => {
   });
 });
 
+describe("parseCommand: words that only look like buy or sell", () => {
+  it("never fills a ticket from them", () => {
+    for (const q of [
+      "số dư",
+      "so du",
+      "dữ liệu vàng",
+      "mức hỗ trợ vàng",
+      "muc ho tro vang",
+      "mục tiêu vàng hôm nay",
+      "cảm ơn bạn",
+      "bạn tên gì",
+      "bản đồ nhiệt vàng",
+      "mùa này vàng sao",
+      "vàng còn xa đỉnh không",
+      "gold is up",
+      "is gold going up or down",
+    ])
+      expect(read(q)?.kind, q).not.toBe("order");
+    expect(read("số dư")).toEqual({ kind: "talk", symbol: null, fallback: null });
+  });
+
+  it("still reads the real words, with or without accents", () => {
+    for (const q of ["đu vàng 0.02 lot", "múc 0.02 vàng", "muc 0.02 vang", "xúc 0.02 lot vàng"])
+      expect(order(q), q).toMatchObject({ kind: "order", side: "BUY", lots: 0.02 });
+    for (const q of ["úp 0.02 lot vàng", "xả 0.02 vàng", "ban 0.02 vang", "bản 0.02 vàng"])
+      expect(order(q), q).toMatchObject({ kind: "order", side: "SELL", lots: 0.02 });
+  });
+
+  it("a word the person taught wins", () => {
+    const own: Word[] = [{ word: "dư", kind: "action", meaning: "BUY", layer: "yours" }];
+    expect(read("dư vàng", [...own, ...BUILT_IN])).toMatchObject({ kind: "order", side: "BUY" });
+  });
+});
+
+describe("parseCommand: direction questions go to the chat", () => {
+  it("keeps the price as the answer without the chat", () => {
+    const price = { kind: "price", symbol: "XAUUSD", tf: null };
+    for (const q of ["vàng tăng hay giảm", "is gold going up or down"])
+      expect(read(q), q).toEqual({ kind: "talk", symbol: "XAUUSD", fallback: price });
+    expect(read("đang tăng hay giảm")).toMatchObject({ kind: "talk", fallback: { symbol: null } });
+  });
+});
+
 describe("parseCommand: other commands", () => {
   it("reads close, cancel, price and signal commands", () => {
     expect(read("close all")).toEqual({ kind: "close", symbol: null, fraction: 1 });
@@ -122,7 +165,6 @@ describe("parseCommand: charts, timeframes and the price now", () => {
   it("reads price questions without a symbol", () => {
     expect(read("giá hiện tại")).toEqual({ kind: "price", symbol: null, tf: null });
     expect(read("bây giờ bao nhiêu rồi")).toEqual({ kind: "price", symbol: null, tf: null });
-    expect(read("đang tăng hay giảm")).toEqual({ kind: "price", symbol: null, tf: null });
     expect(read("how much now")).toEqual({ kind: "price", symbol: null, tf: null });
     expect(read("giá vàng khung 1 phút")).toEqual({ kind: "chart", symbol: "XAUUSD", tf: "M1" });
     expect(readLocal("giá hiện tại", BUILT_IN).unknown).toBeNull();
