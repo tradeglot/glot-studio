@@ -5,6 +5,7 @@ import { enHub } from "./en-hub";
 import { enDrawings } from "./en-drawings";
 import { enChartTools } from "./en-chart-tools";
 import { enTrader } from "./en-trader";
+import { enBroker } from "./en-broker";
 import { enDesk } from "./en-desk";
 import { enPortfolio } from "./en-portfolio";
 import { enAccount } from "./en-account";
@@ -31,6 +32,7 @@ export const en = {
   ...enChartTools,
   ...enTrader,
   ...enDesk,
+  ...enBroker,
   ...enPortfolio,
   ...enAccount,
   ...enMarket,
