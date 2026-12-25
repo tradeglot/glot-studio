@@ -54,6 +54,8 @@ test("connects a GitHub repository, pulls its files and pushes local edits", asy
     "href",
     /personal-access-tokens/,
   );
+  // Links take the theme's accent, not the browser's dark blue.
+  await expect(dialog.locator("a").first()).not.toHaveCSS("color", "rgb(0, 0, 238)");
   await dialog.locator("input[name=git-token]").fill("github_pat_test");
   await dialog.locator("[data-action=git-save-token]").click();
   await dialog.locator("input[name=git-repo]").fill("https://github.com/me/strategies");

@@ -120,3 +120,27 @@ test("the Developer role has no ticket or positions", async ({ page }) => {
   await expect(page.locator("aside.trader-ticket")).toBeHidden();
   await expect(positions(page)).toBeHidden();
 });
+
+for (const [lang, width] of [
+  ["en", 1280],
+  ["vi", 1280],
+  ["vi", 1024],
+] as const) {
+  test(`at ${width} px the row's buttons never cover the profit (${lang})`, async ({ page }) => {
+    await page.addInitScript((l) => localStorage.setItem("glot-studio.lang", l), lang);
+    await openTrader(page);
+    await placeOrder(page);
+    await page.setViewportSize({ width, height: 800 });
+    const row = openRows(page).first();
+    // Prices as long as BTC's (49,265.93), written and measured before the next quote redraws them.
+    const gaps = await row.evaluate((tr) => {
+      for (const i of [3, 4]) tr.children[i]!.textContent = "49,265.93";
+      for (const b of tr.querySelectorAll(".cell-edit")) b.textContent = "49,265.93";
+      const act = tr.querySelector("td.act")!.getBoundingClientRect().left;
+      const cells = innerWidth >= 1280 ? [".cell-tp", ".cell-pnl"] : [".cell-pnl"];
+      return cells.map((c) => act - tr.querySelector(c)!.getBoundingClientRect().right);
+    });
+    for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(-1);
+    await expect(row.locator('[data-act="close"]')).toHaveAttribute("aria-label", /BTCUSDT/);
+  });
+}

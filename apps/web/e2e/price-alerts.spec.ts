@@ -4,7 +4,7 @@
 // Mocked feed only; no notification permission is granted, so none is shown.
 import { expect, test, type Page } from "@playwright/test";
 import { alertsPane, fixClock, setBelowAlert } from "./alert-helpers";
-import { openTrader } from "./paper-helpers";
+import { home, openTrader } from "./paper-helpers";
 
 async function openAlerts(page: Page): Promise<void> {
   await fixClock(page);
@@ -69,4 +69,26 @@ test("the form refuses a missing price", async ({ page }) => {
   await openAlerts(page);
   await alertsPane(page).locator(".alerts-save").click();
   await expect(alertsPane(page).locator(".alerts-problem")).toHaveText("Type a price above 0.");
+});
+
+test("opened from a link, the form lists no market the price service hides", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("glot-studio.role", "trader"));
+  await page.route("**/api/me", (r) => r.fulfill({ json: { user: null, providers: [] } }));
+  // The service answers only after the form has drawn its first list.
+  let answer = () => {};
+  const drawn = new Promise<void>((done) => (answer = done));
+  await page.route("**/api/feed/v1/symbols", async (r) => {
+    await drawn;
+    await r.fulfill({
+      json: { symbols: [{ symbol: "TG:CR:BTCUSDT" }], directHidden: ["binance:BTCUSDT"] },
+    });
+  });
+  await page.goto(`${home.replace("&feed=mock", "")}#trade/inbox/alerts`);
+  const symbol = alertsPane(page).locator("#alert-symbol");
+  await expect(symbol.locator('option[value="live:binance:BTCUSDT"]')).toBeAttached();
+  await alertsPane(page).locator("#alert-price").fill("90");
+  answer();
+  await expect(symbol.locator('option[value="live:tradeglot:TG:CR:BTCUSDT"]')).toBeAttached();
+  await expect(symbol.locator('option[value="live:binance:BTCUSDT"]')).toHaveCount(0);
+  await expect(alertsPane(page).locator("#alert-price")).toHaveValue("90");
 });

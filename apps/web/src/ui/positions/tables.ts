@@ -97,7 +97,8 @@ export function openTable(rows: readonly Position[], ctx: TableContext): HTMLEle
       cell.append(btn);
       return cell;
     };
-    const action = (kind: string, run: () => void, off = false) => {
+    // `short` stands in for the word when the panel is narrow (`styles/desk.css`).
+    const action = (kind: string, short: string, run: () => void, off = false) => {
       const label = t(`trader.positions.${kind}One` as MessageKey, { symbol: p.symbol });
       const btn = h(
         "button",
@@ -105,6 +106,7 @@ export function openTable(rows: readonly Position[], ctx: TableContext): HTMLEle
           type: "button",
           class: "btn btn-ghost row-action",
           "data-act": kind,
+          "data-short": short,
           disabled: off,
           "aria-label": label,
           title: label,
@@ -116,9 +118,9 @@ export function openTable(rows: readonly Position[], ctx: TableContext): HTMLEle
     };
     const half = Math.floor(p.lots * 50 + 1e-9) / 100;
     const actions = [
-      action("half", () => ctx.close(p.id, half), half < 0.01),
-      action("even", () => ctx.breakEven(p.id), !canBreakEven(p, now)),
-      action("close", () => ctx.close(p.id)),
+      action("half", "½", () => ctx.close(p.id, half), half < 0.01),
+      action("even", "BE", () => ctx.breakEven(p.id), !canBreakEven(p, now)),
+      action("close", "×", () => ctx.close(p.id)),
     ];
     const tr = h(
       "tr",

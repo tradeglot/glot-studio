@@ -614,6 +614,8 @@ export const en = {
   "analysis.wf.oosNetCol": "Test profit/loss",
   "analysis.wf.help":
     "Efficiency compares the test profit rate with the training profit rate. Far below 100% means the training results do not carry forward.",
+  "analysis.wf.noEfficiency":
+    "Training periods made no profit overall, so efficiency has no meaning here. Look at the profit and loss of each window instead.",
   "analysis.mc.summary": "{runs} runs of {trades} trades, {method}, seed {seed}.",
   "analysis.mc.method.shuffle": "trade order shuffled",
   "analysis.mc.method.bootstrap": "trades resampled",
