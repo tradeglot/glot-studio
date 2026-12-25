@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { addSample, findSamples, loadSamples, sampleText } from "../src/library/samples";
+import {
+  addSample,
+  findSamples,
+  loadSamples,
+  sampleInputs,
+  sampleNotes,
+  sampleText,
+} from "../src/library/samples";
 import { MemoryStore } from "../src/workspace/store";
 import { Workspace } from "../src/workspace/workspace";
 
@@ -14,6 +21,23 @@ describe("library examples", () => {
       for (const lang of ["en", "vi"]) expect(sampleText(s, lang).text).not.toBe("");
     }
     expect(findSamples(all, none)[0]!.level).toBe("Beginner");
+  });
+
+  it("explains every example in both languages and lists its inputs", async () => {
+    const all = await loadSamples();
+    for (const s of all) {
+      const [en, vi] = [sampleNotes(s, "en"), sampleNotes(s, "vi")];
+      for (const k of ["how", "read", "limits"] as const) {
+        expect(en[k], `${s.slug} ${k}`).toBeTruthy();
+        expect(vi[k], `${s.slug} ${k}`).toBeTruthy();
+        expect(vi[k]).not.toBe(en[k]);
+      }
+      expect(sampleInputs(s.source)).toHaveLength(s.source.match(/^input /gm)?.length ?? 0);
+    }
+    expect(sampleInputs(all.find((s) => s.slug === "rsi")!.source)[0]).toEqual({
+      title: "Length",
+      value: "14",
+    });
   });
 
   it("finds by any word, with or without accents, and by type and level", async () => {
