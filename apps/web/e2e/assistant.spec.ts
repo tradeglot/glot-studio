@@ -471,3 +471,40 @@ test("signed in, the chat note and the allowance button show once the account is
   );
   await expect(page.locator(".usage-btn")).toHaveText("10%");
 });
+
+test("a long chat scrolls inside its own box; the page stays in place", async ({ page }) => {
+  await open(page, null);
+  for (let i = 0; i < 8; i++) await say(page, "buy 0.01 btc sl 90 tp 110");
+  await expect(page.locator(".draft-card")).toHaveCount(8);
+  const log = page.locator(".chat-log");
+  const atEnd = () =>
+    log.evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop < 2 && el.scrollTop > 0);
+  const view = page.locator(".trader-section-view:visible");
+  for (const [width, height] of [
+    [1440, 900],
+    [1280, 640],
+    [1024, 768],
+    [820, 1180],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const size = `${width}x${height}`;
+    await view.evaluate((el) => (el.scrollTop = 0));
+    await expect(page.locator(".chat-composer"), size).toBeInViewport({ ratio: 1 });
+    // Nothing below the page's own content: one column still shows the cards under the chat.
+    const extra = await view.evaluate((el) => {
+      const end = Math.max(
+        ...[...el.querySelectorAll(".assistant-main, .assistant-side")].map(
+          (x) => x.getBoundingClientRect().bottom,
+        ),
+      );
+      return el.scrollHeight - Math.max(el.clientHeight, end - el.getBoundingClientRect().top);
+    });
+    expect(extra, size).toBeLessThanOrEqual(1);
+    if (width > 1100)
+      expect(await view.evaluate((el) => el.scrollHeight - el.clientHeight), size).toBe(0);
+  }
+  // Leaving and coming back shows the latest message, not the oldest.
+  await page.locator(".trader-rail-item[data-section=market]").click();
+  await page.locator(".trader-rail-item[data-section=assistant]").click();
+  await expect.poll(atEnd).toBe(true);
+});

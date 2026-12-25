@@ -263,6 +263,8 @@ body[data-role="trader"]
 
 /* Hold button: a fill grows across while held for --hold-ms. */
 .hold-wrap {
+  /* holds the hidden hint: without it the hint stretches the page behind a scrolled list */
+  position: relative;
   display: block;
 }
 .hold-button {
