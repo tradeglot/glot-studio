@@ -22,6 +22,7 @@ import { enConvert } from "./en-convert";
 import { enExport } from "./en-export";
 import { enLibrary } from "./en-library";
 import { enProfiler } from "./en-profiler";
+import { enEditor } from "./en-editor";
 
 export const en = {
   ...enDrawings,
@@ -47,6 +48,7 @@ export const en = {
   ...enExport,
   ...enLibrary,
   ...enProfiler,
+  ...enEditor,
   "app.name": "Glot Studio",
   "app.status.beta": "Paper trading",
   "role.switch": "Workspace role",
@@ -316,6 +318,26 @@ export const en = {
   "ext.title": "Extensions",
   "ext.note":
     "Reviewed by TradeGlot. Each extension runs in its own sandbox, sees only what you allow, and can never place orders or read broker accounts.",
+  "ext.search": "Search extensions",
+  "ext.none": "No extension matches your search.",
+  "ext.group.installed": "Installed ({count})",
+  "ext.group.available": "Available ({count})",
+  "ext.on": "On",
+  "ext.off": "Off",
+  "ext.state.failed": "Did not start",
+  "ext.state.revoked": "Revoked",
+  "ext.state.consent": "Asks for more access",
+  "ext.adds": "Adds",
+  "ext.access": "Access",
+  "ext.kind.panels": "Panel",
+  "ext.kind.commands": "Command",
+  "ext.kind.chartOverlays": "Chart overlay",
+  "ext.kind.reportSections": "Backtest report section",
+  "ext.kind.themes": "Color theme",
+  "ext.fact.version": "Version",
+  "ext.fact.publisher": "Publisher",
+  "ext.fact.license": "License",
+  "ext.fact.id": "ID",
   "ext.local": "From your computer",
   "ext.local.title": "Run an extension from your computer",
   "ext.local.note":
@@ -546,6 +568,7 @@ export const en = {
   "check.disclaimer":
     "Research on past Binance data, not financial advice. Past results do not guarantee future results; trading involves risk of loss.",
   "backtest.run": "Run backtest",
+  "backtest.open": "Backtest",
   "backtest.configure": "Run backtest",
   "backtest.entry": "Strategy: {file}",
   "backtest.data": "Data file",

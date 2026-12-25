@@ -22,8 +22,10 @@ export interface Layout {
   chart: HTMLElement;
   editor: HTMLElement;
   editorEmpty: HTMLElement;
-  /** Editor tab row plus its actions and collapse button. */
+  /** Editor tab row plus its full screen and collapse buttons. */
   editorBar: HTMLElement;
+  /** Under the tabs: the script's name, then Run, Add to chart, Backtest and More. */
+  scriptBar: HTMLElement;
   panelTabs: HTMLElement;
   /** Panel tab row plus its collapse button. */
   panelBar: HTMLElement;
@@ -72,13 +74,14 @@ export function buildLayout(): Layout {
   const panelTabs = h("div", { class: "panel-tabs", role: "tablist" });
   const panelBody = h("div", { class: "panel-body" });
   const panelBar = h("div", { class: "panel-bar" }, panelTabs);
-  const editorBar = h("div", { class: "editor-bar" }, tabs, editorActions);
+  const editorBar = h("div", { class: "editor-bar" }, tabs);
+  const scriptBar = h("div", { class: "script-bar" }, editorActions);
   const status = h("footer", { class: "statusbar" });
   const banner = h("div", { class: "banner", role: "alert", hidden: true });
   const center = h(
     "main",
     { class: "center" },
-    h("section", { class: "editor-area" }, editorBar, editor, editorEmpty),
+    h("section", { class: "editor-area" }, editorBar, scriptBar, editor, editorEmpty),
     h("section", { class: "panel" }, panelBar, panelBody),
   );
   const workbench = h("div", { class: "workbench" }, activity, explorer, center, chart);
@@ -97,6 +100,7 @@ export function buildLayout(): Layout {
     editor,
     editorEmpty,
     editorBar,
+    scriptBar,
     panelTabs,
     panelBar,
     panelBody,

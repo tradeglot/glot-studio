@@ -12,6 +12,7 @@ import "./styles/convert.css";
 import "./styles/ai.css";
 import "./styles/analysis.css";
 import "./styles/sidebar.css";
+import "./styles/extensions.css";
 import "./styles/collapse.css";
 import "./styles/watchlist.css";
 import "./styles/drawings.css";
@@ -21,6 +22,7 @@ import "./styles/check.css";
 import "./styles/library.css";
 import "./styles/phone.css";
 import "./styles/frame.css";
+import "./styles/editor.css";
 import { mountBrokerDemo } from "./ui/broker/mount";
 import { getLang, t } from "./i18n";
 import { chooseLang, syncLanguage } from "./i18n/sync";
@@ -68,6 +70,8 @@ import { AlertsView } from "./ui/alerts-view";
 import { StatusBar } from "./ui/statusbar";
 import { mountErrors } from "./errors/wire";
 import { mountTabs } from "./ui/tabs";
+import { mountScriptBar } from "./ui/script-bar";
+import { mountSnapshot } from "./ui/chart-snapshot";
 import { MemoryStore, openStore } from "./workspace/store";
 import { decodeShare } from "./workspace/share";
 import { openShareDialog, sharedBanner } from "./ui/share";
@@ -212,6 +216,7 @@ async function main(): Promise<void> {
     view: backtest,
     panel,
     output,
+    shown: () => chart.dataset,
     onError: (entry, message) => errors.ran("backtest", entry, message),
     onResult: (entry, r) => {
       errors.ran("backtest", entry, null);
@@ -285,6 +290,20 @@ async function main(): Promise<void> {
     account: (on) => trader.rail.hold(on ? "account" : null),
   });
 
+  const script = mountScriptBar({
+    layout,
+    ws,
+    editor,
+    chart,
+    collapse,
+    readOnly: Boolean(shared),
+    hasErrors: (p) => problems.hasErrors(p),
+    backtest: () => backtestRun.quick(),
+    newFile: () => layout.explorer.querySelector<HTMLElement>("[data-action=new-file]")?.click(),
+    showErrors: () => panel.show(problems.id),
+    onError: showError,
+  });
+  mountSnapshot(chart, ws);
   const extensions = shared
     ? null
     : startExtensions(ws, editor, chart, panel, (m) => output.log(m));
@@ -298,6 +317,7 @@ async function main(): Promise<void> {
     },
     (p, l, c) => editor.reveal(p, l, c),
     extensions?.view ?? null,
+    shared ? null : (p) => script.rename(p),
   );
   extensions?.start(explorer);
   layout.explorer.querySelector(".explorer-head")?.append(
@@ -327,7 +347,7 @@ async function main(): Promise<void> {
       t("package.button"),
     ),
   );
-  mountTabs(layout.tabs, ws);
+  mountTabs(layout.tabs, ws, () => script.rename());
   const syncEmpty = () => (layout.editorEmpty.hidden = ws.active !== null);
   ws.onChange(syncEmpty);
   syncEmpty();

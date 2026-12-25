@@ -22,6 +22,7 @@ import {
 } from "@glot-studio/run";
 export { classify, drawing } from "@glot-studio/run";
 import { tradeMarks } from "../run/trade-marks";
+import { loadDrawings, saveDrawings } from "../run/drawings-store";
 import { HostedStudies, isHosted } from "../run/hosted";
 import { SAMPLE_SYMBOL, isSampleData } from "../workspace/sample-data";
 import { TIMEFRAMES, type StatusEvent, type Timeframe } from "@glot-studio/data-feed";
@@ -47,6 +48,13 @@ import { errorText, run as runShared } from "../library/api";
 import { CodePeek } from "./code-peek";
 import { clear, h } from "./dom";
 import { StudiesView, type Study, type StudyRow } from "./studies-view";
+
+/** The prices a backtest can use without asking: what the chart shows. */
+export interface ChartDataset {
+  file: string;
+  /** Set for live candles, which are not a project file. */
+  live?: { symbol: string; label: string };
+}
 
 const DEBOUNCE_MS = 700;
 /** Indicators re-run at most this often while a live bar is forming. */
@@ -78,6 +86,7 @@ export class ChartPanel {
   private saveBtn = h("button", { class: "chart-save", type: "button" }, t("live.save"));
   private liveTimer: ReturnType<typeof setTimeout> | undefined;
   private rendering = false;
+  private drawing: Promise<void> = Promise.resolve();
   /** Called when the user clicks a bar (the debugger jumps there in part 4). */
   onBarClick: (bar: number) => void = () => undefined;
   /** Called after each recording with its alert events and number of alert conditions. */
@@ -141,6 +150,16 @@ export class ChartPanel {
       this.refresh(0);
     });
     ws.onEdit((p) => this.studies.touched(p));
+    ws.onRename((from, to) => {
+      if (this.reportEntry === from) this.reportEntry = to;
+      if (this.select.value === from) {
+        saveDrawings(to, loadDrawings(from));
+        this.syncFiles();
+        this.select.value = to;
+        this.onPick();
+      }
+      this.studies.renamed(from, to);
+    });
     this.syncFiles();
     const start = defaultLiveValue();
     if (start) this.select.value = start;
@@ -158,6 +177,30 @@ export class ChartPanel {
   /** The data picker value and live timeframe now. */
   get pick(): { data: string; timeframe: Timeframe } {
     return { data: this.select.value, timeframe: this.tfSelect.value as Timeframe };
+  }
+
+  /** The prices on the chart as the engine knows them: a project file, or the live candles. */
+  get dataset(): ChartDataset | null {
+    const { data } = this.pick;
+    const market = isLiveValue(data) ? this.live.market : undefined;
+    if (!isLiveValue(data)) return data ? { file: data } : null;
+    if (!market || !this.liveBars.length) return null;
+    const { symbol, timeframe, sourceName } = this.live;
+    const label = `${market.label} · ${timeframe} · ${sourceName}`;
+    return { file: liveDataPath(market, timeframe), live: { symbol, label } };
+  }
+
+  /** Runs `path` on the chart's prices now and draws it (the Run button). */
+  async runNow(path: string): Promise<{ bars: number; error: string | null }> {
+    this.studies.reveal(path);
+    void this.renderNow();
+    // A newer drawing may take over while this one runs; wait for the last one.
+    let seen: Promise<void>;
+    do await (seen = this.drawing);
+    while (seen !== this.drawing);
+    const row = this.studies.current.find((s) => s.path === path);
+    const bars = this.merged?.bars.length ?? 0;
+    return { bars, error: row?.error ?? (bars ? null : this.status.textContent) };
   }
 
   /** Bars of the live market and timeframe picked now; none until that feed has answered. */
@@ -225,7 +268,11 @@ export class ChartPanel {
     return this.render();
   }
 
-  private async render(): Promise<void> {
+  private render(): Promise<void> {
+    return (this.drawing = this.renderGuarded());
+  }
+
+  private async renderGuarded(): Promise<void> {
     this.rendering = true;
     try {
       await this.renderOnce();
