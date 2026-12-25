@@ -23,6 +23,7 @@ import { viExport } from "./vi-export";
 import { viProblems } from "./vi-problems";
 import { viLibrary } from "./vi-library";
 import { viProfiler } from "./vi-profiler";
+import { viEditor } from "./vi-editor";
 
 export const vi: Record<MessageKey, string> = {
   ...viDrawings,
@@ -48,6 +49,7 @@ export const vi: Record<MessageKey, string> = {
   ...viProblems,
   ...viLibrary,
   ...viProfiler,
+  ...viEditor,
   "app.name": "Glot Studio",
   "app.status.beta": "Chạy giấy",
   "role.switch": "Vai làm việc",
@@ -318,6 +320,26 @@ export const vi: Record<MessageKey, string> = {
   "ext.title": "Tiện ích",
   "ext.note":
     "Được TradeGlot duyệt. Mỗi tiện ích chạy trong hộp cát riêng, chỉ thấy những gì bạn cho phép, và không bao giờ đặt lệnh hay đọc tài khoản broker.",
+  "ext.search": "Tìm tiện ích",
+  "ext.none": "Không có tiện ích nào khớp.",
+  "ext.group.installed": "Đã cài ({count})",
+  "ext.group.available": "Có thể cài ({count})",
+  "ext.on": "Đang bật",
+  "ext.off": "Đang tắt",
+  "ext.state.failed": "Không chạy được",
+  "ext.state.revoked": "Đã thu hồi",
+  "ext.state.consent": "Xin thêm quyền",
+  "ext.adds": "Thêm vào Studio",
+  "ext.access": "Quyền truy cập",
+  "ext.kind.panels": "Bảng",
+  "ext.kind.commands": "Lệnh trong Studio",
+  "ext.kind.chartOverlays": "Lớp vẽ trên biểu đồ",
+  "ext.kind.reportSections": "Mục trong báo cáo backtest",
+  "ext.kind.themes": "Bộ màu giao diện",
+  "ext.fact.version": "Phiên bản",
+  "ext.fact.publisher": "Nhà phát hành",
+  "ext.fact.license": "Giấy phép",
+  "ext.fact.id": "Mã",
   "ext.local": "Từ máy của bạn",
   "ext.local.title": "Chạy tiện ích từ máy của bạn",
   "ext.local.note":
@@ -548,6 +570,7 @@ export const vi: Record<MessageKey, string> = {
   "check.disclaimer":
     "Nghiên cứu trên dữ liệu quá khứ của Binance, không phải lời khuyên tài chính. Kết quả quá khứ không bảo đảm kết quả tương lai; giao dịch có rủi ro mất vốn.",
   "backtest.run": "Chạy backtest",
+  "backtest.open": "Backtest",
   "backtest.configure": "Chạy backtest",
   "backtest.entry": "Chiến lược: {file}",
   "backtest.data": "Tệp dữ liệu",
