@@ -12,6 +12,7 @@ import "./styles/convert.css";
 import "./styles/ai.css";
 import "./styles/analysis.css";
 import "./styles/sidebar.css";
+import "./styles/extensions.css";
 import "./styles/collapse.css";
 import "./styles/watchlist.css";
 import "./styles/drawings.css";

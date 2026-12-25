@@ -6,12 +6,12 @@ async function openExtensions(page: Page) {
   await expect(page.locator("body[data-ready=true]")).toBeAttached({ timeout: 20_000 });
   await page.locator(".explorer-tab[data-pane=extensions]").click();
   const view = page.locator(".ext-view");
-  await expect(view.locator(".ext-card")).toHaveCount(5);
+  await expect(view.locator(".ext-row")).toHaveCount(5);
   return view;
 }
 
 async function install(page: Page, id: string) {
-  const card = page.locator(`.ext-card[data-ext="${id}"]`);
+  const card = page.locator(`.ext-row[data-ext="${id}"]`);
   await card.locator("[data-action=ext-install]").click();
   const consent = page.locator("dialog.ext-consent");
   await expect(consent).toContainText(/No extension can|Không tiện ích nào/);
@@ -43,7 +43,7 @@ test("installs a command extension after consent and applies its edit only on Ac
   await expect(page.locator("body[data-ready=true]")).toBeAttached({ timeout: 20_000 });
   await page.locator(".explorer-tab[data-pane=extensions]").click();
   await expect(
-    page.locator('.ext-card[data-ext="tradeglot.risk-template"] .ext-running'),
+    page.locator('.ext-row[data-ext="tradeglot.risk-template"] .ext-running'),
   ).toBeVisible();
 });
 
@@ -95,8 +95,10 @@ test("refuses files that do not match the registry hash and honors revocation", 
   await page.reload();
   await expect(page.locator("body[data-ready=true]")).toBeAttached({ timeout: 20_000 });
   await page.locator(".explorer-tab[data-pane=extensions]").click();
-  await expect(page.locator('.ext-card[data-ext="tradeglot.risk-template"]')).toContainText(
-    /revoked|thu hồi/,
+  await expect(card.locator(".ext-state")).toHaveText(/Revoked|Đã thu hồi/);
+  await card.locator("[data-action=ext-open]").click();
+  await expect(card.locator(".dialog-error")).toContainText(
+    /TradeGlot revoked|TradeGlot đã thu hồi/,
   );
 });
 
@@ -126,4 +128,40 @@ test("a panel extension adds a bottom panel tab that renders in its sandbox", as
   await expect(frame.locator("table[data-stats]")).toContainText("Highest high", {
     timeout: 20_000,
   });
+});
+
+test("lists extensions on short lines, finds them by word and opens their details", async ({
+  page,
+}) => {
+  const view = await openExtensions(page);
+  const rows = view.locator(".ext-row");
+  await expect(view.locator(".ext-detail")).toHaveCount(0);
+
+  const search = view.getByRole("searchbox");
+  await search.fill("session chart");
+  await expect(rows).toHaveCount(1);
+  await search.fill("nothing like this");
+  await expect(rows).toHaveCount(0);
+  await expect(view.locator(".ext-empty")).toBeVisible();
+  await search.fill("");
+  await expect(rows).toHaveCount(5);
+
+  const row = page.locator('.ext-row[data-ext="tradeglot.risk-template"]');
+  const line = row.locator("[data-action=ext-open]");
+  await line.press("Enter");
+  await expect(line).toHaveAttribute("aria-expanded", "true");
+  await expect(line).toBeFocused();
+  await expect(row.locator(".ext-detail")).toContainText("Insert risk block");
+  await expect(row.locator(".ext-perms li")).toHaveCount(2);
+
+  // One extension is open at a time.
+  await page.locator('.ext-row[data-ext="tradeglot.slate-theme"] [data-action=ext-open]').click();
+  await expect(view.locator(".ext-detail")).toHaveCount(1);
+  await expect(line).toHaveAttribute("aria-expanded", "false");
+
+  // Installing moves it to the installed group, with its details open.
+  await row.locator("[data-action=ext-install]").click();
+  await page.locator("dialog.ext-consent [data-action=ext-consent-ok]").click();
+  await expect(view.locator(".ext-list").first().locator(".ext-row")).toHaveCount(1);
+  await expect(row.locator("[data-action=ext-uninstall]")).toBeVisible();
 });
