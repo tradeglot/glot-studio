@@ -3,11 +3,12 @@
 // role remembers its own layout. A first visit starts in Trader, where a newcomer can trade on
 // paper at once; links to code and phones (view and run code) start in Developer.
 import { t, type MessageKey } from "../i18n";
+import { demoAsked, demoOpen } from "./broker/offer";
 import type { Collapse, Region } from "./collapse";
 import { h } from "./dom";
 import { isPhone } from "./phone";
 
-export type Role = "trader" | "developer";
+export type Role = "trader" | "developer" | "broker";
 
 interface RoleInfo {
   id: Role;
@@ -22,12 +23,18 @@ export const ROLES: readonly RoleInfo[] = [
   { id: "developer", closed: [] },
 ];
 
+/** Offered only while the Broker demo is open in this browser (`broker/mount.ts`). */
+const BROKER: RoleInfo = { id: "broker", closed: [] };
+
+const offered = (): readonly RoleInfo[] => (demoOpen() && !isPhone() ? [...ROLES, BROKER] : ROLES);
+
 const KEY = "glot-studio.role";
 
 export function loadRole(): Role {
+  if (demoAsked() && !isPhone()) return "broker";
   try {
     const saved = localStorage.getItem(KEY);
-    const found = ROLES.find((r) => r.id === saved);
+    const found = offered().find((r) => r.id === saved);
     if (found) return found.id;
   } catch {
     // storage blocked: use the default
@@ -44,8 +51,9 @@ export function mountRoleSwitch(
   collapse: Collapse,
 ): { role: () => Role; onChange: (fn: (role: Role) => void) => void } {
   let role = loadRole();
+  const choices = offered();
   const listeners: ((role: Role) => void)[] = [];
-  const buttons = ROLES.map((r) =>
+  const buttons = choices.map((r) =>
     h(
       "button",
       {
@@ -70,7 +78,7 @@ export function mountRoleSwitch(
       "aria-label": t("role.switch"),
       onchange: (e: Event) => pick((e.target as HTMLSelectElement).value as Role),
     },
-    ...ROLES.map((r) => h("option", { value: r.id }, label(r.id))),
+    ...choices.map((r) => h("option", { value: r.id }, label(r.id))),
   );
   const mode = h(
     "span",
@@ -90,7 +98,7 @@ export function mountRoleSwitch(
   }
 
   function show(): void {
-    const info = ROLES.find((r) => r.id === role)!;
+    const info = choices.find((r) => r.id === role)!;
     collapse.useRole(role, info.closed);
     document.body.dataset.role = role;
     select.value = role;

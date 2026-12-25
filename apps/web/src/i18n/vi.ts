@@ -6,6 +6,7 @@ import { viHub } from "./vi-hub";
 import { viDrawings } from "./vi-drawings";
 import { viChartTools } from "./vi-chart-tools";
 import { viTrader } from "./vi-trader";
+import { viBroker } from "./vi-broker";
 import { viDesk } from "./vi-desk";
 import { viPortfolio } from "./vi-portfolio";
 import { viAccount } from "./vi-account";
@@ -30,6 +31,7 @@ export const vi: Record<MessageKey, string> = {
   ...viChartTools,
   ...viTrader,
   ...viDesk,
+  ...viBroker,
   ...viPortfolio,
   ...viAccount,
   ...viMarket,
