@@ -294,15 +294,6 @@
   font-size: 12px;
 }
 
-.ac-own-machines {
-  margin: 10px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.ac-own-machines:empty {
-  display: none;
-}
-
 /* MT5 terminals (GlotLink) */
 .ac-mt5-key {
   display: flex;

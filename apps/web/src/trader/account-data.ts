@@ -15,6 +15,7 @@ import {
   type IdVenue,
   type Shares,
 } from "./venues";
+import { parseEarly, type Early } from "./machines";
 import { parseOwnAi, type OwnAi } from "./own-ai";
 import { partnerId } from "../partner";
 import { parsePassAccounts, realOrdersIn, type PassAccount } from "./pass-accounts";
@@ -47,6 +48,8 @@ export interface AccountData {
   alerts: boolean;
   /** The "Run AI on my machine" switch; null for people without a Glot Local license. */
   ownAi: OwnAi | null;
+  /** The free trial on the person's own machine; null when this server does not offer it. */
+  early: Early | null;
 }
 
 const quiet = async <T>(p: Promise<T>): Promise<T | null> => {
@@ -87,9 +90,10 @@ export async function loadAccountData(): Promise<AccountData> {
     mandate: false,
     alerts: false,
     ownAi: null,
+    early: null,
   };
   if (!state.user) return empty;
-  const [ids, profile, venues, partners, shares, mandates, alerts, terminals, own, pass] =
+  const [ids, profile, venues, partners, shares, mandates, alerts, terminals, own, pass, early] =
     await Promise.all([
       quiet(
         accountApi<{ identities?: { provider?: unknown }[]; passkeys?: unknown }>(
@@ -105,6 +109,7 @@ export async function loadAccountData(): Promise<AccountData> {
       quiet(accountApi("account/terminals")),
       quiet(accountApi("account/own-ai")),
       quiet(accountApi("account/pass-accounts")),
+      quiet(accountApi("account/local/early")),
     ]);
   const country = countryOf(profile);
   const levels = await countryLevels(country, idOrigin);
@@ -125,6 +130,7 @@ export async function loadAccountData(): Promise<AccountData> {
     mandate: hasMandate(mandates),
     alerts: Boolean(parseAlertData(alerts)?.source),
     ownAi: parseOwnAi(own),
+    early: parseEarly(early),
   };
 }
 

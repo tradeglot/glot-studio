@@ -1,4 +1,4 @@
-// "AI on my machine" card of the Account tab, shown to people with a Glot Local license. One switch; it
+// "AI on my machine" card of the My machines page, for people with a trial or a license. One switch; it
 // says plainly that a machine that is off means no answer, never another server's answer.
 import { t } from "../../i18n";
 import { accountApi } from "../../account/api";
@@ -8,15 +8,17 @@ import { card } from "../portfolio/parts";
 
 const MANAGE = "https://tradeglot.com/local/license/";
 
-export function ownAiCard(first: OwnAi): HTMLElement {
+export function ownAiCard(first: OwnAi, licensed: boolean, changed: () => void): HTMLElement {
   const c = card(
     "ac-own-ai",
     t("acct.own.title"),
-    h(
-      "a",
-      { class: "btn btn-ghost", href: MANAGE, target: "_blank", rel: "noopener" },
-      t("acct.own.manage"),
-    ),
+    licensed
+      ? h(
+          "a",
+          { class: "btn btn-ghost", href: MANAGE, target: "_blank", rel: "noopener" },
+          t("acct.own.manage"),
+        )
+      : null,
   );
   const input = h("input", {
     type: "checkbox",
@@ -25,7 +27,6 @@ export function ownAiCard(first: OwnAi): HTMLElement {
     id: "ac-own-ai-switch",
     "aria-describedby": "ac-own-ai-note",
   });
-  const machines = h("ul", { class: "ac-own-machines" });
   const state = h("p", { class: "pf-note" });
   const failed = h("p", { class: "ac-share-status", role: "status" });
   let now = first;
@@ -34,11 +35,6 @@ export function ownAiCard(first: OwnAi): HTMLElement {
     const s = ownAiState(now);
     input.checked = now.on;
     input.disabled = !now.on && (s === "ended" || s === "noMachine" || s === "unknown");
-    machines.replaceChildren(
-      ...now.machines.map((m) =>
-        h("li", {}, `${m.name}: ${t(m.online ? "acct.own.online" : "acct.own.offline")}`),
-      ),
-    );
     state.textContent = t(now.on ? `acct.own.on.${s}` : `acct.own.off.${s}`);
   }
 
@@ -52,7 +48,7 @@ export function ownAiCard(first: OwnAi): HTMLElement {
         (r) => (now = parseOwnAi(r) ?? { ...now, on: false }),
         () => (failed.textContent = t(on ? "acct.own.failedOn" : "acct.own.failedOff")),
       )
-      .finally(draw);
+      .finally(() => (draw(), changed()));
   });
   c.body.append(
     h(
@@ -66,7 +62,6 @@ export function ownAiCard(first: OwnAi): HTMLElement {
         h("div", { id: "ac-own-ai-note", class: "ac-share-note muted" }, t("acct.own.note")),
       ),
     ),
-    machines,
     state,
     failed,
   );

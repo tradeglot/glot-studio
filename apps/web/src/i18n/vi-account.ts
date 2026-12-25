@@ -367,8 +367,6 @@ export const viAccount: Record<keyof typeof enAccount, string> = {
   "acct.own.switch": "Chạy AI trên máy của tôi",
   "acct.own.note":
     "Trợ lý và phần đọc lệnh dùng máy của bạn, không dùng AI của TradeGlot, và không tính vào hạn mức. Giọng nói vẫn do điện thoại hoặc trình duyệt chuyển thành chữ.",
-  "acct.own.online": "đang kết nối",
-  "acct.own.offline": "chưa kết nối",
   "acct.own.on.ready":
     "Đang bật. Khi máy tắt, trợ lý chờ máy bật lại; không có gì được gửi tới AI của TradeGlot.",
   "acct.own.on.offline":
@@ -380,7 +378,7 @@ export const viAccount: Record<keyof typeof enAccount, string> = {
   "acct.own.on.unknown": "Đang bật. Hiện chưa đọc được trạng thái máy của bạn.",
   "acct.own.off.ready": "Đang tắt. Trợ lý dùng AI của TradeGlot.",
   "acct.own.off.offline": "Đang tắt. Trợ lý dùng AI của TradeGlot. Máy của bạn hiện chưa kết nối.",
-  "acct.own.off.noMachine": "Hãy gắn một máy vào bản quyền trước.",
+  "acct.own.off.noMachine": "Hãy thêm một máy trước.",
   "acct.own.off.ended": "Đang tắt. Trợ lý dùng AI của TradeGlot.",
   "acct.own.off.unknown": "Đang tắt. Trợ lý dùng AI của TradeGlot.",
   "acct.own.failedOn": "Chưa bật được. Hãy xem lại bản quyền và máy rồi thử lại.",

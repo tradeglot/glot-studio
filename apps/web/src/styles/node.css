@@ -1,0 +1,381 @@
+/* The Node workspace (ui/node/*). It covers the workbench in the Node role, on phones too. Tokens only; points
+   are never gold and sharing is never teal, since neither is money or paper trading. */
+body[data-role="node"] .workbench > :not(.node-host),
+body[data-role="node"] .studio > :is(.statusbar, .phone-bar, .phone-dock),
+body[data-role="node"] .ai-pill,
+body[data-role="node"] .header-roles .mode-paper,
+body[data-role="node"] .header .trader-kbd,
+body[data-role="node"] .header-actions > [data-action="git"] {
+  display: none !important;
+}
+body[data-role="node"] .studio > .workbench {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.node-host {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.node-view {
+  display: flex;
+  height: 100%;
+  gap: var(--gap);
+}
+.node-rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  width: 96px;
+  gap: 2px;
+}
+.node-rail .trader-rail-item {
+  width: 88px;
+}
+.node-main {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 16px 32px;
+  overflow-y: auto;
+}
+.node-main > * {
+  max-width: 1040px;
+  margin-inline: auto;
+}
+.node-head {
+  margin-bottom: 16px;
+}
+.node-head h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.node-head p {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+.node-leave {
+  display: none;
+}
+.node-section[hidden] {
+  display: none;
+}
+.node-stop {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+/* Network */
+.node-two {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--gap, 12px);
+}
+.node-plot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 10px;
+  color: var(--tg-muted);
+  font-size: 12px;
+}
+.node-plot svg {
+  width: 100%;
+  height: 180px;
+}
+.node-plot svg path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.node-scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-family: var(--tg-font-mono);
+  text-align: right;
+}
+.node-dates {
+  display: flex;
+  grid-column: 2;
+  justify-content: space-between;
+}
+.node-dates > :last-child {
+  color: var(--tg-text);
+}
+.node-grid {
+  stroke: var(--tg-border);
+}
+.node-line {
+  stroke: var(--tg-accent);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.node-rows {
+  margin: 0;
+}
+.node-rows > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--tg-border);
+}
+.node-rows > div:last-child {
+  border: 0;
+}
+.node-rows dd {
+  margin: 0;
+  font-family: var(--tg-font-mono);
+  font-size: 18px;
+  font-weight: 600;
+}
+.node-map {
+  display: block;
+  width: 100%;
+}
+.node-land {
+  fill: none;
+  stroke: var(--tg-border);
+  stroke-width: 4.6;
+  stroke-linecap: round;
+}
+.node-isles {
+  stroke-width: 2.4;
+}
+.node-mark {
+  fill: var(--tg-accent);
+  fill-opacity: 0.75;
+  stroke: var(--tg-surface);
+}
+.node-places {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.node-places li {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+}
+.node-places b {
+  font-family: var(--tg-font-mono);
+}
+.node-sub {
+  margin: 8px 0 10px;
+  font-size: 16px;
+}
+.node-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--gap, 12px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.node-steps li {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px;
+}
+.node-steps p {
+  flex: 1 0 100%;
+  color: var(--tg-muted);
+}
+
+/* Machines and points */
+.node-section .node-link {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 8px 14px;
+  color: var(--tg-text);
+  text-decoration: none;
+}
+.node-link-value {
+  margin-left: auto;
+  font-family: var(--tg-font-mono);
+  font-size: 20px;
+  font-weight: 600;
+}
+.node-section {
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  gap: var(--gap, 12px);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.node-section p {
+  margin: 0;
+}
+.node-section .pf-card-body {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+.node-section .btn {
+  min-height: 40px;
+  padding-inline: 16px;
+}
+.node-section .ac-share-row {
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--tg-border);
+}
+.node-section .ac-own-ai .ac-share-row {
+  padding-top: 0;
+  border: 0;
+}
+.node-section .ac-share-name {
+  font-weight: 600;
+}
+.node-section .ac-share-note,
+.node-section .pf-note {
+  font-size: 13px;
+}
+.mach-head,
+.mach-now,
+.mach-line-row,
+.mach-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.mach-head p,
+.mach-now p {
+  flex: 1 1 260px;
+}
+.mach-now {
+  padding: 12px 14px;
+  background: var(--tg-surface2);
+  border-radius: var(--tg-radius-card);
+}
+.mach-bar {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--tg-accent);
+}
+.mach-share {
+  display: grid;
+  gap: 12px;
+}
+.mach-when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.mach-when legend {
+  margin-bottom: 4px;
+  color: var(--tg-muted);
+}
+.mach-when label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  cursor: pointer;
+}
+.mach-when input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--tg-accent);
+}
+.mach-hours {
+  display: flex;
+  gap: 16px;
+}
+.mach-hour {
+  display: grid;
+  gap: 4px;
+}
+.mach-steps {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding-left: 22px;
+}
+.mach-line-row {
+  margin-top: 10px;
+}
+.mach-line {
+  flex: 1 1 280px;
+  min-width: 0;
+  min-height: 40px;
+  font-family: var(--tg-font-mono);
+  font-size: 13px;
+}
+.mach-found {
+  font-size: 18px;
+  font-weight: 600;
+}
+.mach-back {
+  justify-self: start;
+}
+.mach-add {
+  display: grid;
+  gap: var(--gap, 12px);
+}
+.mach-more summary {
+  min-height: 32px;
+  color: var(--tg-muted);
+  cursor: pointer;
+}
+.mach-more[open] {
+  display: grid;
+  gap: 8px;
+}
+.mach-phone {
+  display: none;
+}
+@media (max-width: 900px) {
+  .node-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .node-view {
+    flex-direction: column;
+    gap: 0;
+  }
+  .node-rail {
+    flex-direction: row;
+    justify-content: space-around;
+    order: 1;
+    width: auto;
+    border-top: 1px solid var(--tg-border);
+  }
+  .node-rail .trader-rail-item {
+    flex: 1;
+    width: auto;
+  }
+  .node-main {
+    padding: 12px 12px 24px;
+  }
+  .node-leave {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: 12px;
+  }
+  .mach-phone {
+    display: block;
+  }
+  .node-section .btn,
+  .mach-when label {
+    min-height: 44px;
+  }
+}

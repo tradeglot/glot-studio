@@ -8,6 +8,14 @@ import { hold, home } from "./paper-helpers";
 
 const KEY = "Ab3".repeat(21) + "x";
 const SECRET = "Zz9".repeat(21) + "y";
+const NO_POINTS = {
+  points: 0,
+  held: 0,
+  week: { hours: 0, jobs: 0, tokens: 0, points: 0 },
+  recent: [],
+  waiting: [],
+  rule: { days: 7, jobs: 20, percent: 90 },
+};
 const section = (page: Page) => page.locator(".trader-section.ac-section");
 const conn = (page: Page, id: string) => section(page).locator(`tr[data-conn="${id}"]`);
 const result = (page: Page) => section(page).locator(".ac-result");
@@ -454,8 +462,8 @@ test("AI on my machine: shown to license owners, says what happens when the mach
   let on = false;
   const puts: unknown[] = [];
   await signedIn(page);
-  const box = section(page).locator(".ac-own-ai");
-  await expect(box).toHaveCount(0); // no license: nothing new to see
+  const way = section(page).locator(".ac-node");
+  await expect(way).toHaveCount(0); // no license: nothing new to see
   await page.route("**/api/account/own-ai", (r) => {
     if (r.request().method() === "PUT") {
       puts.push(r.request().postDataJSON());
@@ -463,14 +471,16 @@ test("AI on my machine: shown to license owners, says what happens when the mach
     }
     return json(r, { on, ...license });
   });
+  await page.route("**/api/account/local/early", (r) => json(r, { state: "none", endsAt: 1 }));
+  await page.route("**/api/account/local/nodes", (r) => json(r, []));
+  await page.route("**/api/account/local/points", (r) => json(r, NO_POINTS));
   await page.reload();
-  await expect(box).toContainText("Mac Studio: not connected");
-  await expect(box).toContainText("Off. The assistant uses TradeGlot's AI.");
+  await expect(way).toContainText("Off. The assistant uses TradeGlot's AI.");
+  await way.getByRole("link", { name: "Open" }).click();
+  const box = page.locator(".node-host .ac-own-ai");
   await box.getByRole("switch", { name: "Run AI on my machine" }).check();
   await expect(box).toContainText("your machine is not connected, so the assistant cannot answer");
-  license.machines[0]!.online = true;
   await box.getByRole("switch").uncheck();
-  await expect(box).toContainText("Mac Studio: connected");
   await expect(box).toContainText("Off. The assistant uses TradeGlot's AI.");
   expect(puts).toEqual([{ on: true }, { on: false }]);
   const axe = await new AxeBuilder({ page }).include(".ac-own-ai").analyze();

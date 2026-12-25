@@ -6,10 +6,10 @@ import type { AccountData } from "../../trader/account-data";
 import { PASS_VENUE } from "../../trader/pass-accounts";
 import type { PaperSession } from "../../trader/paper-session";
 import { h } from "../dom";
+import { nodeCard } from "../node/account-card";
 import { ConnectView } from "./connect";
 import { connectionsCard, sharingCard } from "./connections";
 import { dictionaryCard, idCard, rulesCard } from "./id-card";
-import { ownAiCard } from "./own-ai-card";
 import { settingsView } from "./settings";
 
 export type AccountView = "account" | "connect" | "settings";
@@ -100,7 +100,7 @@ export function mountAccountSection(
       h(
         "div",
         { class: "ac-col ac-side" },
-        data?.ownAi ? ownAiCard(data.ownAi) : null,
+        nodeCard(data),
         rulesCard(deps.session.account.rules),
         dictionaryCard(),
       ),
