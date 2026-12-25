@@ -7,6 +7,7 @@ import {
 } from "../src/extensions/manifest";
 import { inRange } from "../src/extensions/host";
 import { byPath, readFolder } from "../src/extensions/local";
+import { matchesQuery } from "../src/extensions/search";
 import { sandboxCsp } from "../src/extensions/runtime";
 import { matchesKeybinding } from "../src/ui/extension-commands";
 import { replay } from "../src/ui/extension-points";
@@ -169,5 +170,18 @@ title = "Run"
     await expect(
       readFolder(folder({ "glot-extension.toml": trade, "index.js": "1" })),
     ).rejects.toThrow(/permissions/);
+  });
+});
+
+describe("extension search", () => {
+  const find = (q: string) =>
+    matchesQuery(base(), q, (k) => (k === "commands" ? "Lệnh trong Studio" : k));
+
+  it("matches every word in any order, without accents", () => {
+    expect(find("")).toBe(true);
+    expect(find("  ")).toBe(true);
+    expect(find("RUN tool")).toBe(true);
+    expect(find("lenh")).toBe(true);
+    expect(find("tool theme")).toBe(false);
   });
 });
