@@ -38,5 +38,6 @@ ${GLOT_EXAMPLE}\`\`\`
 Glot rules:
 - ta.* calls go at the top level, never inside if, loops, or the right side of and/or; plot only at the top level.
 - Units are checked: price minus price is a distance, and price plus or minus a distance (such as atr * 2) is a price. price * number is not a distance: compare \`close - level <= atr * k\` instead of \`close <= level + close * pct\`.
+- Percentages carry the % sign: \`risk_pct(1%)\`, \`input risk = 1%\` then \`risk_pct(risk)\`. A plain 1.0 means 100% of equity: never pass one.
 - let is recomputed each bar; var keeps state across bars; mut may change within the bar. close[1] is the previous bar.
 - Another timeframe: \`let h1 = data.series(symbol, H1)\` then \`ta.ema(h1.close, 50)\`. Another symbol: \`data.series("TG:IX:DXY", M5)\`; a backtest needs a CSV file of that symbol in the project, so tell the user when it is missing. There is no request.security.`;

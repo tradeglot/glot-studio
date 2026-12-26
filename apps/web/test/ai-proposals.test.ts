@@ -1,5 +1,6 @@
 import type { EngineClient, FileChange } from "@glot-studio/engine-client";
 import { describe, expect, it } from "vitest";
+import { GLOT_EXAMPLE, GLOT_NOTES } from "../src/ai/glot-notes";
 import { MAX_RETURNS, type ProposedEdit } from "../src/ai/proposals";
 import { ToolRunner } from "../src/ai/tools";
 import type { Workspace } from "../src/workspace/workspace";
@@ -101,5 +102,12 @@ describe("code that does not compile", () => {
     await tools.run("write_file", write("src/a.glot", "bad"));
     tools.begin();
     expect(await read()).toContain("mine");
+  });
+});
+
+describe("the Glot reference", () => {
+  it("tells the model that a plain number risks the whole account", () => {
+    expect(GLOT_NOTES).toContain("`risk_pct(1%)`, `input risk = 1%`");
+    expect(GLOT_EXAMPLE).not.toMatch(/_pct\((?![\d.]+%\))/);
   });
 });
