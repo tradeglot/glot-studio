@@ -213,7 +213,7 @@ describe("write_file tool", () => {
     expect(proposed[0]).toMatchObject({ before: "// draft\n", after: "glot 0.3\n" });
     expect(files.get("strategies/x.glot")).toBe("// draft\n");
     expect(
-      (await r.run("write_file", { path: "nope.glot", summary: "", content: "x" })).isError,
+      (await r.run("write_file", { path: "nope.txt", summary: "", content: "x" })).isError,
     ).toBe(true);
   });
 });

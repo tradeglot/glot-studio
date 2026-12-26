@@ -779,6 +779,9 @@ export const vi: Record<MessageKey, string> = {
   "ai.diff.rejectAll": "Từ chối tất cả",
   "ai.diff.applied":
     "Đã áp dụng {accepted}/{total} thay đổi. Hoàn tác bằng Ctrl+Z trong trình soạn thảo.",
+  "ai.diff.newFile": "Tệp mới",
+  "ai.diff.created": "Đã tạo {file} và mở tệp.",
+  "ai.diff.hasErrors": "Mã này vẫn còn {count} lỗi biên dịch. Lỗi đầu: {first}",
   "ai.diff.rejected": "Đã từ chối. Không có gì thay đổi.",
   "ai.diff.stale": "Chưa áp dụng: tệp đã thay đổi sau khi đề xuất.",
   "ai.diff.empty": "Không có thay đổi.",

@@ -229,6 +229,16 @@
   gap: 2px;
   margin-bottom: 6px;
 }
+.ai-diff-new {
+  color: var(--tg-text-accent);
+  font-size: 12px;
+}
+.ai-diff-errors {
+  margin: 0 0 6px;
+  color: var(--tg-market-down-text);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
 .ai-hunk {
   border-top: 1px solid var(--tg-border);
   padding: 6px 0;
