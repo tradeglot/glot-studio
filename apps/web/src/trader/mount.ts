@@ -120,7 +120,7 @@ export function mountTrader(
     const key = e.key.toLowerCase();
     if (key !== "b" && key !== "s") return;
     e.preventDefault();
-    ticket.setSide(key === "b" ? "BUY" : "SELL");
+    ticket.pickSide(key === "b" ? "BUY" : "SELL");
   });
   const alertAction = (other: () => void) => () =>
     roles.role() === "trader" ? inbox.newAlert(chart.pick.data) : other();

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { atrOf, rewardRatio, riskChoices, stopAt, targetAt } from "../src/trader/ticket-quick";
+import {
+  atrOf,
+  pendingAt,
+  rewardRatio,
+  riskChoices,
+  stopAt,
+  targetAt,
+} from "../src/trader/ticket-quick";
 
 const bar = (low: number, high: number, close: number) => ({ low, high, close });
 
@@ -38,5 +45,17 @@ describe("risk", () => {
     expect(rewardRatio(-20, 40)).toBe(2);
     expect(rewardRatio(null, 40)).toBeNull();
     expect(rewardRatio(-20, -1)).toBeNull();
+  });
+});
+
+describe("pendingAt", () => {
+  it("suggests a price where the order can wait, on both sides", () => {
+    expect(pendingAt("BUY", "limit", 100, 2, 2)).toBe(98);
+    expect(pendingAt("SELL", "limit", 100, 2, 2)).toBe(102);
+    expect(pendingAt("BUY", "stop", 100, 2, 2)).toBe(102);
+    expect(pendingAt("SELL", "stop", 100, 2, 2)).toBe(98);
+  });
+  it("falls back to 0.1% of the price without candles", () => {
+    expect(pendingAt("BUY", "limit", 48_971.35, null, 2)).toBe(48_922.38);
   });
 });

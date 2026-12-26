@@ -35,6 +35,10 @@ export const enDesk = {
   "trader.ticket.stopAtr": "Stop {n} ATR from the entry (average range of the last 14 candles)",
   "trader.ticket.targetR": "{n}R: target {n} times the distance to the stop",
   "trader.ticket.riskPct": "Risk {n}% of equity",
+  "trader.ticket.next.side": "Press Sell or Buy: a suggested stop is filled in for you.",
+  "trader.ticket.next.send": "Next: hold the button above for 0.5 seconds to send.",
+  "trader.ticket.next.sendAtr":
+    "Stop suggested at {n} ATR, change it if you like. Next: hold the button above for 0.5 seconds to send.",
   "trader.ticket.noAtr": "Not enough candles on the chart yet to set a stop. Type one instead.",
   "trader.ticket.ratio": "1 : {r}",
   "trader.lines.draft.price": "{price} draft order",

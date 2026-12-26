@@ -37,6 +37,22 @@ export function stopAt(side: Side, entry: number, distance: number, scale: numbe
   return p > 0 && p !== at(entry, scale) ? p : null;
 }
 
+/**
+ * Suggested price of a limit or stop order: one ATR from the market (0.1% without candles), on the
+ * side where the order can wait. Limit: buy below, sell above. Stop: buy above, sell below.
+ */
+export function pendingAt(
+  side: Side,
+  type: "limit" | "stop",
+  now: number,
+  atr: number | null,
+  scale: number,
+): number | null {
+  const below = (side === "BUY") === (type === "limit");
+  const p = at(now + (atr ?? now * 0.001) * (below ? -1 : 1), scale);
+  return p > 0 && p !== at(now, scale) ? p : null;
+}
+
 /** Target `r` times the stop distance on the profit side; null when the stop is on the wrong side. */
 export function targetAt(
   side: Side,

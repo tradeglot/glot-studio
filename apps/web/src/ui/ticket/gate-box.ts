@@ -81,8 +81,17 @@ export function gateLineText(l: GateLine, scale: number): LineText {
   }
 }
 
+/**
+ * A limit or stop order without its own price fails every line that needs one as "no price yet",
+ * though the market has a price: the line about the order price says what is missing.
+ */
+const badPrice = (gate: GateResult): GateLine | undefined =>
+  gate.lines.find((l) => l.reason === "badPrice");
+
 const firstBad = (gate: GateResult): GateLine | undefined =>
-  gate.lines.find((l) => !l.ok && l.reason !== "noStop") ?? gate.lines.find((l) => !l.ok);
+  badPrice(gate) ??
+  gate.lines.find((l) => !l.ok && l.reason !== "noStop") ??
+  gate.lines.find((l) => !l.ok);
 
 /**
  * The first failing line in words, for the disabled send button and refusals. "Risk unknown
@@ -134,7 +143,9 @@ export class GateBox {
       return;
     }
     const said = firstBad(gate);
-    const rows = gate.lines.filter(shownInBox).map((l) => {
+    const unpriced = badPrice(gate) !== undefined;
+    const shown = gate.lines.filter((l) => shownInBox(l) && !(unpriced && l.reason === "noPrice"));
+    const rows = shown.map((l) => {
       const { text, limit } = gateLineText(l, scale);
       return h(
         "li",

@@ -135,7 +135,7 @@ body[data-role="trader"] .studio:not(.phone) .chart-toolbar {
   gap: 4px;
 }
 .ticket-chip {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-width: 0;
   min-height: 26px;
   padding: 0 2px;
@@ -153,6 +153,37 @@ body[data-role="trader"] .studio:not(.phone) .chart-toolbar {
 .ticket-chip:focus-visible {
   border-color: var(--tg-text-accent);
   background: var(--tg-surface2);
+}
+.ticket-chip[aria-pressed="true"] {
+  border-color: var(--tg-text-accent);
+  color: var(--tg-text-accent);
+}
+.ticket-next {
+  margin: -4px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+}
+.ticket-next:empty {
+  display: none;
+}
+/* The send button answers a press on Sell or Buy. */
+.ticket-pulse {
+  border-radius: var(--tg-radius-small);
+  animation: ticket-pulse 0.9s ease-out;
+}
+@keyframes ticket-pulse {
+  from {
+    box-shadow: 0 0 0 0 var(--tg-text-accent);
+  }
+  to {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticket-pulse {
+    animation: none;
+  }
 }
 .ticket-quick-row > .ticket-label {
   flex: none;
