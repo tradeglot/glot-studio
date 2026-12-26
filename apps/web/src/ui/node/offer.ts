@@ -1,5 +1,6 @@
 // Whether this browser offers the Node workspace (small and free of other imports: `roles.ts` asks before
-// anything is drawn). It is open by invitation, so it is offered once a person has followed a link to it.
+// anything is drawn). It is offered to everyone, because a person with an invitation has to find the place to
+// type its code; only a Studio whose server does not have it stops offering it.
 import { nodeSection } from "./sections";
 
 const KEY = "glot-studio.node";
@@ -9,18 +10,18 @@ export const nodeAsked = (): boolean => nodeSection(location.hash) !== null;
 export function nodeOffered(): boolean {
   if (nodeAsked()) return true;
   try {
-    return localStorage.getItem(KEY) === "1";
+    return localStorage.getItem(KEY) !== "0";
   } catch {
-    return false;
+    return true;
   }
 }
 
-/** Kept after the workspace answered; forgotten when this Studio does not have it. */
+/** Off when this Studio's server does not have the workspace; on again as soon as it answers. */
 export function keepNode(on: boolean): void {
   try {
-    if (on) localStorage.setItem(KEY, "1");
-    else localStorage.removeItem(KEY);
+    if (on) localStorage.removeItem(KEY);
+    else localStorage.setItem(KEY, "0");
   } catch {
-    // storage blocked: offered by its address only
+    // storage blocked: always offered
   }
 }

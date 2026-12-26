@@ -8,6 +8,8 @@ import { t } from "../i18n";
 import type { Workspace } from "../workspace/workspace";
 import { clear, h } from "./dom";
 import type { Layout } from "./layout";
+import { nodeOffered } from "./node/offer";
+import { NODE_HASH } from "./node/sections";
 import type { Panel } from "./panel";
 import { HASH_PREFIX, sectionFromHash } from "./trader-sections";
 
@@ -84,7 +86,13 @@ export function mountPhone(
       file,
       h("span", { class: "badge phone-badge", title: t("phone.notice") }, t("phone.viewOnly")),
     ),
-    h("div", { class: "phone-tabs", role: "tablist", "aria-label": t("phone.views") }, ...tabs),
+    h(
+      "div",
+      { class: "phone-tabs" },
+      h("div", { role: "tablist", "aria-label": t("phone.views") }, ...tabs),
+      // Phones have no role switch, so the Node workspace is one tap away here.
+      nodeOffered() ? h("a", { class: "phone-tab", href: NODE_HASH }, t("role.node")) : "",
+    ),
   );
   const button = (action: string, label: string, cls: string, onclick: () => void) =>
     h(

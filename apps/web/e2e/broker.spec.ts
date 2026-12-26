@@ -23,11 +23,11 @@ test("the address opens it, the role switch then offers it, and leaving takes it
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(home);
-  await expect(page.locator(".role-option")).toHaveCount(2);
+  await expect(page.locator(".role-option")).toHaveCount(3);
   // Followed inside an open Studio, the link starts it again in the preview.
   await page.evaluate(() => (location.hash = "#broker/risk"));
   await expect(page.locator("body")).toHaveAttribute("data-role", "broker");
-  await expect(page.locator(".role-option")).toHaveCount(3);
+  await expect(page.locator(".role-option")).toHaveCount(4);
   await expect(page.locator("[data-broker=risk]")).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".bk-demo")).toContainText("Sample data");
 
@@ -42,7 +42,7 @@ test("the address opens it, the role switch then offers it, and leaving takes it
 
   await page.locator("[data-action=broker-leave]").click();
   await expect(page.locator("body")).toHaveAttribute("data-role", "trader");
-  await expect(page.locator(".role-option")).toHaveCount(2);
+  await expect(page.locator(".role-option")).toHaveCount(3);
   expect(page.url()).not.toContain("#broker");
 });
 
