@@ -132,6 +132,7 @@ export const viMachines: Record<keyof typeof enMachines, string> = {
   "node.loading": "Đang đọc…",
   "node.signIn": "Đăng nhập để xem máy của bạn, mạng lưới và điểm.",
   "node.join": "Phần này mở sau khi bạn nhập mã mời để vào đợt dùng thử.",
+  "node.rules": "Mạng hoạt động thế nào: quyền lợi, luật chơi và dữ liệu của bạn",
   "node.join.go": "Nhập mã mời",
   "node.closed": "Mạng Glot AI chưa mở trên Studio này.",
   "node.section.machines": "Máy của tôi",

@@ -43,6 +43,12 @@ body[data-role="node"] .studio > .workbench {
   max-width: 1040px;
   margin-inline: auto;
 }
+.node-rules {
+  margin-top: 24px;
+}
+.node-rules a {
+  color: var(--tg-text-accent);
+}
 .node-head {
   margin-bottom: 16px;
 }

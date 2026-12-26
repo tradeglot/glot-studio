@@ -266,6 +266,10 @@ test("a person without an invitation finds it on a phone and learns where the co
   await expect(page.getByLabel("Invitation code")).toBeVisible();
   await page.locator("[data-node=network]").click();
   await expect(body(page)).toContainText("after you join the trial");
+  await expect(page.locator(".node-rules a")).toHaveAttribute(
+    "href",
+    "https://tradeglot.com/local/rules/",
+  );
   await shot(page, "not-joined");
   await body(page).getByRole("link", { name: "Enter the code" }).click();
   await expect(page.getByLabel("Invitation code")).toBeVisible();

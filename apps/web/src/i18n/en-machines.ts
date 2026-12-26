@@ -137,6 +137,7 @@ export const enMachines = {
   "node.loading": "Reading…",
   "node.signIn": "Sign in to see your machines, the network and your points.",
   "node.join": "This opens after you join the trial with an invitation code.",
+  "node.rules": "How the network works: benefits, rules and your data",
   "node.join.go": "Enter the code",
   "node.closed": "The Glot AI network is not open on this Studio yet.",
   "node.section.machines": "My machines",
