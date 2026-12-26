@@ -1,13 +1,23 @@
-// The free AI tier: no key, an open model on Cloudflare Workers AI behind the Studio's own
-// `/api/ai/free` (preview Worker, deploy/preview/workers-ai.mjs). The request is Chat Completions
-// shaped, so it reuses the DeepSeek message mapping. The daily allowance is small and shared by
-// everyone; when it runs out the drawer says so and the user can switch to their own key.
+// The free AI tier: no key, the same model and allowance as the TradeGlot assistant in the phone app
+// and the Trader role, behind the Studio's own `/api/ai/free` (preview Worker,
+// deploy/preview/free-ai.mjs). The request is Chat Completions shaped, so it reuses the DeepSeek
+// message mapping. When the allowance runs out the drawer says so and the user can switch to their own key.
+import { getLang } from "../i18n";
 import { chatMessages, chatTurn, type ChatOutput } from "./openai";
 import { AiError, type AiProvider, type Msg } from "./provider";
 import type { ToolDef } from "./tools";
 
-export const FREE_MODEL = "qwen3.8-27b";
+/** Shown until the server names the model that answered. */
+export const FREE_MODEL = "TradeGlot";
 export const FREE_URL = "/api/ai/free";
+
+/** One rolling window of the account's allowance, in tokens. */
+export interface FreeWindow {
+  used: number;
+  limit: number | null;
+  left: number | null;
+  resetsAt: string | null;
+}
 
 /**
  * What is left, as the server counts it: requests today for a visitor without an account, or
@@ -20,8 +30,11 @@ export interface FreeQuota {
   limit: number | null;
   /** ISO time the count starts over, or the first tokens free up; null when nothing is used. */
   resetsAt: string | null;
-  /** False when the site-wide daily allowance is used up. */
+  /** False when the daily allowance all visitors share is used up. */
   siteOpen: boolean;
+  /** The account's 5-hour and 7-day windows; absent for a visitor. */
+  session?: FreeWindow;
+  week?: FreeWindow;
 }
 
 type FreeAnswer = ChatOutput & { error?: { message?: string }; quota?: unknown };
@@ -61,6 +74,7 @@ export class FreeProvider implements AiProvider {
         headers: { "content-type": "application/json" },
         signal,
         body: JSON.stringify({
+          locale: getLang(),
           messages: chatMessages(system, messages),
           tools: tools.map((t) => ({
             type: "function",

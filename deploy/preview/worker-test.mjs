@@ -2,7 +2,7 @@
 // Run: node deploy/preview/worker-test.mjs
 import assert from "node:assert/strict";
 import worker from "./worker.mjs";
-import { FREE_MODEL, freeInput } from "./workers-ai.mjs";
+import { freeInput } from "./free-ai.mjs";
 import {
   FREE_PER_DAY,
   FreeQuota,
@@ -36,13 +36,18 @@ const quotaNs = () => {
 const ok = { limit: async () => ({ success: true }) };
 const full = { limit: async () => ({ success: false }) };
 const calls = [];
+const said = (content) => ({
+  choices: [{ finish_reason: "stop", message: { content } }],
+  usage: { prompt_tokens: 100, completion_tokens: 10 },
+});
 const env = (over = {}) => ({
   GLOT_SERVICE: { fetch: async (r) => new Response(`service ${new URL(r.url).pathname}`) },
   ASSETS: { fetch: async () => new Response("asset") },
-  AI: {
-    run: async (model, input) => {
-      calls.push({ model, input });
-      return { model, choices: [{ finish_reason: "stop", message: { content: "hi" } }] };
+  FREE_QUOTA: quotaNs(),
+  HUB: {
+    studioAi: async (user, input) => {
+      calls.push({ user, input });
+      return { ok: true, usage: null, answer: { model: "m", ...said("hi") } };
     },
   },
   MCP_LIMIT: ok,
@@ -56,26 +61,37 @@ const post = (path, body) =>
 assert.equal(await (await worker.fetch(post("/api/mcp", {}), env())).text(), "service /api/mcp");
 assert.equal((await worker.fetch(post("/api/mcp", {}), env({ MCP_LIMIT: full }))).status, 429);
 
-// /api/ai/free runs the fixed model with low reasoning and a capped answer.
+// /api/ai/free: a visitor is answered by the hub, which is told there is no account.
 const msg = { messages: [{ role: "user", content: "hello" }], tools: [{ type: "function" }] };
 const r = await worker.fetch(post("/api/ai/free", msg), env());
 assert.equal(r.status, 200);
 assert.equal((await r.json()).choices[0].message.content, "hi");
-assert.equal(calls[0].model, FREE_MODEL);
-assert.equal(calls[0].input.reasoning_effort, "low");
-assert.equal(calls[0].input.tool_choice, "auto");
-assert.equal(calls[0].input.model, undefined);
+assert.deepEqual(calls[0], {
+  user: null,
+  input: { messages: msg.messages, tools: msg.tools, locale: "en" },
+});
 assert.equal(
   (await worker.fetch(post("/api/ai/free", msg), env({ FREE_AI_LIMIT: full }))).status,
   429,
 );
-assert.equal((await worker.fetch(post("/api/ai/free", msg), env({ AI: undefined }))).status, 503);
-const busy = {
-  run: async () => {
-    throw new Error("4006: daily free allocation of neurons used");
-  },
-};
-assert.equal((await worker.fetch(post("/api/ai/free", msg), env({ AI: busy }))).status, 429);
+assert.equal((await worker.fetch(post("/api/ai/free", msg), env({ HUB: undefined }))).status, 503);
+{
+  // A hub that fails or cannot be reached: a plain error, and the visitors' budget gets its hold back.
+  const failing = [
+    async () => ({ ok: false, status: 502, error: "busy", usage: null }),
+    async () => {
+      throw new Error("no such method");
+    },
+  ];
+  const e = env({ HUB: { studioAi: () => failing.shift()() } });
+  for (let i = 0; i < 2; i++)
+    assert.equal((await worker.fetch(post("/api/ai/free", msg), e)).status, 502);
+  const stub = e.FREE_QUOTA.get("free-ai");
+  const st = await (
+    await stub.fetch("https://quota/admin/stats", { method: "POST", body: "{}" })
+  ).json();
+  assert.equal(st.neurons, 0);
+}
 const get = new Request("https://studio.test/api/ai/free");
 assert.equal((await worker.fetch(get, env())).status, 405);
 
@@ -132,6 +148,14 @@ assert.ok(NEURON_BUDGET >= 9 * 1000);
 now += 2 * 3600_000;
 assert.equal((await book.take(anon("fresh"))).ok, true);
 assert.equal((await book.peek({ id: "acct:1", tier: "pro" })).limit, null);
+{
+  // An account neither needs nor touches the visitors' budget.
+  const full = new QuotaBook(memory(), () => now);
+  while ((await full.take(anon(`w${Math.random()}`))).ok);
+  const spent = (await full.stats()).neurons;
+  assert.equal((await full.take({ id: "acct:1", tier: "free" })).ok, true);
+  assert.equal((await full.stats()).neurons, spent);
+}
 const subj = await quotaSubject(
   new Request("https://x", { headers: { "CF-Connecting-IP": "9.9.9.9" } }),
 );
@@ -180,23 +204,28 @@ assert.deepEqual((await (await worker.fetch(acctPeek, signedIn)).json()).quota, 
   siteOpen: true,
 });
 {
-  // An account spends its assistant tokens, not a count of requests; used up means refused.
+  // An account spends its assistant tokens, checked and counted by the hub; both windows are shown.
   let left = 1000;
-  const added = [];
+  const users = [];
+  const usage = () => {
+    const w = { used: 1000 - left, limit: 1000, left, resetsAt: 0 };
+    return { ...w, session: w, week: { ...w, limit: 5000, left: 4000 + left } };
+  };
   const id = {
     ...idEnv.TRADEGLOT_ID,
-    assistantUsage: async () => ({ limit: 1000, left, resetsAt: null }),
-    addAssistantUsage: async (user, input, output) => {
-      added.push([user, input, output]);
-      left = Math.max(0, left - input - output);
-      return { limit: 1000, left, resetsAt: 0 };
-    },
+    assistantUsage: async () => usage(),
     convertLimit: async () => 2,
   };
-  const AI = {
-    run: async () => ({ choices: [], usage: { prompt_tokens: 700, completion_tokens: 50 } }),
+  const HUB = {
+    studioAi: async (user) => {
+      users.push(user);
+      if (left <= 0)
+        return { ok: false, status: 429, error: "allowance is used up", usage: usage() };
+      left = Math.max(0, left - 750);
+      return { ok: true, usage: usage(), answer: said("hi") };
+    },
   };
-  const e = env({ FREE_QUOTA: quotaNs(), TRADEGLOT_ID: id, AI, CONVERT_LIMIT: full });
+  const e = env({ TRADEGLOT_ID: id, HUB, CONVERT_LIMIT: full });
   const ask = () => {
     const r = post("/api/ai/free", msg);
     r.headers.set("cookie", "tg_session=good");
@@ -204,18 +233,22 @@ assert.deepEqual((await (await worker.fetch(acctPeek, signedIn)).json()).quota, 
   };
   const first = await ask();
   assert.equal(first.status, 200);
-  assert.equal((await first.json()).quota.left, 250);
-  assert.deepEqual(added, [["u1", 700, 50]]);
+  const shown = (await first.json()).quota;
+  assert.deepEqual([shown.left, shown.session.used, shown.week.left], [250, 750, 4250]);
   assert.equal((await ask()).status, 200);
   const over = await ask();
   assert.equal(over.status, 429);
-  assert.match((await over.json()).error.message, /allowance is used up/);
-  assert.equal(added.length, 2);
+  const refusedBody = await over.json();
+  assert.match(refusedBody.error.message, /allowance is used up/);
+  assert.equal(refusedBody.quota.left, 0);
+  assert.deepEqual(users, ["u1", "u1", "u1"]);
   // TradeGlot ID cannot say what is left: the request counts as a visitor's, never as unlimited.
   id.assistantUsage = async () => {
     throw new Error("down");
   };
+  left = 1000;
   const visitorQuota = (await (await ask()).json()).quota;
+  assert.equal(users.at(-1), null);
   assert.deepEqual([visitorQuota.unit, visitorQuota.limit], [undefined, FREE_PER_DAY]);
 
   // Conversions follow the account's plan; without an account, the limit per address.

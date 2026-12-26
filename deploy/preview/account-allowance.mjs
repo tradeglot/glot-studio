@@ -1,18 +1,24 @@
 // A signed-in person's free AI requests in the Studio spend the same token allowance as the
 // TradeGlot assistant (rolling 5-hour and 7-day windows kept by TradeGlot ID), so there is one number
-// to watch. The site-wide neuron budget (free-quota.mjs) still applies to everyone.
+// to watch. The hub counts them (free-ai.mjs); this file only reads and shows the allowance.
 import { quotaClient, sessionToken } from "./free-quota.mjs";
 
 const accountOf = (subject) => (subject.id.startsWith("acct:") ? subject.id.slice(5) : null);
 
-/** What the Studio shows for an account: tokens in the window closest to its limit. */
-function view(u) {
+const iso = (ms) => (ms === null || ms === undefined ? null : new Date(ms).toISOString());
+const window = (w) =>
+  w ? { used: w.used, limit: w.limit, left: w.left, resetsAt: iso(w.resetsAt) } : undefined;
+
+/** What the Studio shows for an account: the window closest to its limit, and both windows. */
+export function allowanceView(u) {
   return {
     unit: "tokens",
     limit: u.limit,
     left: u.left,
-    resetsAt: u.resetsAt === null ? null : new Date(u.resetsAt).toISOString(),
+    resetsAt: iso(u.resetsAt),
     siteOpen: true,
+    session: window(u.session),
+    week: window(u.week),
   };
 }
 
@@ -21,7 +27,7 @@ export async function readAllowance(env, subject) {
   const id = accountOf(subject);
   if (!id) return null;
   try {
-    return view(await env.TRADEGLOT_ID.assistantUsage(id, null));
+    return allowanceView(await env.TRADEGLOT_ID.assistantUsage(id, null));
   } catch {
     return null;
   }
@@ -40,23 +46,6 @@ export async function convertsUsedUp(env, request) {
     if (!s?.userId) return null;
     const limit = await env.TRADEGLOT_ID.convertLimit(s.userId);
     return Number.isInteger(limit) ? !(await q.minute(`convert:${s.userId}`, limit)) : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Adds one answer's tokens and returns the new allowance; null when it could not be counted. */
-export async function spendAllowance(env, subject, usage) {
-  const id = accountOf(subject);
-  if (!id) return null;
-  try {
-    const u = await env.TRADEGLOT_ID.addAssistantUsage(
-      id,
-      Number(usage?.prompt_tokens) || 0,
-      Number(usage?.completion_tokens) || 0,
-      null,
-    );
-    return view(u);
   } catch {
     return null;
   }

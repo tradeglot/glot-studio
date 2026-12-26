@@ -737,10 +737,11 @@ export const vi: Record<MessageKey, string> = {
   "ai.free.tokensUsed":
     "Tạm hết hạn mức AI. Hạn mức mở lại dần từ {at}, hoặc chọn nhà cung cấp khác với khoá của bạn.",
   "ai.free.noLimit": "Tài khoản này không giới hạn",
+  "ai.free.windows": "Hạn mức: 5 giờ {s} · tuần {w}",
   "ai.free.siteUsed":
-    "Hạn mức miễn phí chung của hôm nay đã hết. Lượt mới có lúc {at}, hoặc chọn nhà cung cấp khác với khoá của bạn.",
+    "Hôm nay đã hết lượt miễn phí dành cho khách chưa đăng nhập. Lượt mới có lúc {at}. Hãy đăng nhập để có hạn mức riêng, hoặc chọn nhà cung cấp khác với khoá của bạn.",
   "ai.free.note":
-    "Miễn phí, không cần khoá: model mở chạy trên Cloudflare Workers AI, mỗi người có một hạn mức, cộng thêm một hạn mức nhỏ mỗi ngày dùng chung. Mỗi lần hỏi, tin nhắn và đoạn code trợ lý đọc được gửi tới máy chủ TradeGlot và không được lưu lại. Muốn dùng nhiều hơn, hãy chọn nhà cung cấp khác và dùng khoá của bạn.",
+    "Miễn phí, không cần khoá: cùng một AI và cùng một hạn mức với trợ lý TradeGlot trên điện thoại. Mỗi lần hỏi, tin nhắn và đoạn code trợ lý đọc được gửi tới máy chủ TradeGlot và không được lưu lại. Muốn dùng nhiều hơn, hãy chọn nhà cung cấp khác và dùng khoá của bạn.",
   "ai.model": "Model",
   "ai.key.get": "Lấy khoá",
   "ai.key.label": "Khoá API {provider}",

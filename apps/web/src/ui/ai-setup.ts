@@ -2,7 +2,7 @@
 // key and the model. Keys are kept per provider, encrypted in this browser; models come from the
 // provider's own list. The free tier needs no key and has one model. AI on the user's own
 // computer takes a server address, an optional key, and a model from that server's list.
-import { loadFreeQuota, onFreeQuota, type FreeQuota } from "../ai/free";
+import { loadFreeQuota, onFreeQuota, type FreeQuota, type FreeWindow } from "../ai/free";
 import { forgetKey, loadKey, saveKey } from "../ai/keystore";
 import { LOCAL_PRESETS, normalizeBase } from "../ai/local";
 import type { AiProvider } from "../ai/provider";
@@ -16,6 +16,7 @@ import {
   type ProviderSpec,
 } from "../ai/providers";
 import { t } from "../i18n";
+import { usageWindow, usedPct } from "./assistant/usage-window";
 import { clear, h } from "./dom";
 
 export class AiSetup {
@@ -199,13 +200,19 @@ export class AiSetup {
 
   private free(spec: ProviderSpec): void {
     const count = h("strong", { class: "ai-quota", role: "status", "data-ai-quota": "" });
+    const windows = h("details", { class: "ai-usage", hidden: true });
     this.stopQuota = onFreeQuota((q) => {
       if (!count.isConnected) return this.stopQuota();
-      count.textContent = quotaText(q);
+      const shown = Boolean(q.session && q.week);
+      windows.hidden = !shown;
+      if (shown) fillWindows(windows, q.session!, q.week!);
+      // The windows say it all until one is used up; then the line says when it opens again.
+      count.textContent = shown && q.left !== 0 ? "" : quotaText(q);
       count.dataset.aiQuota = String(q.left ?? "");
     });
     this.el.append(
       count,
+      windows,
       h("small", { class: "muted", "data-ai-free": "true" }, t("ai.free.note")),
     );
     this.onReady(spec.create("", spec.defaultModel));
@@ -241,6 +248,23 @@ export class AiSetup {
       h("small", { class: "muted" }, t("ai.key.note", { provider: spec.label }), " ", link),
     );
   }
+}
+
+const asWindow = (w: FreeWindow) => ({
+  ...w,
+  resetsAt: w.resetsAt ? Date.parse(w.resetsAt) : undefined,
+});
+
+/** "Allowance: 5 hours 12% · week 4%"; opened, a bar for each window, as in the assistant's chat. */
+function fillWindows(el: HTMLElement, session: FreeWindow, week: FreeWindow): void {
+  const [s, w] = [asWindow(session), asWindow(week)];
+  const share = (p: number | null) => (p === null ? "∞" : `${p}%`);
+  clear(el);
+  el.append(
+    h("summary", {}, t("ai.free.windows", { s: share(usedPct(s)), w: share(usedPct(w)) })),
+    usageWindow(t("assistant.usage.session"), s),
+    usageWindow(t("assistant.usage.week"), w),
+  );
 }
 
 /** "7 of 10 free requests left today, resets at 07:00" (or the share of tokens used), viewer's time. */

@@ -19,6 +19,8 @@ services = [
   { binding = "FEED", service = "glot-feed-relay" },
   # TradeGlot ID: sign-in and AI quota per account.
   { binding = "TRADEGLOT_ID", service = "tradeglot-id" },
+  # The free AI drawer runs on the TradeGlot assistant's model and allowance (free-ai.mjs).
+  { binding = "HUB", service = "tradeglot-mcp-hub", entrypoint = "StudioBridge" },
 ]
 
 [assets]
@@ -50,16 +52,13 @@ name = "MCP_LIMIT"
 namespace_id = "1004"
 simple = { limit = 30, period = 60 }
 
-# Free AI tier (/api/ai/free) on Workers AI: 6 requests a minute per visitor. The hard daily caps
-# (10 requests per visitor, a 9,000-neuron site budget under the 10,000 free neurons a day) are in
-# the FREE_QUOTA Durable Object below.
+# Free AI tier (/api/ai/free): 20 requests a minute per address, because one task takes several quick
+# requests. The daily caps for visitors without an account (10 requests each, one budget for all of
+# them) are in the FREE_QUOTA Durable Object below; accounts spend their assistant allowance.
 [[ratelimits]]
 name = "FREE_AI_LIMIT"
 namespace_id = "1005"
-simple = { limit = 6, period = 60 }
-
-[ai]
-binding = "AI"
+simple = { limit = 20, period = 60 }
 
 # Daily counts for the free AI tier (free-quota.mjs): one SQLite-backed Durable Object.
 [[durable_objects.bindings]]
