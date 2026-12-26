@@ -9,9 +9,9 @@ test("the role switch sets the layout and each role keeps its own", async ({ pag
   await expect(page.locator("body[data-ready=true]")).toBeAttached({ timeout: 20_000 });
   const width = async (sel: string) => (await page.locator(sel).boundingBox())?.width ?? 0;
 
-  // Developer: editor and files open, next to one other role.
+  // Developer: editor and files open, next to the other roles.
   await expect(page.locator("body")).toHaveAttribute("data-role", "developer");
-  await expect(page.locator(".role-option")).toHaveCount(2);
+  await expect(page.locator(".role-option")).toHaveCount(3);
   expect(await width(".editor-area")).toBeGreaterThan(200);
 
   // Trader: the chart takes the screen.

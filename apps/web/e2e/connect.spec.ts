@@ -463,7 +463,7 @@ test("AI on my machine: shown to license owners, says what happens when the mach
   const puts: unknown[] = [];
   await signedIn(page);
   const way = section(page).locator(".ac-node");
-  await expect(way).toHaveCount(0); // no license: nothing new to see
+  await expect(way).toHaveCount(0); // this server has no license and no trial
   await page.route("**/api/account/own-ai", (r) => {
     if (r.request().method() === "PUT") {
       puts.push(r.request().postDataJSON());

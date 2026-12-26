@@ -27,7 +27,7 @@ export const ROLES: readonly RoleInfo[] = [
 /** Offered only while the Broker demo is open in this browser (`broker/mount.ts`). */
 const BROKER: RoleInfo = { id: "broker", closed: [] };
 
-/** Open by invitation: offered after its address was followed in this browser (`node/offer.ts`). */
+/** Offered unless this Studio's server does not have it (`node/offer.ts`). */
 const NODE: RoleInfo = { id: "node", closed: [] };
 
 const offered = (): readonly RoleInfo[] => [

@@ -1,4 +1,4 @@
-// The Node workspace: opened by its address, then offered beside Trader and Developer. TradeGlot ID is mocked;
+// The Node workspace: offered beside Trader and Developer, on phones as the last tab. TradeGlot ID is mocked;
 // no machine is touched.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type Route } from "@playwright/test";
@@ -133,13 +133,13 @@ const body = (page: Page) => page.locator(".node-main");
 const shot = (page: Page, name: string) =>
   process.env.SHOTS ? page.screenshot({ path: `${process.env.SHOTS}/${name}.png` }) : undefined;
 
-test("its address opens it, the switch then offers it, and other roles take the screen back", async ({
+test("the switch offers it, its address opens it, and other roles take the screen back", async ({
   page,
 }) => {
   await mock(page);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await open(page, "");
-  await expect(page.locator(".role-option")).toHaveCount(2);
+  await expect(page.locator(".role-option")).toHaveCount(3);
   await page.evaluate(() => (location.hash = "#node/network"));
   await expect(page.locator("body")).toHaveAttribute("data-role", "node");
   await expect(page.locator(".role-option")).toHaveCount(3);
@@ -252,6 +252,32 @@ for (const section of ["", "/network", "/points", "/contribute"])
       const axe = await new AxeBuilder({ page }).include(".node-host").analyze();
       expect(axe.violations).toEqual([]);
     });
+
+test("a person without an invitation finds it on a phone and learns where the code goes", async ({
+  page,
+}) => {
+  await mock(page, { state: "none", machines: [] });
+  await page.route("**/api/account/own-ai", (r) => json(r, { on: false, licensed: false }));
+  await page.route("**/api/account/local/network", (r) => json(r, { error: "not_open" }, 404));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "");
+  await shot(page, "phone-tab");
+  await page.locator(".phone-tabs").getByRole("link", { name: "Node" }).click();
+  await expect(page.getByLabel("Invitation code")).toBeVisible();
+  await page.locator("[data-node=network]").click();
+  await expect(body(page)).toContainText("after you join the trial");
+  await expect(page.locator(".node-rules a")).toHaveAttribute(
+    "href",
+    "https://tradeglot.com/local/rules/",
+  );
+  await shot(page, "not-joined");
+  await body(page).getByRole("link", { name: "Enter the code" }).click();
+  await expect(page.getByLabel("Invitation code")).toBeVisible();
+  await page.getByRole("button", { name: "Back to the Studio" }).click();
+  await expect(page.locator(".ac-node")).toContainText("open by invitation");
+  await page.reload();
+  await expect(page.locator(".phone-tabs").getByRole("link", { name: "Node" })).toBeVisible();
+});
 
 test("on a phone there is a way back to the Studio", async ({ page }) => {
   await mock(page);
