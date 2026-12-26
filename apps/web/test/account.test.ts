@@ -85,11 +85,14 @@ describe("catalog", () => {
     expect(filterCatalog(CATALOG, "  ")).toHaveLength(CATALOG.length);
   });
 
-  it("offers no venue a way to trade: every key venue is read only, only FxBookCopy takes a pass", () => {
+  it("offers no venue a way to trade: every key venue is read only, only FxBookCopy takes a pass, only MT5 demo a password", () => {
     expect(CATALOG.filter((e) => e.how === "pass").map((e) => e.id)).toEqual(["fxbookcopy"]);
     expect(
-      CATALOG.every((e) => ["partner", "key", "oauth", "ea", "pass", "webhook"].includes(e.how)),
+      CATALOG.every((e) =>
+        ["partner", "key", "oauth", "ea", "pass", "login", "webhook"].includes(e.how),
+      ),
     ).toBe(true);
+    expect(CATALOG.filter((e) => e.how === "login").map((e) => e.kind)).toEqual(["mt5demo"]);
   });
 });
 

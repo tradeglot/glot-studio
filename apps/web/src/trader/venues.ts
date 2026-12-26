@@ -6,7 +6,7 @@ import type { MessageKey } from "../i18n";
 import { getPartner } from "../partner";
 
 /** How a connection is made. */
-export type VenueHow = "partner" | "key" | "oauth" | "ea" | "link" | "pass" | "webhook";
+export type VenueHow = "partner" | "key" | "oauth" | "ea" | "link" | "pass" | "login" | "webhook";
 
 export interface CatalogEntry {
   id: string;
@@ -49,6 +49,7 @@ export const CATALOG: readonly CatalogEntry[] = [
     words: "ibkr",
   },
   { id: "alpaca", name: "Alpaca", how: "oauth", kind: "broker", available: true },
+  { id: "mt5login", name: "MT5 demo", how: "login", kind: "mt5demo", available: true },
   { id: "mt5", name: "MT5 · GlotLink", how: "ea", kind: "mt5", available: true },
   {
     id: "fxbookcopy",
