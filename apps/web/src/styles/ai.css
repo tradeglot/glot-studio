@@ -276,7 +276,11 @@
   display: none;
 }
 .ai-usage {
+  width: 100%;
   font-size: 12px;
+}
+.ai-setup .ai-provider {
+  max-width: 100%;
 }
 .ai-usage summary {
   font-weight: 600;
