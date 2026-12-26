@@ -733,10 +733,11 @@ export const en = {
   "ai.free.tokensUsed":
     "Your AI allowance is used up for now. It starts to free up at {at}, or pick a provider with your own key.",
   "ai.free.noLimit": "No limit on your account",
+  "ai.free.windows": "Allowance: 5 hours {s} · week {w}",
   "ai.free.siteUsed":
-    "Today's shared free allowance is used up. It resets at {at}, or pick a provider with your own key.",
+    "Today's free allowance for visitors is used up. It resets at {at}. Sign in for your own allowance, or pick a provider with your own key.",
   "ai.free.note":
-    "Free, no key: an open model on Cloudflare Workers AI with a limit for each person and a small daily allowance shared by everyone. Your messages and the code the assistant reads go to TradeGlot's server for each request and are not stored. For more, pick a provider and use your own key.",
+    "Free, no key: the same AI and the same allowance as the TradeGlot assistant in the phone app. Your messages and the code the assistant reads go to TradeGlot's server for each request and are not stored. For more, pick a provider and use your own key.",
   "ai.model": "Model",
   "ai.key.get": "Get a key",
   "ai.key.label": "{provider} API key",

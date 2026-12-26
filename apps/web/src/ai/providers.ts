@@ -44,7 +44,7 @@ const openaiLike = (provider: ProviderId, base: string) => async (key: string) =
 export const PROVIDERS: ProviderSpec[] = [
   {
     id: "free",
-    label: "TradeGlot free (Qwen, limited)",
+    label: "TradeGlot free",
     keyHint: "",
     keyUrl: "",
     defaultModel: FREE_MODEL,

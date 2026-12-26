@@ -107,7 +107,7 @@ test("the free tier answers with no key through /api/ai/free", async ({ page }) 
     await r.fulfill({
       contentType: "application/json",
       body: JSON.stringify({
-        model: "@cf/qwen/qwen3.8-27b",
+        model: "m1",
         choices: [
           {
             finish_reason: "stop",
@@ -123,7 +123,7 @@ test("the free tier answers with no key through /api/ai/free", async ({ page }) 
   await page.locator("[data-action=ai-toggle]").click();
   const drawer = page.locator(".ai-drawer");
   await expect(drawer.locator("select.ai-provider")).toHaveValue("free");
-  await expect(drawer.locator("[data-ai-free]")).toContainText(/Workers AI/);
+  await expect(drawer.locator("[data-ai-free]")).toContainText(/same AI|cùng một AI/);
   await expect(drawer.locator(".ai-quota")).toContainText(/10 of 10|10\/10/);
   await expect(drawer.locator("input[type=password]")).toHaveCount(0);
   await drawer.locator(".ai-input").fill("what does this file do?");
@@ -173,4 +173,13 @@ test("signed in, the free tier shows the share of the account's AI allowance", a
   await expect(await open()).toContainText("25% of your AI allowance used");
   own = { ...own, left: 0, resetsAt: "2026-12-05T00:00:00Z" };
   await expect(await open()).toContainText("AI allowance is used up");
+  // The server's two windows, as in the phone app: one line, opened to a bar for each.
+  const session = { used: 4_800, limit: 40_000, left: 35_200, resetsAt: "2026-12-05T00:00:00Z" };
+  own = { ...own, left: 35_200, session, week: { ...session, used: 10_000, limit: 250_000 } };
+  await open();
+  const windows = page.locator(".ai-drawer .ai-usage");
+  await expect(windows.locator("summary")).toHaveText("Allowance: 5 hours 12% · week 4%");
+  await windows.locator("summary").click();
+  await expect(windows.locator(".usage-bar")).toHaveCount(2);
+  await expect(windows).toContainText("4,800 / 40,000 tokens");
 });

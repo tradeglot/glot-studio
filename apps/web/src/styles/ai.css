@@ -275,6 +275,17 @@
 .ai-quota:empty {
   display: none;
 }
+.ai-usage {
+  width: 100%;
+  font-size: 12px;
+}
+.ai-setup .ai-provider {
+  max-width: 100%;
+}
+.ai-usage summary {
+  font-weight: 600;
+  cursor: pointer;
+}
 .ai-quota[data-ai-quota="0"] {
   color: var(--tg-market-down-text);
 }
