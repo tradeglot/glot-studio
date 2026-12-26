@@ -246,6 +246,7 @@ async function main(): Promise<void> {
       problems: (p) => problems.describe(p),
       lastBacktest: () => (lastRun ? summarizeRun(lastRun.entry, lastRun.result) : null),
       setContent: (p, text) => editor.setContent(p, text),
+      createFile: (p, text) => ws.create(p, text),
     },
     (propose) =>
       new ToolRunner({

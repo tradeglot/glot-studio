@@ -20,6 +20,8 @@ export interface AiContext {
   problems: (path: string) => string[];
   lastBacktest: () => string | null;
   setContent: (path: string, text: string) => void;
+  /** Adds an accepted new file to the project and opens it. */
+  createFile: (path: string, text: string) => Promise<unknown>;
 }
 
 const SLASH: Record<string, MessageKey> = {
@@ -288,7 +290,15 @@ export class AiDrawer {
           : `The edit to ${o.path} was not applied: the file changed.`,
       );
     }
-    this.ctx.setContent(o.path, o.text);
+    if (o.created) {
+      try {
+        await this.ctx.createFile(o.path, o.text);
+      } catch (e) {
+        this.say("error", errorText(e));
+        this.agent?.note(`${o.path} could not be created: ${errorText(e)}`);
+        return;
+      }
+    } else this.ctx.setContent(o.path, o.text);
     if (!this.engine) return this.onDecided(o.path, o.kind, []);
     const { diagnostics } = await this.engine.check([o.path]).catch(() => ({ diagnostics: [] }));
     const errors = diagnostics.filter((d) => d.severity === "error");
@@ -302,7 +312,7 @@ export class AiDrawer {
     this.say(errors.length ? "error" : "tool", msg);
     const described = errors.map((d) => `${d.code} ${d.message}`);
     this.agent?.note(
-      `The user accepted ${o.accepted} of ${o.total} hunks in ${o.path}. Compile check: ${
+      `The user accepted ${o.created ? "the new file" : `${o.accepted} of ${o.total} hunks in`} ${o.path}. Compile check: ${
         errors.length ? described.join("; ") : "no errors"
       }.`,
     );

@@ -2,13 +2,20 @@
 // applied until every hunk is decided; the accepted hunks are then applied as one undoable edit.
 // Where the editor is view only (`canAccept` false, a phone) the diff still shows, Accept is
 // hidden (`styles/phone.css`) and refused, and a note says to open the project on a computer.
-import { applyHunks, lineDiff } from "../ai/diff";
+import { applyHunks, lineDiff, type Hunk } from "../ai/diff";
 import type { ProposedEdit } from "../ai/tools";
 import { t } from "../i18n";
 import { h } from "./dom";
 
 export type DiffOutcome =
-  | { kind: "applied"; path: string; text: string; accepted: number; total: number }
+  | {
+      kind: "applied";
+      path: string;
+      text: string;
+      accepted: number;
+      total: number;
+      created: boolean;
+    }
   | { kind: "rejected"; path: string }
   | { kind: "stale"; path: string };
 
@@ -18,7 +25,9 @@ export function diffCard(
   done: (o: DiffOutcome) => void,
   canAccept: () => boolean = () => true,
 ): HTMLElement {
-  const hunks = lineDiff(edit.before, edit.after);
+  const hunks: Hunk[] = edit.created
+    ? [{ oldStart: 0, oldLines: [], newLines: edit.after.split("\n") }]
+    : lineDiff(edit.before, edit.after);
   const choice = new Map<number, boolean>();
   const status = h("p", { class: "ai-diff-status muted" });
   const card = h(
@@ -28,14 +37,20 @@ export function diffCard(
       "div",
       { class: "ai-diff-head" },
       h("b", {}, edit.path),
+      edit.created ? h("span", { class: "ai-diff-new" }, t("ai.diff.newFile")) : null,
       edit.summary ? h("span", { class: "muted" }, edit.summary) : null,
     ),
   );
+  if (edit.errors?.length) {
+    const first = edit.errors[0]!;
+    const text = t("ai.diff.hasErrors", { count: edit.errors.length, first });
+    card.append(h("p", { class: "ai-diff-errors" }, text));
+  }
   const buttons: HTMLButtonElement[] = [];
   const finish = () => {
     if (choice.size < hunks.length) return;
     buttons.forEach((b) => (b.disabled = true));
-    if (current() !== edit.before) {
+    if (current() !== (edit.created ? undefined : edit.before)) {
       status.textContent = t("ai.diff.stale");
       return done({ kind: "stale", path: edit.path });
     }
@@ -44,13 +59,16 @@ export function diffCard(
       status.textContent = t("ai.diff.rejected");
       return done({ kind: "rejected", path: edit.path });
     }
-    status.textContent = t("ai.diff.applied", { accepted: chosen.size, total: hunks.length });
+    status.textContent = edit.created
+      ? t("ai.diff.created", { file: edit.path })
+      : t("ai.diff.applied", { accepted: chosen.size, total: hunks.length });
     done({
       kind: "applied",
       path: edit.path,
-      text: applyHunks(edit.before, hunks, chosen),
+      text: edit.created ? edit.after : applyHunks(edit.before, hunks, chosen),
       accepted: chosen.size,
       total: hunks.length,
+      created: edit.created === true,
     });
   };
   const decide = (i: number, accept: boolean, row: HTMLElement) => {

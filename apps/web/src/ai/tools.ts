@@ -5,6 +5,9 @@ import type { EngineClient } from "@glot-studio/engine-client";
 import { runBacktest, type BacktestConfig, type RunResult } from "../backtest/config";
 import type { SegmentMetrics } from "../backtest/report";
 import type { Workspace } from "../workspace/workspace";
+import { Proposals, type ProposedEdit } from "./proposals";
+
+export type { ProposedEdit } from "./proposals";
 
 export interface ToolDef {
   name: string;
@@ -40,7 +43,7 @@ export const TOOLS: ToolDef[] = [
   {
     name: "apply_edit",
     description:
-      "Propose exact-text edits to a file. The user sees a diff and accepts or rejects each hunk; nothing is saved until they accept. Each `old` must occur exactly once.",
+      "Propose exact-text edits to a file. The user sees a diff and accepts or rejects each hunk; nothing is saved until they accept. The code is compiled first: with errors it comes back to you as a draft to fix. Each `old` must occur exactly once.",
     input_schema: {
       type: "object",
       properties: {
@@ -61,7 +64,7 @@ export const TOOLS: ToolDef[] = [
   {
     name: "write_file",
     description:
-      "Propose the whole new content of a project file (for a new strategy, or a full rewrite). The user sees it as a diff and accepts or rejects it; nothing is saved until they accept. The file must exist.",
+      "Propose a new file (a path not in the project yet, for example src/ema-zones.glot) or a full rewrite of an existing one. The user accepts or rejects it; nothing is saved until they accept. The code is compiled first: with errors it comes back to you as a draft to fix with apply_edit.",
     input_schema: {
       type: "object",
       properties: {
@@ -112,13 +115,6 @@ export const TOOLS: ToolDef[] = [
   },
 ];
 
-export interface ProposedEdit {
-  path: string;
-  summary: string;
-  before: string;
-  after: string;
-}
-
 export interface ToolContext {
   ws: Workspace;
   engine: EngineClient | null;
@@ -143,7 +139,16 @@ type Args = Record<string, unknown>;
 export class ToolRunner {
   private runs = new Map<string, RunResult>();
 
-  constructor(private readonly ctx: ToolContext) {}
+  private readonly proposals: Proposals;
+
+  constructor(private readonly ctx: ToolContext) {
+    this.proposals = new Proposals(ctx.ws.files, ctx.engine, (e) => ctx.propose(e));
+  }
+
+  /** Called when the user sends a new request. */
+  begin(): void {
+    this.proposals.begin();
+  }
 
   /** The Studio's own tools, then the user's MCP server tools. */
   defs(): ToolDef[] {
@@ -166,23 +171,20 @@ export class ToolRunner {
       case "list_files":
         return { files: [...ws.files.keys()] };
       case "read_file":
-        return readable(str(a, "path"), this.file(str(a, "path")));
+        return readable(str(a, "path"), this.latest(str(a, "path")));
       case "compile_check": {
         const p = str(a, "path");
-        this.file(p);
-        const { diagnostics } = await this.engine().check([p]);
+        const draft = this.proposals.draft(p);
+        if (draft === undefined) this.file(p);
+        const diagnostics =
+          (draft === undefined ? null : await this.proposals.check(p, draft)) ??
+          (await this.engine().check([p])).diagnostics;
         return { path: p, ok: !diagnostics.some((d) => d.severity === "error"), diagnostics };
       }
       case "apply_edit":
         return this.applyEdit(a);
-      case "write_file": {
-        const p = str(a, "path");
-        const before = this.file(p);
-        const after = str(a, "content");
-        if (after === before) throw new Error("the content is unchanged");
-        this.ctx.propose({ path: p, summary: String(a.summary ?? ""), before, after });
-        return { path: p, status: "shown to the user as a diff; not saved until they accept" };
-      }
+      case "write_file":
+        return this.proposals.submit(str(a, "path"), String(a.summary ?? ""), str(a, "content"));
       case "start_backtest":
         return this.backtest(a);
       case "get_backtest": {
@@ -195,12 +197,11 @@ export class ToolRunner {
     }
   }
 
-  private applyEdit(a: Args): unknown {
+  private applyEdit(a: Args): Promise<unknown> {
     const p = str(a, "path");
-    const before = this.file(p);
     const edits = Array.isArray(a.edits) ? (a.edits as Args[]) : [];
     if (edits.length === 0) throw new Error("missing array argument `edits`");
-    let after = before;
+    let after = this.latest(p);
     edits.forEach((e, i) => {
       const old = str(e, "old");
       const count = old === "" ? 0 : after.split(old).length - 1;
@@ -208,8 +209,7 @@ export class ToolRunner {
       if (count > 1) throw new Error(`edit ${i + 1}: \`old\` occurs ${count} times; add context`);
       after = after.replace(old, () => str(e, "new"));
     });
-    this.ctx.propose({ path: p, summary: String(a.summary ?? ""), before, after });
-    return { path: p, status: "shown to the user as a diff; not saved until they accept" };
+    return this.proposals.submit(p, String(a.summary ?? ""), after);
   }
 
   private async backtest(a: Args): Promise<unknown> {
@@ -239,9 +239,16 @@ export class ToolRunner {
     return summarize(result);
   }
 
+  /** The model's unfinished draft of a file, or the file itself. */
+  private latest(p: string): string {
+    return this.proposals.draft(p) ?? this.file(p);
+  }
+
   private file(p: string): string {
     const content = this.ctx.ws.files.get(p);
-    if (content === undefined) throw new Error(`\`${p}\` is not in the project`);
+    if (content === undefined) {
+      throw new Error(`\`${p}\` is not in the project (a proposed file is, once the user accepts)`);
+    }
     return content;
   }
 
