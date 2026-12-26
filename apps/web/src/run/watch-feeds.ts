@@ -12,9 +12,12 @@ import { liveMarket } from "./live";
 
 const TF = "M15";
 const BARS = 200;
+/** Waits before a feed that could not start is tried again; the last one repeats. */
+const RETRY_MS = [2000, 5000, 15_000, 30_000];
 
 export class WatchFeeds {
   private feeds = new Map<string, LiveFeed>();
+  private retries = new Map<string, ReturnType<typeof setTimeout>>();
   /** Called with a picker value whenever its bars or status change. */
   onUpdate: (value: string) => void = () => undefined;
 
@@ -25,6 +28,8 @@ export class WatchFeeds {
       if (!want.has(v)) {
         feed.stop();
         this.feeds.delete(v);
+        clearTimeout(this.retries.get(v));
+        this.retries.delete(v);
       }
     for (const v of want) if (!this.feeds.has(v)) this.start(v);
   }
@@ -51,7 +56,11 @@ export class WatchFeeds {
     return this.feeds.get(value)?.status ?? null;
   }
 
-  private start(value: string): void {
+  /**
+   * A feed reconnects by itself once it has started; one failed first request must not leave the
+   * symbol without a price for the whole visit, so the start is tried again here.
+   */
+  private start(value: string, attempt = 0): void {
     const m = liveMarket(value)!;
     const mock = new URLSearchParams(location.search).get("feed") === "mock";
     const feed = new LiveFeed(liveAdapter(m.source, mock ? mockNet() : undefined), m.query, TF, {
@@ -66,6 +75,11 @@ export class WatchFeeds {
       if (this.feeds.get(value) !== feed) return;
       feed.status = { state: "offline" };
       ping();
+      const wait = RETRY_MS[Math.min(attempt, RETRY_MS.length - 1)];
+      this.retries.set(
+        value,
+        setTimeout(() => this.start(value, attempt + 1), wait),
+      );
     });
   }
 }

@@ -76,6 +76,7 @@ export function buildTicketDom(onFire: () => void) {
   const maxLoss = h("span", { class: "ticket-loss" });
   const gain = h("span", { class: "ticket-gain" });
   const hold = new HoldButton({ label: "", onFire, className: "ticket-send" });
+  const next = h("p", { class: "ticket-next", role: "status" });
   const viewOnly = h("p", { class: "ticket-view-only", hidden: true });
   const refNote = h("p", { class: "ticket-ref muted", hidden: true }, t("trader.ticket.refNote"));
   const form = h(
@@ -103,6 +104,7 @@ export function buildTicketDom(onFire: () => void) {
     quickRisk,
     h("div", { class: "ticket-outcome" }, maxLoss, ratio, gain),
     hold.el,
+    next,
     gate.el,
     refNote,
     h("p", { class: "ticket-hint muted" }, t("trader.ticket.hint")),
@@ -143,6 +145,7 @@ export function buildTicketDom(onFire: () => void) {
     ratio,
     gain,
     hold,
+    next,
     viewOnly,
     refNote,
   };

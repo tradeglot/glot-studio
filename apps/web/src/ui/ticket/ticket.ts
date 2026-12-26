@@ -10,18 +10,14 @@ import {
   onLossSide,
   unitsPerLot,
   type Draft,
-  type GateResult,
   type Side,
   type Source,
 } from "@glot-studio/paper";
 import { t } from "../../i18n";
 import {
-  fmtDistance,
   fmtLots,
-  fmtMoney,
   fmtPrice,
   lotsForRisk,
-  moneyAt,
   parseNum,
   riskPctFor,
   roundLots,
@@ -32,7 +28,7 @@ import {
   STOP_ATRS,
   TARGET_RS,
   atrOf,
-  rewardRatio,
+  pendingAt,
   riskChoices,
   stopAt,
   targetAt,
@@ -42,6 +38,7 @@ import { h } from "../dom";
 import { toast } from "../toast";
 import { firstFailure } from "./gate-box";
 import { buildTicketDom, type TicketDom, type TicketType } from "./ticket-dom";
+import { renderTicket, type Computed } from "./ticket-render";
 
 const DEFAULT_LOTS = "0.01";
 
@@ -55,13 +52,6 @@ export interface TicketFill {
   tp?: number | null;
   /** Who made the draft; the assistant when not given. */
   source?: Source;
-}
-
-interface Computed {
-  symbol: string;
-  draft: Draft;
-  gate: GateResult;
-  scale: number;
 }
 
 export class Ticket {
@@ -78,6 +68,13 @@ export class Ticket {
   /** A level was set since the last send or clear: the draft shows on the chart. */
   private touched = false;
   private readonly draftSubs: (() => void)[] = [];
+  /** Levels a button wrote, in ATRs and Rs: they follow the side and the order price. */
+  private stopAtr: number | null = null;
+  private targetR: number | null = null;
+  /** The order price is the suggested one: nobody typed or dragged it. */
+  private autoPrice = true;
+  /** Symbol the levels were written for; they mean nothing on another one. */
+  private levelsOf: string | null = null;
   private shownDraft = "";
   private shownRisks = "";
 
@@ -100,7 +97,71 @@ export class Ticket {
 
   setSide(side: Side): void {
     this.side = side;
+    this.relevel();
     this.update();
+  }
+
+  /**
+   * Sell or Buy pressed on the ticket: picks the side and, when the money rules ask for a stop and
+   * there is none, writes a suggested one, so the press leads to an order that can be sent. The
+   * send button lights up to show the next step; sending still needs the hold.
+   */
+  pickSide(side: Side): void {
+    this.dom.hold.cancel();
+    this.source = "me";
+    this.setSide(side);
+    if (!this.now) return;
+    const needsStop = this.session.account.rules.requireStop && !this.dom.sl.value.trim();
+    // Without a price yet the send button says so; the next press tries again.
+    if (needsStop && this.entry() !== null && !this.quickStop(DEFAULT_ATR)) this.dom.sl.focus();
+    const hold = this.dom.hold.el;
+    hold.classList.remove("ticket-pulse");
+    void hold.offsetWidth; // starts the animation again on every press
+    hold.classList.add("ticket-pulse");
+  }
+
+  /** Limit and stop orders start from the market price instead of an empty field. */
+  private setType(type: TicketType): void {
+    this.dom.hold.cancel();
+    this.type = type;
+    if (type !== "market") this.touched = true;
+    this.relevel();
+    this.update();
+  }
+
+  /** Writes the suggested order price while nobody typed one. */
+  private seedPrice(): void {
+    const symbol = this.session.ticketSymbol;
+    if (this.type === "market" || !this.autoPrice || !symbol) return;
+    const now = marketEntry(this.side, this.session.account.quote(symbol));
+    if (now === null) return;
+    const scale = this.session.scale(symbol);
+    const price = pendingAt(this.side, this.type, now, atrOf(this.bars()), scale);
+    this.dom.price.value = price === null ? "" : fmtPrice(price, scale);
+  }
+
+  /** Levels written by a button move with the side and the order price; typed ones stay. */
+  private relevel(): void {
+    this.seedPrice();
+    if (!this.now || this.entry() === null) return;
+    const { stopAtr, targetR } = this;
+    if (stopAtr !== null) this.quickStop(stopAtr);
+    if (targetR !== null) this.quickTarget(targetR);
+  }
+
+  /** Empties the levels; `price` too, back to the suggested one. */
+  private dropLevels(): void {
+    for (const el of [this.dom.sl, this.dom.tp, this.dom.price]) el.value = "";
+    this.stopAtr = this.targetR = null;
+    this.autoPrice = true;
+    this.touched = false;
+  }
+
+  /** The person set a level: it no longer follows the buttons. */
+  private own(name: "price" | "sl" | "tp"): void {
+    if (name === "sl") this.stopAtr = null;
+    else if (name === "tp") this.targetR = null;
+    else this.autoPrice = false;
   }
 
   /** The order being written, while it has levels to show on the chart; null otherwise. */
@@ -118,6 +179,7 @@ export class Ticket {
     if (!this.now) return;
     this.dom.hold.cancel();
     this.dom[name].value = fmtPrice(value, this.now.scale);
+    this.own(name);
     this.touched = true;
     this.source = "me";
     this.update();
@@ -128,11 +190,11 @@ export class Ticket {
     const d = this.dom;
     d.hold.cancel();
     d.lots.value = DEFAULT_LOTS;
-    for (const el of [d.risk, d.sl, d.tp, d.price]) el.value = "";
+    d.risk.value = "";
+    this.dropLevels();
     this.type = "market";
     this.lead = "lots";
     this.source = "me";
-    this.touched = false;
     this.update();
   }
 
@@ -151,6 +213,9 @@ export class Ticket {
     put(d.price, c.price);
     put(d.sl, c.sl);
     put(d.tp, c.tp);
+    this.stopAtr = this.targetR = null;
+    this.autoPrice = d.price.value === "";
+    this.levelsOf = this.session.ticketSymbol;
     this.touched = true;
     this.update();
     this.reveal();
@@ -162,15 +227,15 @@ export class Ticket {
     const d = this.dom;
     for (const n of STOP_ATRS)
       d.quickStop.append(
-        this.quick(`${n} ATR`, t("trader.ticket.stopAtr", { n }), () => this.quickStop(n)),
+        this.quick(`${n} ATR`, t("trader.ticket.stopAtr", { n }), () => this.quickStop(n), n),
       );
     for (const n of TARGET_RS)
       d.quickTarget.append(
-        this.quick(`${n}R`, t("trader.ticket.targetR", { n }), () => this.quickTarget(n)),
+        this.quick(`${n}R`, t("trader.ticket.targetR", { n }), () => this.quickTarget(n), n),
       );
   }
 
-  private quick(text: string, label: string, run: () => void): HTMLButtonElement {
+  private quick(text: string, label: string, run: () => void, n?: number): HTMLButtonElement {
     return h(
       "button",
       {
@@ -178,6 +243,7 @@ export class Ticket {
         class: "ticket-chip",
         "aria-label": label,
         title: label,
+        ...(n === undefined ? {} : { "data-n": String(n), "aria-pressed": "false" }),
         onclick: () => {
           this.dom.hold.cancel();
           this.source = "me";
@@ -201,10 +267,14 @@ export class Ticket {
     const stop =
       entry === null || atr === null ? null : stopAt(this.side, entry, atr * n, this.now!.scale);
     if (stop === null) {
-      toast(t(entry === null ? "trader.gate.noPrice" : "trader.ticket.noAtr"), "problem");
+      const noEntry =
+        this.type === "market" ? "trader.gate.noPrice" : "trader.gate.pendingPrice.badPrice";
+      toast(t(entry === null ? noEntry : "trader.ticket.noAtr"), "problem");
       return false;
     }
     this.setLevel("sl", stop);
+    this.stopAtr = n;
+    this.update();
     return true;
   }
 
@@ -223,7 +293,10 @@ export class Ticket {
     const entry = this.entry();
     if (sl === null || entry === null) return;
     const target = targetAt(this.side, entry, sl, r, this.now!.scale);
-    if (target !== null) this.setLevel("tp", target);
+    if (target === null) return;
+    this.setLevel("tp", target);
+    this.targetR = r;
+    this.update();
   }
 
   /** Sizes the order for `pct` of equity, held at the most lots the money rules allow. */
@@ -264,17 +337,18 @@ export class Ticket {
 
   private bind(): void {
     const d = this.dom;
-    d.sell.addEventListener("click", () => this.setSide("SELL"));
-    d.buy.addEventListener("click", () => this.setSide("BUY"));
+    d.sell.addEventListener("click", () => this.pickSide("SELL"));
+    d.buy.addEventListener("click", () => this.pickSide("BUY"));
     for (const b of d.types)
-      b.addEventListener("click", () => {
-        this.type = b.dataset.type as TicketType;
-        this.update();
-      });
+      b.addEventListener("click", () => this.setType(b.dataset.type as TicketType));
     d.lots.addEventListener("input", () => ((this.lead = "lots"), this.update()));
     d.risk.addEventListener("input", () => ((this.lead = "risk"), this.update()));
-    for (const el of [d.sl, d.tp, d.price])
-      el.addEventListener("input", () => ((this.touched = true), this.update()));
+    for (const name of ["sl", "tp", "price"] as const)
+      d[name].addEventListener("input", () => {
+        this.own(name);
+        this.touched = true;
+        this.update();
+      });
     const stepBy = (dir: number) => {
       const n = parseNum(d.lots.value) ?? 0;
       d.lots.value = fmtLots(roundLots(Math.round((n + dir * 0.01) * 100) / 100));
@@ -345,6 +419,14 @@ export class Ticket {
       this.announce();
       return;
     }
+    if (this.levelsOf !== symbol) {
+      if (this.levelsOf !== null) {
+        d.hold.cancel();
+        this.dropLevels();
+      }
+      this.levelsOf = symbol;
+    }
+    if (!d.price.value) this.seedPrice();
     const account = this.session.account;
     const scale = this.session.scale(symbol);
     const quote = account.quote(symbol);
@@ -382,37 +464,9 @@ export class Ticket {
     };
     const gate = account.check(draft);
     this.now = { symbol, draft, gate, scale };
-    this.render(entry, sl, tp, units, lots);
+    const { stopAtr, targetR } = this;
+    renderTicket(d, this.now, { entry, sl, tp, units, lots, stopAtr, targetR });
     this.renderRisks();
     this.announce();
-  }
-
-  private render(
-    entry: number | null,
-    sl: number | null,
-    tp: number | null,
-    units: number,
-    lots: number | null,
-  ): void {
-    const d = this.dom;
-    const { gate, scale, symbol, draft } = this.now!;
-    d.slDist.textContent = sl === null || entry === null ? "" : fmtDistance(sl - entry, scale);
-    d.tpDist.textContent = tp === null || entry === null ? "" : fmtDistance(tp - entry, scale);
-    d.gate.render(gate, scale);
-    const loss = moneyAt(this.side, entry, sl, lots, units);
-    const gain = moneyAt(this.side, entry, tp, lots, units);
-    d.maxLoss.textContent = t("trader.ticket.maxLoss", { amount: fmtMoney(loss, true) });
-    d.gain.textContent = t("trader.ticket.gain", { amount: fmtMoney(gain, true) });
-    d.maxLoss.hidden = loss === null;
-    d.gain.hidden = gain === null;
-    const ratio = rewardRatio(loss, gain);
-    d.ratio.textContent = ratio === null ? "" : t("trader.ticket.ratio", { r: ratio.toFixed(1) });
-    const failed = firstFailure(gate, scale);
-    d.hold.setDisabled(failed !== null);
-    const action = t(draft.side === "BUY" ? "trader.buy" : "trader.sell");
-    d.hold.setLabel(
-      failed ?? t("trader.ticket.hold", { side: action, lots: fmtLots(draft.lots), symbol }),
-    );
-    d.hold.button.dataset.side = draft.side;
   }
 }

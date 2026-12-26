@@ -36,6 +36,10 @@ export const viDesk: Record<keyof typeof enDesk, string> = {
   "trader.ticket.stopAtr": "Cắt lỗ cách giá vào {n} ATR (biên độ trung bình 14 nến gần nhất)",
   "trader.ticket.targetR": "{n}R: chốt lời bằng {n} lần khoảng cách tới cắt lỗ",
   "trader.ticket.riskPct": "Rủi ro {n}% vốn",
+  "trader.ticket.next.side": "Bấm Bán hoặc Mua: cắt lỗ gợi ý được điền sẵn cho bạn.",
+  "trader.ticket.next.send": "Tiếp theo: giữ nút ở trên 0.5 giây để gửi.",
+  "trader.ticket.next.sendAtr":
+    "Cắt lỗ gợi ý {n} ATR, bạn sửa được. Tiếp theo: giữ nút ở trên 0.5 giây để gửi.",
   "trader.ticket.noAtr": "Chart chưa đủ nến để tính cắt lỗ. Bạn gõ giá cắt lỗ nhé.",
   "trader.ticket.ratio": "1 : {r}",
   "trader.lines.draft.price": "{price} lệnh nháp",
