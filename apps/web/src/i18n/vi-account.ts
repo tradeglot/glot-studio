@@ -128,6 +128,18 @@ export const viAccount: Record<keyof typeof enAccount, string> = {
     "Trong {name} tạo khóa API. Không bao giờ bật Rút tiền hay Chuyển tiền. Chỉ bật Giao dịch (Spot, Futures) nếu muốn cho bot giao dịch.",
   "acct.key.bot2":
     "Giới hạn khóa cho đúng địa chỉ IP này: {ip}. Thiếu nó thì {name} không cho khóa giao dịch. Muốn dùng Futures, hãy mở tài khoản Futures trước rồi mới tạo khóa.",
+  "acct.key.botIp":
+    "Giới hạn khóa cho đúng địa chỉ IP này: {ip}. Mọi lệnh của bot đều đi từ địa chỉ đó.",
+  "acct.key.bot.okx":
+    "Trong {name} tạo khóa API có quyền Read và Trade. Không bao giờ bật Withdraw. Chỉ muốn xem thì bật Read là đủ.",
+  "acct.key.bot.bybit":
+    "Trong {name} tạo khóa Read-Write, bật Orders và Positions (Unified Trading) cùng SPOT Trade, không bật gì ở mục Assets. Chỉ muốn xem thì tạo khóa Read-Only.",
+  "acct.key.bot.kraken":
+    "Trong {name} tạo khóa API, bật Query funds, Query open orders, Query closed orders, Create & modify orders và Cancel & close orders. Không bao giờ bật Withdraw. Chỉ muốn xem thì bật Query funds là đủ.",
+  "acct.key.bot.mexc":
+    "Trong {name} tạo khóa API được xem tài khoản và lệnh (Spot và Futures) và được đặt lệnh Futures. Không bao giờ bật rút tiền hay chuyển tiền. Bot ở {name} chỉ chạy Futures.",
+  "acct.key.bot.htx":
+    "Trong {name} tạo khóa API có quyền Read-only và Trade. Không bao giờ bật Withdraw. Chỉ muốn xem thì bật Read-only là đủ.",
   "acct.key.bot4":
     "Riêng khóa thì không giao dịch gì. Bot chỉ giao dịch sau khi bạn ký cho đúng bot đó cùng mức lỗ tối đa.",
   "acct.key.refuse": "Khóa có quyền rút hoặc chuyển tiền sẽ bị từ chối.",

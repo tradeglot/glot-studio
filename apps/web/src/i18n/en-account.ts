@@ -131,6 +131,18 @@ export const enAccount = {
     "At {name} create an API key. Never turn on withdrawals or transfers. Turn trading on (Spot, Futures) only if you want a bot to trade.",
   "acct.key.bot2":
     "Restrict the key to this IP address: {ip}. Without it {name} does not let the key trade. For Futures, open the Futures account before you make the key.",
+  "acct.key.botIp":
+    "Restrict the key to this IP address: {ip}. Every order of your bots comes from there.",
+  "acct.key.bot.okx":
+    "At {name} create an API key with Read and Trade. Never turn on Withdraw. Only want to view? Read is enough.",
+  "acct.key.bot.bybit":
+    "At {name} create a Read-Write key with Orders and Positions (Unified Trading) and SPOT Trade, and nothing under Assets. Only want to view? Make it Read-Only.",
+  "acct.key.bot.kraken":
+    "At {name} create an API key with Query funds, Query open orders, Query closed orders, Create & modify orders and Cancel & close orders. Never turn on Withdraw. Only want to view? Query funds is enough.",
+  "acct.key.bot.mexc":
+    "At {name} create an API key that reads your accounts and orders (Spot and Futures) and places Futures orders. Never turn on withdrawals or transfers. Bots at {name} trade Futures only.",
+  "acct.key.bot.htx":
+    "At {name} create an API key with Read-only and Trade. Never turn on Withdraw. Only want to view? Read-only is enough.",
   "acct.key.bot4":
     "The key alone trades nothing. A bot trades only after you sign that bot and its loss limits.",
   "acct.key.refuse": "Keys that can withdraw or transfer funds are refused.",
