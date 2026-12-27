@@ -45,6 +45,7 @@ test("broken code is fixed first, then accepted as a new file", async ({ page })
   await expect(card.locator(".ai-diff-errors")).toHaveCount(0);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/new-file.png` });
 
+  await expect(card.locator(".ai-explain-lines > li").first()).toBeVisible();
   await card.locator("[data-action=accept-hunk]").click();
   await expect(card.locator(".ai-diff-status")).toContainText(PATH);
   await expect(page.getByRole("tab", { name: "ema-zones.glot" })).toBeVisible();

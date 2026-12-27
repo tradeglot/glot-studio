@@ -36,7 +36,7 @@ function setup(files: Record<string, string> = { "src/a.glot": "glot 0.3\nlet x 
   const shown: ProposedEdit[] = [];
   const ws = { files: new Map(Object.entries(files)) } as unknown as Workspace;
   const tools = new ToolRunner({ ws, engine, propose: (e) => shown.push(e) });
-  return { tools, shown, ws, engineFiles };
+  return { tools, shown, ws, engine, engineFiles };
 }
 
 const write = (path: string, content: string) => ({ path, summary: "s", content });
@@ -59,6 +59,20 @@ describe("write_file", () => {
     for (const p of ["src/A.glot", "../x.glot", "data/new.csv"])
       expect((await tools.run("write_file", write(p, "glot 0.3"))).isError).toBe(true);
     expect(shown).toEqual([]);
+  });
+});
+
+describe("what the code does", () => {
+  it("comes with the proposal, read from the new content", async () => {
+    const { tools, shown, engine, engineFiles } = setup();
+    engine.explain = async (file) => {
+      const text = `\`${engineFiles.get(file)!}\``;
+      const lines = [{ role: "other", line: 1, text, when: [], details: [] }];
+      return { file, lang: "en", kind: "indicator", title: "", lines, unread: [], text };
+    };
+    await tools.run("write_file", write("src/ema.glot", "let y = 2"));
+    expect(shown[0]!.explained?.lines[0]!.text).toBe("`let y = 2`");
+    expect([...engineFiles.keys()]).toEqual(["src/a.glot"]);
   });
 });
 

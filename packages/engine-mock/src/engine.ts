@@ -69,6 +69,8 @@ export function createMockEngine(): EngineHandle {
         return null;
       case "compile/check":
         return { diagnostics: p.files.flatMap((f: string) => check(f, files.get(f))) };
+      case "compile/explain":
+        return explain(p.file, files.get(p.file), p.lang);
       case "debug/dap":
         return { messages: dap.handle(p.message) };
       case "data/import": {
@@ -162,6 +164,27 @@ function check(file: string, text: string | undefined) {
       message: e.message,
     },
   ];
+}
+
+/** The mock has no words: it lists the statements that trade or draw as code (`compile/explain`). */
+function explain(file: string, text: string | undefined, lang: string) {
+  const [error] = check(file, text);
+  if (error) throw err(ErrorCode.CompileFailed, error.message);
+  const [, kind = "indicator", title = file] =
+    /^(indicator|strategy|expert)\s+"([^"]*)"/m.exec(text!) ?? [];
+  const lines = text!.split("\n").flatMap((l, i) => {
+    const role = /^\s*trade\.(buy|sell)/.test(l) ? "entry" : /^\s*plot\(/.test(l) ? "draw" : null;
+    return role ? [{ role, line: i + 1, text: `\`${l.trim()}\``, when: [], details: [] }] : [];
+  });
+  return {
+    file,
+    lang: lang === "vi" ? "vi" : "en",
+    kind,
+    title,
+    lines,
+    unread: lines.map((l) => l.text.slice(1, -1)),
+    text: lines.map((l) => `- ${l.text}.\n`).join(""),
+  };
 }
 
 function err(code: number, message: string) {
