@@ -33,7 +33,7 @@ export interface ScriptBarDeps {
   readOnly: boolean;
   hasErrors: (path: string) => boolean;
   /** Backtest with the settings known for the chart's prices, else ask for them. */
-  backtest: () => Promise<void>;
+  backtest: () => Promise<unknown>;
   newFile: () => void;
   showErrors: () => void;
   onError: (message: string) => void;

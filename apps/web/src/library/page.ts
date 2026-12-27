@@ -9,6 +9,7 @@ import type { Workspace } from "../workspace/workspace";
 import { countUse, getSource, report, REPORT_KINDS, type ScriptPage } from "./api";
 import { runForm } from "./inputs";
 import { ownerTools } from "./manage";
+import type { ToChart } from "./saved";
 import {
   button,
   date,
@@ -25,6 +26,10 @@ export interface PageDeps {
   chart: ChartPanel;
   /** Brings the chart into view, and the report of this script's next run. */
   watch: (path: string) => void;
+  /** Puts a script of the project on the chart (`saved.ts`). */
+  toChart: ToChart;
+  /** Shows a script of the project in the editor. */
+  openCode: (path: string) => void;
 }
 
 export function scriptPage(s: ScriptPage, shell: Shell, deps: PageDeps, note = ""): HTMLElement {

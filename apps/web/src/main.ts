@@ -87,6 +87,8 @@ import { Workspace } from "./workspace/workspace";
 import { mountCheck } from "./check/controller";
 import { watchDisk } from "./desktop/wire";
 import { mountLibrary } from "./library/mount";
+import { codeActions } from "./ui/assistant/code-card";
+import { toChart } from "./library/saved";
 
 const PROJECT = "default";
 /** A four-pointed star, for the AI assistant. */
@@ -179,7 +181,28 @@ async function main(): Promise<void> {
   mountBrokerDemo(layout, roles);
   mountNode(layout, roles);
   const traderBar = mountTraderBar({ toolbar: chart.toolbar, header: layout.roles }, chart, ws);
-  const trader = mountTrader(layout, roles, chart, traderBar);
+  const showDesk = () => roles.role() === "trader" && trader.rail.show("market");
+  const onChart = toChart({
+    ws,
+    chart,
+    collapse,
+    engine: engine?.client ?? null,
+    backtest: () => backtestRun.quick(),
+    show: showDesk,
+  });
+  const openCode = (path: string) => {
+    ws.open(path);
+    showDesk();
+    collapse.set("editor", true);
+  };
+  const code = codeActions({
+    ws,
+    chart,
+    toChart: onChart,
+    openCode,
+    showSaved: (path) => library.showSaved(path),
+  });
+  const trader = mountTrader(layout, roles, chart, code, traderBar);
   const { watchlist } = wireMarket({ layout, trader, chart, ws });
   const drawingRail = mountDrawingRail(chart, layout.chart, ws);
   new Resize(layout);
@@ -247,6 +270,7 @@ async function main(): Promise<void> {
       lastBacktest: () => (lastRun ? summarizeRun(lastRun.entry, lastRun.result) : null),
       setContent: (p, text) => editor.setContent(p, text),
       createFile: (p, text) => ws.create(p, text),
+      toChart: (p) => (chart.studies.isPinned(p) ? null : () => onChart(p)),
     },
     (propose) =>
       new ToolRunner({
@@ -387,11 +411,20 @@ async function main(): Promise<void> {
     icon(SPARK),
     h("span", {}, t("ai.open")),
   );
-  const libraryButton = mountLibrary({ layout, ws, chart, collapse, backtest, roles });
+  const library = mountLibrary({
+    layout,
+    ws,
+    chart,
+    collapse,
+    backtest,
+    roles,
+    toChart: onChart,
+    openCode,
+  });
   placeActions(layout, {
     main: [checkButton, shareButton],
-    rail: [libraryButton, aiButton],
-    row: [libraryButton, checkButton, shareButton, aiButton],
+    rail: [library.button, aiButton],
+    row: [library.button, checkButton, shareButton, aiButton],
   });
   foldMenu(layout.headerActions, {
     id: "header-actions",

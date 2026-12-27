@@ -1,8 +1,8 @@
 // The ready-made examples of the library: filtering, their words in the person's language, and
 // putting one into the project. The list loads only when the library opens.
 import { getLang, t, type MessageKey } from "../i18n";
-import { copyPath } from "../workspace/share";
 import type { Workspace } from "../workspace/workspace";
+import { saveCode } from "./saved";
 
 /** The words on one example: how it works, how to read it and what to watch for. */
 export interface SampleNotes {
@@ -76,11 +76,5 @@ export function findSamples(all: readonly Sample[], query: SampleQuery): Sample[
 }
 
 /** The sample's file in the project: the one already there when it is unchanged, else a new one. */
-export async function addSample(ws: Workspace, s: Sample, open: boolean): Promise<string> {
-  const path = `src/${s.slug}.glot`;
-  if (ws.files.get(path) === s.source) {
-    if (open) ws.open(path);
-    return path;
-  }
-  return ws.create(copyPath(path, new Set(ws.files.keys())), s.source, open);
-}
+export const addSample = (ws: Workspace, s: Sample, open: boolean): Promise<string> =>
+  saveCode(ws, { name: `${s.slug}.glot`, source: s.source }, open);

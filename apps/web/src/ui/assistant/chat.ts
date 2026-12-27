@@ -14,6 +14,7 @@ import { draftCard, type CardDeps } from "./draft-card";
 import { Composer } from "./composer";
 import { WaitLine } from "../wait-line";
 import { WAITS } from "../wait-time";
+import { codeCard, type CodeActions } from "./code-card";
 import { reportCard } from "./report-card";
 import { UsageBadge } from "./usage-badge";
 
@@ -28,6 +29,8 @@ export interface ChatDeps {
   talk?: Talk;
   /** Shows a symbol on the Market chart, at `tf` when given. */
   openChart: (symbol: string, tf?: Timeframe) => void;
+  /** Puts a program from the chat on the chart or in the library. */
+  code: CodeActions;
 }
 
 export class ChatView {
@@ -203,13 +206,14 @@ export class ChatView {
     const el = h(
       "div",
       { class: "chat-msg", "data-who": m.who },
-      h("p", { class: "chat-text" }, m.who === "me" ? `› ${m.text}` : m.text),
+      m.text ? h("p", { class: "chat-text" }, m.who === "me" ? `› ${m.text}` : m.text) : null,
     );
     if (m.card)
       el.append(draftCard(m.card, { ...this.deps.card, changed: () => this.deps.store.touch() }));
     if (m.chips && !m.chips.done) el.append(this.chips(m));
     if (m.chart) el.append(this.chart(m.chart, m.tf ?? "M5", live));
-    if (m.report)
+    if (m.report?.code) el.append(codeCard(m.report.code, this.deps.code));
+    else if (m.report)
       el.append(
         reportCard(m.report, (b) =>
           this.deps.card.session.valueOf(b.symbol)
