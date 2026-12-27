@@ -51,4 +51,9 @@ test("broken code is fixed first, then accepted as a new file", async ({ page })
   await expect(page.getByRole("tab", { name: "ema-zones.glot" })).toBeVisible();
   await expect(page.locator(".monaco-editor .view-lines")).toContainText("EMA cross");
   await expect(drawer).toContainText(/no errors|không có lỗi/);
+  // One more press keeps it on the chart when another file is opened.
+  await drawer.locator("[data-action=ai-to-chart]").click();
+  await expect(drawer.locator("[data-action=ai-to-chart]")).toHaveCount(0);
+  await page.getByRole("tab", { name: "ema-cross.glot" }).click();
+  await expect(page.locator(`.study-row[data-path="${PATH}"]`)).toBeVisible();
 });

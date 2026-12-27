@@ -329,3 +329,16 @@
   margin: 0;
   font-family: var(--tg-font-mono);
 }
+
+/* Scripts of the project under "My scripts" (library/saved-view.ts) */
+.library-saved h3,
+.library-published h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.library-saved {
+  margin-bottom: 20px;
+}
+.library-sample[aria-current] {
+  border-color: var(--tg-text-accent);
+}

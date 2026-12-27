@@ -1,7 +1,9 @@
 // Vietnamese strings for the script library; spread into `vi`.
 import type { enLibrary } from "./en-library";
+import { viSaved } from "./vi-saved";
 
 export const viLibrary: Record<keyof typeof enLibrary, string> = {
+  ...viSaved,
   "library.button": "Thư viện",
   "library.hint": "Tìm và chia sẻ script Glot",
   "library.title": "Thư viện script",

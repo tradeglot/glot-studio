@@ -1,5 +1,8 @@
 // English strings for the script library; spread into `en`.
+import { enSaved } from "./en-saved";
+
 export const enLibrary = {
+  ...enSaved,
   "library.button": "Library",
   "library.hint": "Find and share Glot scripts",
   "library.title": "Script library",

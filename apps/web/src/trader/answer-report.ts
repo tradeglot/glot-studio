@@ -4,6 +4,7 @@
 // analysis and news links tagged "trusted source" and with their likely effect. Parsed and bounded here;
 // the view is `ui/assistant/report-card.ts`.
 import type { Timeframe } from "@glot-studio/data-feed";
+import type { Code } from "../library/saved";
 import { biBlock, chartExtras, type BiBlock, type ChartExtras } from "./answer-report-bi";
 
 export type ReportBlock =
@@ -47,6 +48,8 @@ export interface AnswerReport {
   title: string;
   subtitle: string;
   blocks: ReportBlock[];
+  /** A program the assistant wrote; `ok`: the hub checked that it compiles and runs. */
+  code?: Code & { ok: boolean };
 }
 
 const TFS = new Set(["M1", "M5", "M15", "M30", "H1", "H4", "D1"]);
@@ -150,16 +153,31 @@ function block(raw: unknown): ReportBlock | null {
 
 const LAYOUTS = new Set(["pair", "trend", "plan", "levels", "overview"]);
 
+/** Longest program a card carries: a longer one is not cut, it would not compile. */
+const MAX_CODE = 20_000;
+
+/** The program of a card, with a safe file name; null without one. */
+function codeOf(raw: unknown): AnswerReport["code"] | null {
+  const c = rec(raw);
+  if (typeof c.source !== "string" || !c.source.trim() || c.source.length > MAX_CODE) return null;
+  const name = /^[\w-]{1,60}\.glot$/.test(String(c.name)) ? String(c.name) : "strategy.glot";
+  return { name, source: c.source, ok: c.ok === true };
+}
+
 /** The report of a `{ kind: "report" }` card, or null. */
 export function reportOf(raw: unknown): AnswerReport | null {
   const r = rec(raw);
   if (r.kind !== "report") return null;
+  const title = { title: s(r.title), subtitle: s(r.subtitle, 300) };
+  // The text and link blocks of a program are for apps that cannot draw `code`.
+  const code = codeOf(r.code);
+  if (code) return { layout: "", ...title, blocks: [], code };
   const blocks = list(r.blocks, 12)
     .map(block)
     .filter((b): b is ReportBlock => b !== null);
   if (!blocks.length) return null;
   const layout = LAYOUTS.has(String(r.layout)) ? String(r.layout) : "";
-  return { layout, title: s(r.title), subtitle: s(r.subtitle, 300), blocks };
+  return { layout, ...title, blocks };
 }
 
 export type Prose =

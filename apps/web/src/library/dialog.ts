@@ -8,6 +8,7 @@ import { explore, getScript, mine, username, type ScriptCard, type ScriptPage } 
 import { scriptPage, type PageDeps } from "./page";
 import { button, kindName, loading, problem, visibilityBadge, type Shell } from "./parts";
 import { nameForm, publishForm } from "./publish";
+import { savedView } from "./saved-view";
 import { samplesView } from "./samples-view";
 
 const TABS = ["samples", "explore", "own", "shared"] as const;
@@ -140,22 +141,45 @@ export class LibraryDialog implements Shell {
       this.turn++;
       return this.show(this.exploreView());
     }
+    if (tab === "own") return this.showOwn();
     await this.load(async () => {
-      const list = (await mine())[tab];
+      const list = (await mine()).shared;
       const cards = h("ul", { class: "library-list" }, ...list.map((s) => this.card(s)));
+      return list.length ? cards : h("p", { class: "muted" }, t("library.none.shared"));
+    });
+  }
+
+  /** My scripts: the project's files at once, then what the person published. `at`: see `savedView`. */
+  async showOwn(at?: string): Promise<void> {
+    this.tab = "own";
+    this.markTab("own");
+    const turn = ++this.turn;
+    const slot = h("div", {}, loading());
+    const saved = savedView(this, this.deps, at);
+    this.show(
+      h(
+        "div",
+        {},
+        saved,
+        h("section", { class: "library-published" }, h("h3", {}, t("saved.published")), slot),
+      ),
+    );
+    saved.querySelector("[aria-current]")?.scrollIntoView({ block: "center" });
+    try {
+      const { own } = await mine();
+      if (turn !== this.turn) return;
+      const cards = h("ul", { class: "library-list" }, ...own.map((s) => this.card(s)));
       const publish = button(
         t("library.publish.title"),
         "library-publish-new",
         () => void this.openPublish(),
         "btn btn-primary",
       );
-      return h(
-        "div",
-        {},
-        list.length ? cards : h("p", { class: "muted" }, t(`library.none.${tab}`)),
-        tab === "own" ? publish : null,
-      );
-    });
+      const none = h("p", { class: "muted" }, t("library.none.own"));
+      slot.replaceChildren(own.length ? cards : none, publish);
+    } catch (e) {
+      if (turn === this.turn) slot.replaceChildren(problem(e, this));
+    }
   }
 
   private markTab(tab: Tab | null): void {

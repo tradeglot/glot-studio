@@ -22,6 +22,8 @@ export interface AiContext {
   setContent: (path: string, text: string) => void;
   /** Adds an accepted new file to the project and opens it. */
   createFile: (path: string, text: string) => Promise<unknown>;
+  /** Puts an accepted file on the chart to stay; null when it is there already. */
+  toChart: (path: string) => (() => Promise<void>) | null;
 }
 
 const SLASH: Record<string, MessageKey> = {
@@ -309,7 +311,21 @@ export class AiDrawer {
           first: `${errors[0]!.code} ${errors[0]!.message}`,
         })
       : t("ai.check.ok", { file: o.path });
-    this.say(errors.length ? "error" : "tool", msg);
+    const said = this.say(errors.length ? "error" : "tool", msg);
+    const toChart = errors.length ? null : this.ctx.toChart(o.path);
+    if (toChart) {
+      const add = h(
+        "button",
+        { type: "button", class: "btn btn-small", "data-action": "ai-to-chart" },
+        t("library.add"),
+      );
+      add.addEventListener("click", () => {
+        add.remove();
+        void toChart();
+      });
+      said.append(add);
+      add.scrollIntoView({ block: "nearest" });
+    }
     const described = errors.map((d) => `${d.code} ${d.message}`);
     this.agent?.note(
       `The user accepted ${o.created ? "the new file" : `${o.accepted} of ${o.total} hunks in`} ${o.path}. Compile check: ${
