@@ -178,6 +178,15 @@ function keyParts(
   return p;
 }
 
+/** Steps 1 and 2 of a key a bot may use, by venue: what to turn on, in the venue's own words. Others use the general ones. */
+const BOT_STEPS: Record<string, MessageKey> = {
+  okx: "acct.key.bot.okx",
+  bybit: "acct.key.bot.bybit",
+  kraken: "acct.key.bot.kraken",
+  mexc: "acct.key.bot.mexc",
+  htx: "acct.key.bot.htx",
+};
+
 function keyForm(entry: CatalogEntry, venue: IdVenue | undefined, deps: PanelDeps): HTMLElement[] {
   const ip = venue?.tradeIp ?? null;
   const vars = { name: entry.name, ip: ip ?? "" };
@@ -195,8 +204,14 @@ function keyForm(entry: CatalogEntry, venue: IdVenue | undefined, deps: PanelDep
       ? field("passphrase", "acct.key.passphrase", "password")
       : null;
   p.passphrase = phrase?.[1] ?? null;
+  const own = BOT_STEPS[entry.id];
   const steps = ip
-    ? [t("acct.key.bot1", vars), t("acct.key.bot2", vars), t("acct.key.step3"), t("acct.key.bot4")]
+    ? [
+        t(own ?? "acct.key.bot1", vars),
+        t(own ? "acct.key.botIp" : "acct.key.bot2", vars),
+        t("acct.key.step3"),
+        t("acct.key.bot4"),
+      ]
     : [1, 2, 3, 4].map((n) => t(word(`step${n}`), vars));
   const cancel = () => {
     clearKey(p);

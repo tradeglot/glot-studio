@@ -209,7 +209,13 @@ test("a venue where bots trade shows the address to allow and says a bot is sign
   await page.route("**/api/account/venues", (r) =>
     r.fulfill({
       json: {
-        venues: [{ id: "binance", name: "Binance", kind: "key", on: true, tradeIp: "203.0.113.7" }],
+        venues: ["binance", "mexc"].map((id) => ({
+          id,
+          name: id === "mexc" ? "MEXC" : "Binance",
+          kind: "key",
+          on: true,
+          tradeIp: "203.0.113.7",
+        })),
       },
     }),
   );
@@ -221,6 +227,10 @@ test("a venue where bots trade shows the address to allow and says a bot is sign
   const a3 = section(page).locator('.ac-level[data-level="A3"]');
   await expect(a3.locator("input")).toBeDisabled();
   await expect(a3.locator(".ac-level-note")).toHaveText("you sign it for each bot");
+  // Another venue: its own rights in step 1, the same address in step 2.
+  await section(page).locator('[data-venue="mexc"]').click();
+  await expect(steps.nth(0)).toContainText("Bots at MEXC trade Futures only.");
+  await expect(steps.nth(1)).toContainText("203.0.113.7");
 });
 
 test("add a key: warnings shown, Test works, Save clears the fields and never echoes the key", async ({

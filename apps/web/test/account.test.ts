@@ -88,7 +88,7 @@ describe("catalog", () => {
     expect(filterCatalog(CATALOG, "bin").map((e) => e.id)).toEqual(["binance"]);
     expect(
       filterCatalog(CATALOG, "san", (e) => (e.kind === "crypto" ? "Sàn crypto" : "")),
-    ).toHaveLength(5);
+    ).toHaveLength(7);
     expect(filterCatalog(CATALOG, "  ")).toHaveLength(CATALOG.length);
   });
 
