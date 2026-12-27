@@ -214,7 +214,12 @@ test("add a key: warnings shown, Test works, Save clears the fields and never ec
   await expect(section(page).locator(".ac-steps li").nth(3)).toContainText("Start with read only");
   await expect(section(page).locator("#ac-apiSecret")).toHaveAttribute("type", "password");
   await expect(section(page).locator('.ac-level[data-level="A0"] input')).toBeChecked();
-  await expect(section(page).locator('.ac-level[data-level="A2"] input')).toBeDisabled();
+  for (const level of ["A1", "A2", "A3"]) {
+    const row = section(page).locator(`.ac-level[data-level="${level}"]`);
+    await expect(row.locator("input")).toBeDisabled();
+    // The reason is the connection, not the person's country.
+    await expect(row.locator(".ac-level-note")).toHaveText("not for this connection yet");
+  }
   await expect(section(page).locator("#ac-share-key")).not.toBeChecked();
 
   await fillKey(page);

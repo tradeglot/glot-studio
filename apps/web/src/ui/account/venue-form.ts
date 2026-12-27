@@ -46,6 +46,7 @@ function heading(text: string): HTMLElement {
   );
 }
 
+/** Key venues are read only today, whatever the person's country allows, so only A0 can be picked. */
 function levels(): HTMLElement {
   const opt = (id: string, title: MessageKey, note: MessageKey, on: boolean) =>
     h(
@@ -62,6 +63,7 @@ function levels(): HTMLElement {
     opt("A0", "acct.key.a0", "acct.key.a0Note", true),
     opt("A1", "acct.key.a1", "acct.key.a1Note", false),
     opt("A2", "acct.key.a2", "acct.key.a2Note", false),
+    opt("A3", "acct.key.a3", "acct.key.a3Note", false),
   );
 }
 

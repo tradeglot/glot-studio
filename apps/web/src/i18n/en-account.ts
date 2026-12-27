@@ -123,7 +123,8 @@ export const enAccount = {
   "acct.key.title": "{name} · connect with an API key",
   "acct.key.step1":
     "In {name} create a read-only API key. Do not enable withdrawals or transfers; do not enable trading if you only want to view.",
-  "acct.key.step2": "Restrict the key to TradeGlot's IP addresses if {name} offers it.",
+  "acct.key.step2":
+    "Leave the IP restriction off: TradeGlot has no fixed IP address yet, so a restricted key would not work.",
   "acct.key.step3": "Paste the key and secret here and press Test.",
   "acct.key.step4": "Level: A0 view only. Start with read only.",
   "acct.key.refuse": "Keys that can withdraw or transfer funds are refused.",
@@ -142,9 +143,11 @@ export const enAccount = {
   "acct.key.a0": "A0 · view only",
   "acct.key.a0Note": "balances, orders",
   "acct.key.a1": "A1 · draft only",
-  "acct.key.a1Note": "not for venue accounts yet",
+  "acct.key.a1Note": "not for this connection yet",
   "acct.key.a2": "A2 · approve each order",
-  "acct.key.a2Note": "not available in your country",
+  "acct.key.a2Note": "not for this connection yet",
+  "acct.key.a3": "A3 · runs within limits",
+  "acct.key.a3Note": "not for this connection yet",
   "acct.key.shareBalance": "Share this account's balance with {partner}",
   "acct.key.shareNeedsLink": "Link {partner} first",
   "acct.result.works": "Works: reads balances, the key cannot withdraw ✓",
