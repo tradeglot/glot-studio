@@ -5,6 +5,7 @@
 import { applyHunks, lineDiff, type Hunk } from "../ai/diff";
 import type { ProposedEdit } from "../ai/tools";
 import { t } from "../i18n";
+import { explainCard } from "./ai-explain";
 import { h } from "./dom";
 
 export type DiffOutcome =
@@ -127,6 +128,9 @@ export function diffCard(
     buttons.push(acceptAll, rejectAll);
     card.append(h("div", { class: "ai-hunk-actions" }, acceptAll, rejectAll));
   }
+  // Just above the last buttons: new code is long, and the drawer shows its end.
+  if (edit.explained?.lines.length)
+    [...card.querySelectorAll(".ai-hunk-actions")].at(-1)?.before(explainCard(edit.explained));
   if (hunks.length === 0) status.textContent = t("ai.diff.empty");
   else card.append(h("p", { class: "ai-diff-phone" }, t("ai.diff.phoneNote")));
   card.append(status);

@@ -14,6 +14,7 @@ import {
   type RpcMessage,
   type RpcResponse,
 } from "./protocol";
+import type { ExplainResult } from "./explain";
 import type { Transport } from "./transport";
 import type {
   MonteCarloParams,
@@ -114,6 +115,11 @@ export class EngineClient {
 
   check(files: string[]): Promise<{ diagnostics: CheckDiagnostic[] }> {
     return this.request("compile/check", { files });
+  }
+
+  /** What one program does, in plain words; an engine without `compile/explain` refuses. */
+  explain(file: string, lang: string): Promise<ExplainResult> {
+    return this.request("compile/explain", { file, lang });
   }
 
   /** Registers a CSV file of the workspace as a dataset (G1 shape). */

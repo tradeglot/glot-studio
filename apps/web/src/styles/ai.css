@@ -239,6 +239,34 @@
   font-size: 12px;
   overflow-wrap: anywhere;
 }
+.ai-explain {
+  border-top: 1px solid var(--tg-border);
+  padding: 6px 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.ai-explain summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.ai-explain p {
+  margin: 4px 0;
+  font-size: 12px;
+}
+.ai-explain ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.ai-explain-lines > li {
+  margin-top: 6px;
+}
+.ai-explain-details {
+  color: var(--tg-muted);
+}
+.ai-explain code {
+  font-family: var(--tg-font-mono);
+  font-size: 12px;
+}
 .ai-hunk {
   border-top: 1px solid var(--tg-border);
   padding: 6px 0;

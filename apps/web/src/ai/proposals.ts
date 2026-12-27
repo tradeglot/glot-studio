@@ -1,6 +1,7 @@
 // Checks the assistant's changes before the user sees them: the compiler runs on a draft copy,
 // and code with errors goes back to the model instead of into a diff.
-import type { CheckDiagnostic, EngineClient } from "@glot-studio/engine-client";
+import type { CheckDiagnostic, EngineClient, ExplainResult } from "@glot-studio/engine-client";
+import { getLang } from "../i18n";
 import { normalize, nameTaken } from "../workspace/workspace";
 
 export interface ProposedEdit {
@@ -12,6 +13,8 @@ export interface ProposedEdit {
   created?: boolean;
   /** Compile errors left after the model's last try; the user is told before accepting. */
   errors?: string[];
+  /** What the whole new content does, in words the engine read from the code, not the model's. */
+  explained?: ExplainResult;
 }
 
 /** Times code with errors goes back to the model; after that the user sees it, marked. */
@@ -63,6 +66,7 @@ export class Proposals {
     }
     this.drafts.delete(path);
     this.returns.delete(path);
+    const explained = found && !errors.length ? await this.explain(path, text) : null;
     this.show({
       path,
       summary,
@@ -70,6 +74,7 @@ export class Proposals {
       after: text,
       ...(base === undefined ? { created: true } : {}),
       ...(errors.length ? { errors } : {}),
+      ...(explained ? { explained } : {}),
     });
     return {
       path,
@@ -95,12 +100,27 @@ export class Proposals {
 
   /** Diagnostics of `text`, checked beside the real file; null when the engine cannot tell. */
   async check(path: string, text: string): Promise<CheckDiagnostic[] | null> {
+    const found = await this.onCopy(path, text, (engine, copy) => engine.check([copy]));
+    return found && found.diagnostics.map((d) => ({ ...d, file: path }));
+  }
+
+  /** The code in plain words; null with an engine that has no `compile/explain`. */
+  private explain(path: string, text: string): Promise<ExplainResult | null> {
+    return this.onCopy(path, text, (engine, copy) => engine.explain(copy, getLang()));
+  }
+
+  /** `ask` about a copy of `text` beside the real file, removed again; null when it fails. */
+  private async onCopy<T>(
+    path: string,
+    text: string,
+    ask: (engine: EngineClient, copy: string) => Promise<T>,
+  ): Promise<T | null> {
     if (!this.engine) return null;
     const dir = path.slice(0, path.lastIndexOf("/") + 1);
     const copy = `${dir}.ai-draft.glot`;
     try {
       await this.engine.filesChanged([{ path: copy, content: text }]);
-      return (await this.engine.check([copy])).diagnostics.map((d) => ({ ...d, file: path }));
+      return await ask(this.engine, copy);
     } catch {
       return null;
     } finally {

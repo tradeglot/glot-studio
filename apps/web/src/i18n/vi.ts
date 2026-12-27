@@ -25,6 +25,7 @@ import { viProblems } from "./vi-problems";
 import { viLibrary } from "./vi-library";
 import { viProfiler } from "./vi-profiler";
 import { viEditor } from "./vi-editor";
+import { viAiExplain } from "./vi-ai-explain";
 import { viWait } from "./vi-wait";
 import { viMachines } from "./vi-machines";
 
@@ -55,6 +56,7 @@ export const vi: Record<MessageKey, string> = {
   ...viProfiler,
   ...viEditor,
   ...viWait,
+  ...viAiExplain,
   ...viMachines,
   "app.name": "Glot Studio",
   "app.status.beta": "Chạy giấy",
