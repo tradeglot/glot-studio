@@ -123,9 +123,16 @@ export const enAccount = {
   "acct.key.title": "{name} · connect with an API key",
   "acct.key.step1":
     "In {name} create a read-only API key. Do not enable withdrawals or transfers; do not enable trading if you only want to view.",
-  "acct.key.step2": "Restrict the key to TradeGlot's IP addresses if {name} offers it.",
+  "acct.key.step2":
+    "Leave the IP restriction off: TradeGlot has no fixed IP address yet, so a restricted key would not work.",
   "acct.key.step3": "Paste the key and secret here and press Test.",
   "acct.key.step4": "Level: A0 view only. Start with read only.",
+  "acct.key.bot1":
+    "At {name} create an API key. Never turn on withdrawals or transfers. Turn trading on (Spot, Futures) only if you want a bot to trade.",
+  "acct.key.bot2":
+    "Restrict the key to this IP address: {ip}. Without it {name} does not let the key trade. For Futures, open the Futures account before you make the key.",
+  "acct.key.bot4":
+    "The key alone trades nothing. A bot trades only after you sign that bot and its loss limits.",
   "acct.key.refuse": "Keys that can withdraw or transfer funds are refused.",
   "acct.key.apiKey": "API key",
   "acct.key.apiKeyPlaceholder": "paste the key",
@@ -142,14 +149,19 @@ export const enAccount = {
   "acct.key.a0": "A0 · view only",
   "acct.key.a0Note": "balances, orders",
   "acct.key.a1": "A1 · draft only",
-  "acct.key.a1Note": "not for venue accounts yet",
+  "acct.key.a1Note": "not for this connection yet",
   "acct.key.a2": "A2 · approve each order",
-  "acct.key.a2Note": "not available in your country",
+  "acct.key.a2Note": "not for this connection yet",
+  "acct.key.a3": "A3 · runs within limits",
+  "acct.key.a3Note": "not for this connection yet",
+  "acct.key.a3Bot": "you sign it for each bot",
   "acct.key.shareBalance": "Share this account's balance with {partner}",
   "acct.key.shareNeedsLink": "Link {partner} first",
   "acct.result.works": "Works: reads balances, the key cannot withdraw ✓",
   "acct.result.worksTrade":
     "Works, but this key can also trade. TradeGlot never trades with it; a read-only key is safer.",
+  "acct.result.worksBot":
+    "Works, and this key can trade. TradeGlot trades with it only for a bot you sign, inside its limits.",
   "acct.result.saved": "Saved. The key is encrypted in TradeGlot ID and is not shown again.",
   "acct.result.vault_off": "Saving keys is not switched on yet.",
   "acct.result.invalid_key": "That does not look like an API key and secret for this venue.",

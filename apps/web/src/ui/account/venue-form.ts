@@ -46,7 +46,8 @@ function heading(text: string): HTMLElement {
   );
 }
 
-function levels(): HTMLElement {
+/** A key itself only reads, whatever the person's country allows, so only A0 can be picked. A bot gets its own limits when it is signed (`bots`). */
+function levels(bots: boolean): HTMLElement {
   const opt = (id: string, title: MessageKey, note: MessageKey, on: boolean) =>
     h(
       "label",
@@ -62,6 +63,7 @@ function levels(): HTMLElement {
     opt("A0", "acct.key.a0", "acct.key.a0Note", true),
     opt("A1", "acct.key.a1", "acct.key.a1Note", false),
     opt("A2", "acct.key.a2", "acct.key.a2Note", false),
+    opt("A3", "acct.key.a3", bots ? "acct.key.a3Bot" : "acct.key.a3Note", false),
   );
 }
 
@@ -101,6 +103,8 @@ interface KeyParts {
   save: HTMLButtonElement;
   share: HTMLInputElement;
   linked: boolean;
+  /** A signed bot can trade with this venue's key. */
+  bots: boolean;
   show: (o: KeyOutcome) => void;
   deps: PanelDeps;
 }
@@ -137,12 +141,18 @@ async function runKey(p: KeyParts, mode: "test" | "save"): Promise<void> {
   p.deps.saved();
 }
 
-function keyParts(entry: CatalogEntry, deps: PanelDeps, result: HTMLElement): KeyParts {
+function keyParts(
+  entry: CatalogEntry,
+  deps: PanelDeps,
+  result: HTMLElement,
+  bots: boolean,
+): KeyParts {
   const linked = deps.data.partners.includes(partnerId());
   const p: KeyParts = {
     entry,
     deps,
     linked,
+    bots,
     apiKey: h("input"),
     apiSecret: h("input"),
     passphrase: null,
@@ -157,7 +167,8 @@ function keyParts(entry: CatalogEntry, deps: PanelDeps, result: HTMLElement): Ke
     }),
     show: (o) => {
       result.dataset.tone = o.tone;
-      result.textContent = t(`acct.result.${o.key}` as MessageKey, {
+      const key = o.key === "worksTrade" && p.bots ? "worksBot" : o.key;
+      result.textContent = t(`acct.result.${key}` as MessageKey, {
         perms: permissionWords(o.refused),
       });
     },
@@ -168,9 +179,10 @@ function keyParts(entry: CatalogEntry, deps: PanelDeps, result: HTMLElement): Ke
 }
 
 function keyForm(entry: CatalogEntry, venue: IdVenue | undefined, deps: PanelDeps): HTMLElement[] {
-  const vars = { name: entry.name };
+  const ip = venue?.tradeIp ?? null;
+  const vars = { name: entry.name, ip: ip ?? "" };
   const result = h("p", { class: "ac-result", role: "status", "aria-live": "polite" });
-  const p = keyParts(entry, deps, result);
+  const p = keyParts(entry, deps, result, ip !== null);
   // A venue that takes a token or a report number has its own words for the same two fields.
   const word = (k: string) =>
     (entry.words ? `acct.key.${entry.words}.${k}` : `acct.key.${k}`) as MessageKey;
@@ -183,7 +195,9 @@ function keyForm(entry: CatalogEntry, venue: IdVenue | undefined, deps: PanelDep
       ? field("passphrase", "acct.key.passphrase", "password")
       : null;
   p.passphrase = phrase?.[1] ?? null;
-  const steps = [1, 2, 3, 4].map((n) => t(word(`step${n}`), vars));
+  const steps = ip
+    ? [t("acct.key.bot1", vars), t("acct.key.bot2", vars), t("acct.key.step3"), t("acct.key.bot4")]
+    : [1, 2, 3, 4].map((n) => t(word(`step${n}`), vars));
   const cancel = () => {
     clearKey(p);
     deps.cancel();
@@ -199,7 +213,7 @@ function keyForm(entry: CatalogEntry, venue: IdVenue | undefined, deps: PanelDep
       venue?.connected ? h("p", { class: "pf-note muted" }, t("acct.key.connected", vars)) : null,
       h("div", { class: "ac-fields" }, keyBox, secretBox, phrase?.[0] ?? null),
       h("div", { class: "ac-test-row" }, p.test, result),
-      levels(),
+      levels(ip !== null),
       h(
         "div",
         { class: "ac-share-row" },

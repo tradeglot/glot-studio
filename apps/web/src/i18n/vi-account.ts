@@ -120,9 +120,16 @@ export const viAccount: Record<keyof typeof enAccount, string> = {
   "acct.key.title": "{name} · nối bằng khóa API",
   "acct.key.step1":
     "Trong {name} tạo khóa API chỉ đọc. Không bật Rút tiền hay Chuyển tiền; không bật Giao dịch nếu chỉ muốn xem.",
-  "acct.key.step2": "Giới hạn khóa theo địa chỉ IP của TradeGlot nếu {name} cho phép.",
+  "acct.key.step2":
+    "Đừng giới hạn IP cho khóa: TradeGlot chưa có địa chỉ IP cố định, khóa bị giới hạn sẽ không chạy.",
   "acct.key.step3": "Dán khóa và bí mật vào đây, bấm Kiểm tra.",
   "acct.key.step4": "Cấp: A0 chỉ xem. Nên bắt đầu bằng chỉ đọc.",
+  "acct.key.bot1":
+    "Trong {name} tạo khóa API. Không bao giờ bật Rút tiền hay Chuyển tiền. Chỉ bật Giao dịch (Spot, Futures) nếu muốn cho bot giao dịch.",
+  "acct.key.bot2":
+    "Giới hạn khóa cho đúng địa chỉ IP này: {ip}. Thiếu nó thì {name} không cho khóa giao dịch. Muốn dùng Futures, hãy mở tài khoản Futures trước rồi mới tạo khóa.",
+  "acct.key.bot4":
+    "Riêng khóa thì không giao dịch gì. Bot chỉ giao dịch sau khi bạn ký cho đúng bot đó cùng mức lỗ tối đa.",
   "acct.key.refuse": "Khóa có quyền rút hoặc chuyển tiền sẽ bị từ chối.",
   "acct.key.apiKey": "Khóa API",
   "acct.key.apiKeyPlaceholder": "dán khóa",
@@ -139,14 +146,19 @@ export const viAccount: Record<keyof typeof enAccount, string> = {
   "acct.key.a0": "A0 · chỉ xem",
   "acct.key.a0Note": "số dư, lệnh",
   "acct.key.a1": "A1 · soạn nháp",
-  "acct.key.a1Note": "chưa dùng cho tài khoản sàn",
+  "acct.key.a1Note": "chưa có cho kết nối này",
   "acct.key.a2": "A2 · duyệt từng lệnh",
-  "acct.key.a2Note": "chưa mở ở nước bạn",
+  "acct.key.a2Note": "chưa có cho kết nối này",
+  "acct.key.a3": "A3 · tự chạy trong hạn mức",
+  "acct.key.a3Note": "chưa có cho kết nối này",
+  "acct.key.a3Bot": "bạn ký riêng cho từng bot",
   "acct.key.shareBalance": "Chia sẻ số dư tài khoản này với {partner}",
   "acct.key.shareNeedsLink": "Hãy liên kết {partner} trước",
   "acct.result.works": "Chạy được: đọc số dư, khóa không có quyền rút ✓",
   "acct.result.worksTrade":
     "Chạy được, nhưng khóa này còn có quyền giao dịch. TradeGlot không bao giờ giao dịch bằng khóa này; khóa chỉ đọc an toàn hơn.",
+  "acct.result.worksBot":
+    "Chạy được, và khóa này giao dịch được. TradeGlot chỉ giao dịch bằng nó cho bot bạn đã ký, trong hạn mức đã ký.",
   "acct.result.saved": "Đã lưu. Khóa được mã hóa ở TradeGlot ID và không hiện lại.",
   "acct.result.vault_off": "Chưa bật lưu khóa.",
   "acct.result.invalid_key": "Đây không giống khóa API và bí mật của sàn này.",

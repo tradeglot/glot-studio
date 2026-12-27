@@ -28,11 +28,18 @@ const KEY = "a".repeat(64);
 
 describe("reading TradeGlot ID answers", () => {
   it("keeps well-formed venues and leaves out the rest", () => {
-    const row = { kind: "key", on: false, connected: false, level: "A0", passphrase: false };
+    const row = {
+      kind: "key",
+      on: false,
+      connected: false,
+      level: "A0",
+      passphrase: false,
+      tradeIp: null,
+    };
     const v = parseVenues({
       venues: [
         { id: "binance", name: "Binance", kind: "key", on: false, connected: true, level: "A0" },
-        { id: "okx", name: "OKX", kind: "key", on: true, passphrase: true },
+        { id: "okx", name: "OKX", kind: "key", on: true, passphrase: true, tradeIp: "203.0.113.7" },
         { id: "coinbase", name: "Coinbase", kind: "oauth", on: true, connected: false },
         { id: "x", name: "X", kind: "trade" },
         { name: "no id", kind: "key" },
@@ -41,7 +48,7 @@ describe("reading TradeGlot ID answers", () => {
     });
     expect(v).toEqual([
       { ...row, id: "binance", name: "Binance", connected: true },
-      { ...row, id: "okx", name: "OKX", on: true, passphrase: true },
+      { ...row, id: "okx", name: "OKX", on: true, passphrase: true, tradeIp: "203.0.113.7" },
       { ...row, id: "coinbase", name: "Coinbase", kind: "oauth", on: true },
     ]);
     expect(parseVenues(null)).toEqual([]);
