@@ -75,7 +75,7 @@ export const viAccount: Record<keyof typeof enAccount, string> = {
   "acct.kind.mt5": "Broker MT5 qua EA của bạn",
   "acct.kind.copy": "Copy giao dịch (đối tác)",
   "acct.how.partner": "MCP",
-  "acct.how.key": "Khóa API chỉ đọc",
+  "acct.how.key": "Khóa API",
   "acct.how.oauth": "Đăng nhập ở sàn",
   "acct.how.ea": "EA của bạn",
   "acct.how.link": "Liên kết ngoài",
@@ -113,7 +113,7 @@ export const viAccount: Record<keyof typeof enAccount, string> = {
   "acct.add.back": "Về danh sách kết nối",
   "acct.add.search": "Tìm sàn, broker, đối tác…",
   "acct.add.linked": "Đã nối",
-  "acct.add.pick": "Chọn một sàn hoặc đối tác bên trái.",
+  "acct.add.pick": "Chọn một sàn hoặc đối tác trong danh sách.",
   "acct.add.foot":
     "Khóa được mã hóa, TradeGlot và {partner} không đọc được. Rút kết nối ở đây bất cứ lúc nào.",
   "acct.add.none": "Không có sàn nào khớp.",

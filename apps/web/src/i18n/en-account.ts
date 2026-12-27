@@ -75,7 +75,7 @@ export const enAccount = {
   "acct.kind.mt5": "MT5 broker through your EA",
   "acct.kind.copy": "Copy trading (partner)",
   "acct.how.partner": "MCP",
-  "acct.how.key": "Read-only API key",
+  "acct.how.key": "API key",
   "acct.how.oauth": "Sign in with the venue",
   "acct.how.ea": "Your EA",
   "acct.how.link": "External link",
@@ -116,7 +116,7 @@ export const enAccount = {
   "acct.add.back": "Back to connections",
   "acct.add.search": "Search venues, brokers, partners…",
   "acct.add.linked": "Linked",
-  "acct.add.pick": "Pick a venue or partner on the left.",
+  "acct.add.pick": "Pick a venue or partner from the list.",
   "acct.add.foot":
     "Keys are encrypted; nobody at TradeGlot or {partner} can read them. Remove the connection here any time.",
   "acct.add.none": "No venue matches.",
