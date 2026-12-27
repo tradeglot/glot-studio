@@ -83,6 +83,8 @@ export interface IdVenue {
   level: string;
   /** The key form also asks for the passphrase the person set for the key (OKX). */
   passphrase: boolean;
+  /** The address a person allows for a key that a bot trades with; null while bots cannot trade there. */
+  tradeIp: string | null;
 }
 
 const str = (v: unknown): v is string => typeof v === "string" && v.length > 0;
@@ -104,6 +106,7 @@ export function parseVenues(body: unknown): IdVenue[] {
         connected: v.connected === true,
         level: str(v.level) ? v.level : "A0",
         passphrase: v.passphrase === true,
+        tradeIp: str(v.tradeIp) ? v.tradeIp : null,
       },
     ];
   });

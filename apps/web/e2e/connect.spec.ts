@@ -202,6 +202,27 @@ test("signed in: ID card, connections read only, no order buttons, remove needs 
   await expect.poll(() => mock.deletes).toEqual(["binance"]);
 });
 
+test("a venue where bots trade shows the address to allow and says a bot is signed on its own", async ({
+  page,
+}) => {
+  await signedIn(page);
+  await page.route("**/api/account/venues", (r) =>
+    r.fulfill({
+      json: {
+        venues: [{ id: "binance", name: "Binance", kind: "key", on: true, tradeIp: "203.0.113.7" }],
+      },
+    }),
+  );
+  await page.reload();
+  await openBinance(page);
+  const steps = section(page).locator(".ac-steps li");
+  await expect(steps.nth(1)).toContainText("Restrict the key to this IP address: 203.0.113.7.");
+  await expect(steps.nth(3)).toContainText("only after you sign that bot");
+  const a3 = section(page).locator('.ac-level[data-level="A3"]');
+  await expect(a3.locator("input")).toBeDisabled();
+  await expect(a3.locator(".ac-level-note")).toHaveText("you sign it for each bot");
+});
+
 test("add a key: warnings shown, Test works, Save clears the fields and never echoes the key", async ({
   page,
 }) => {
