@@ -1,8 +1,10 @@
 // English strings for the Account section (ui/account/*); spread into `en`.
 import { enMt5Login } from "./en-mt5-login";
+import { enPass } from "./en-pass";
 
 export const enAccount = {
   ...enMt5Login,
+  ...enPass,
   "acct.tab.account": "Account",
   "acct.tab.settings": "Settings",
   "acct.loading": "Loading…",
