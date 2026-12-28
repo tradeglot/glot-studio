@@ -16,6 +16,16 @@ export const timeOf = (at: number): string =>
 export const badge = (kind: string, text: string): HTMLElement =>
   h("span", { class: "auto-badge", "data-kind": kind }, text);
 
+/** Whose money: teal for paper and demo, gold for real. */
+export const moneyOf = (s: Pick<ServerSession, "money" | "accountNo">): HTMLElement => {
+  if (s.money === "paper") return paperBadge();
+  const no = s.accountNo ?? "";
+  return badge(
+    s.money === "real" ? "real" : "paper",
+    t(s.money === "real" ? "auto.on.real" : "auto.on.demo", { no }),
+  );
+};
+
 export const paperBadge = (): HTMLElement => badge("paper", t("trader.paper"));
 
 /** P/L with its sign and direction (blue up, orange down), or a dash. */

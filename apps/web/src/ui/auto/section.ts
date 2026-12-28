@@ -47,6 +47,12 @@ export interface AutoDeps extends Omit<ListDeps, "open"> {
   start: (body: Record<string, unknown>) => Promise<StartError | null>;
   /** The start card's bot; resolves to an error in words, or null. */
   startSimple: (values: FormValues) => Promise<string | null>;
+  /** Opens the change dialog of a bot. */
+  edit: (s: ServerSession) => void;
+  /** Deletes a stopped bot. */
+  remove: (s: ServerSession) => void;
+  /** MT5 demo accounts a new bot can trade, besides paper. */
+  demoAccounts: () => { id: string; label: string }[];
   /** Partner strategies for the session form (hub bridge), or why none can be offered. */
   partners: () => Promise<PartnerList>;
   pauseAll: () => void;
@@ -108,6 +114,7 @@ export class AutoSection {
       symbols: deps.symbols,
       start: deps.start,
       partners: deps.partners,
+      demoAccounts: deps.demoAccounts,
       cancel: () => this.add("card"),
     });
     this.slots.quick.append(this.quick.el);
@@ -237,11 +244,7 @@ export class AutoSection {
   private viewCard(d: AutoData): HTMLElement[] {
     const s = this.viewing ? d.sessions.find((x) => x.id === this.viewing) : undefined;
     return s
-      ? [
-          sessionView(s, d.journals.get(s.id) ?? [], d.mandates, this.deps.act, () =>
-            this.open(null),
-          ),
-        ]
+      ? [sessionView(s, d.journals.get(s.id) ?? [], d.mandates, this.deps, () => this.open(null))]
       : [];
   }
 

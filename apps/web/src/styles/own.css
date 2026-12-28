@@ -1,0 +1,256 @@
+/* The person's own account in use (ui/own/*): it takes the place of the paper ticket, order panel and
+   portfolio. Demo money is teal and real money gold, as everywhere; gains blue, losses orange. */
+.trader-ticket[data-own] > :not(.own-ticket, .ticket-head:has(.ticket-close)),
+.trader-ticket[data-own] > .ticket-head > :not(.ticket-close),
+.positions-panel[data-own] > :not(.own-positions, .positions-handle),
+.pf-section[data-own] > :not(.pf-head, .own-portfolio),
+.pf-section[data-own] .pf-tabs,
+.pf-section[data-own] .pf-sync,
+.own-ticket[hidden],
+.own-positions[hidden],
+.own-portfolio[hidden],
+.own-ticket [hidden] {
+  display: none;
+}
+.own-ticket,
+.own-ticket-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+/* The head left there is only the close button of the sheet. */
+@media (min-width: 1024px) {
+  .trader-ticket[data-own] > .ticket-head {
+    display: none;
+  }
+}
+.own-badge {
+  padding: 1px 8px;
+  border: 1px solid var(--tg-paper);
+  border-radius: var(--tg-radius-small);
+  color: var(--tg-mode-paper-text);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.own-badge[data-money="real"] {
+  border-color: var(--tg-mode-real-border);
+  color: var(--tg-mode-real-text);
+}
+.own-account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--tg-paper);
+  border-radius: var(--tg-radius-small);
+  overflow-wrap: anywhere;
+}
+.own-account[data-money="real"] {
+  border-color: var(--tg-mode-real-border);
+}
+.own-ticket-price,
+.own-ticket-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.own-ticket-note:empty,
+.own-ticket .ac-result:empty {
+  display: none;
+}
+.own-ticket-risk {
+  align-self: end;
+  min-height: 36px;
+}
+.own-ticket-go {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+a.own-go {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  text-align: center;
+  font-weight: 600;
+}
+.own-positions {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.own-positions td.act,
+.own-portfolio td.act {
+  text-align: right;
+  white-space: nowrap;
+}
+td.act > .own-row-hold,
+td.act > .row-action {
+  display: inline-block;
+  vertical-align: middle;
+}
+td.act > * + * {
+  margin-left: 4px;
+}
+.own-row-hold,
+.own-portfolio .own-row-hold {
+  width: auto;
+  min-height: 26px;
+  padding: 2px 10px;
+  border: 1px solid var(--tg-border);
+  background: var(--tg-surface2);
+  color: var(--tg-text);
+  white-space: nowrap;
+}
+.own-pf-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.own-pf-head h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.own-levels {
+  max-width: 360px;
+}
+.own-levels form {
+  display: grid;
+  gap: 12px;
+}
+
+/* Two choices side by side. */
+.seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 2px;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+}
+.seg-option {
+  min-height: 28px;
+  border: 0;
+  border-radius: var(--tg-radius-small);
+  background: transparent;
+  color: var(--tg-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.seg-option[aria-pressed="true"] {
+  background: var(--tg-surface2);
+  color: var(--tg-text);
+  font-weight: 600;
+}
+.ticket-free {
+  color: var(--tg-market-down-text);
+}
+.ticket-free[hidden] {
+  display: none;
+}
+
+/* Account menu: the account in use and the two groups. */
+.account-chip[data-mode="real"] {
+  border-color: var(--tg-mode-real-border);
+  color: var(--tg-mode-real-text);
+}
+.account-chip[data-mode="real"] .account-chip-dot {
+  background: var(--tg-mode-real-border);
+}
+.chip-group {
+  padding: 8px 10px 2px;
+  color: var(--tg-mode-paper-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+.chip-group[data-money="real"],
+.chip-own-real .chip-row-main {
+  color: var(--tg-mode-real-text);
+}
+.chip-own-demo .chip-row-main {
+  color: var(--tg-mode-paper-text);
+}
+.chip-own .chip-row-main {
+  font-weight: 600;
+}
+.account-menu-pop .chip-row[aria-checked="true"] {
+  background: var(--tg-surface2);
+}
+
+/* The three money rule meters of the portfolio. */
+.pf-meter {
+  display: grid;
+  grid-template-columns: minmax(110px, 150px) minmax(60px, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+.pf-meter-track {
+  height: 6px;
+  border-radius: var(--tg-radius-small);
+  background: var(--tg-surface2);
+  overflow: hidden;
+}
+.pf-meter-bar {
+  display: block;
+  height: 100%;
+  background: var(--tg-text-accent);
+}
+.pf-meter[data-level="near"] .pf-meter-bar,
+.pf-meter[data-level="full"] .pf-meter-bar {
+  background: var(--tg-market-down-text);
+}
+.pf-meter[data-level="full"] .pf-meter-text {
+  color: var(--tg-market-down-text);
+  font-weight: 600;
+}
+/* Sell and Buy over the order buttons, so the tools stay narrow and a click on the symbol opens it. */
+.watch-row {
+  min-height: 49px;
+}
+.watch-tools {
+  display: grid;
+  grid-template-columns: repeat(6, 14px);
+  align-content: center;
+}
+.watch-tools > * {
+  grid-column: span 2;
+}
+.watch-tools .watch-sell,
+.watch-tools .watch-buy {
+  grid-column: span 3;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+.watch-tools .watch-sell {
+  color: var(--tg-market-down-text);
+}
+.watch-tools .watch-buy {
+  color: var(--tg-market-up-text);
+}
+
+/* Every account in one narrow card: tighter cells, so Use stays in sight. */
+.pf-accounts th,
+.pf-accounts td {
+  padding-inline: 4px;
+}
+.pf-accounts td:first-child {
+  white-space: normal;
+}
+.auto-edit .alerts-field {
+  align-content: start;
+  align-items: stretch;
+}
+.auto-edit .alerts-input {
+  height: 36px;
+}
+.auto-renew.auto-real-on {
+  border-color: var(--tg-mode-real-border);
+}

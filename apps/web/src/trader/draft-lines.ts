@@ -10,11 +10,15 @@ import type { PaperSession } from "./paper-session";
 
 const FIELD = { "draft:price": "price", "draft:sl": "sl", "draft:tp": "tp" } as const;
 
-export function draftLines(ticket: Ticket, session: PaperSession): ExtraLines {
+export function draftLines(
+  ticket: Ticket,
+  session: PaperSession,
+  paper: () => boolean = () => true,
+): ExtraLines {
   return {
     lines: (): PriceLine[] => {
       const d = ticket.drafting;
-      if (!d) return [];
+      if (!d || !paper()) return [];
       const scale = session.scale(d.symbol);
       const out: PriceLine[] = [];
       const add = (id: keyof typeof FIELD, kind: PriceLine["kind"], price?: number) => {

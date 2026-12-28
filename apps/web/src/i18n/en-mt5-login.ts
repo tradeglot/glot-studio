@@ -54,6 +54,19 @@ export const enMt5Login = {
   "acct.mt5login.refused.10019": "Not enough demo money for this size.",
   "acct.mt5login.refused.10021": "The server has no price now. The market may be closed.",
   "acct.mt5login.refused.other": "The server refused the order (code {code}).",
+  "acct.mt5login.refused.10015": "The server refused the price of the order.",
+  "acct.mt5login.err.mt5_no_order": "This waiting order is gone: it was filled or cancelled.",
+  "acct.mt5login.err.mt5_order_kind": "This kind of order can only be changed in MT5.",
+  "acct.mt5login.err.mt5_price":
+    "The price does not fit this kind of order. Limit: better than the price now. Stop: past it.",
+  "acct.mt5login.err.mt5_not_real": "This is not a real account.",
+  "acct.mt5login.err.mt5_type_changed":
+    "The broker changed this account's type. Remove it and add it again.",
+  "acct.mt5login.err.mt5_real_off": "Real MT5 accounts are not switched on for this server.",
+  "acct.mt5login.err.mt5_sign":
+    "An order on a real account is signed on the TradeGlot page. Nothing was sent.",
+  "acct.mt5login.err.mt5_history_busy":
+    "The MT5 server is not giving the history now. Try again in 10 minutes.",
   "acct.mt5login.err.mt5_wrong_password": "The number or password is not right.",
   "acct.mt5login.err.mt5_not_demo": "This is not a demo account. Only demo accounts work for now.",
   "acct.mt5login.err.mt5_off": "MT5 sign-in is switched off for now.",

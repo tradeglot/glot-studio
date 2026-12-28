@@ -85,12 +85,14 @@ export function mountChartLines(
   session: PaperSession,
   roles: RoleSource,
   extras: readonly ExtraLines[] = [],
+  /** False while one of the person's own accounts is in use: paper orders are then not drawn. */
+  paper: () => boolean = () => true,
 ): void {
   const render = () => {
     const symbol = session.ticketSymbol;
     if (roles.role() !== "trader" || !symbol) return chart.priceLines.set([]);
     const st = session.account.state();
-    const own = orderLines(st.positions, st.pending, symbol, session.scale(symbol));
+    const own = paper() ? orderLines(st.positions, st.pending, symbol, session.scale(symbol)) : [];
     chart.priceLines.set([...own, ...extras.flatMap((e) => e.lines())]);
   };
   for (const e of extras) e.subscribe(render);

@@ -25,7 +25,7 @@ const position = {
 
 describe("MT5 demo accounts by password", () => {
   it("reads as off when the service does not answer; an unknown kind never trades", () => {
-    expect(parseMt5Login(null)).toEqual({ on: false, servers: [], accounts: [] });
+    expect(parseMt5Login(null)).toEqual({ on: false, servers: [], real: [], accounts: [] });
     const l = parseMt5Login({
       on: true,
       servers: ["MetaQuotes-Demo", 3],

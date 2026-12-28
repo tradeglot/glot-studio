@@ -1,4 +1,5 @@
-// One MT5 demo account: balance, open positions, and, with a trade password, demo orders placed by hand.
+// One MT5 account: balance, open positions, and, on a demo account with a trade password, orders placed by
+// hand. A real account only shows here: its orders are signed from the ticket on the trading desk.
 // Every order, close and change needs its own press and carries a reference made for that press, so it is
 // sent once. While an answer is missing, the person is told to look at the positions, never to try again.
 import { AccountError, accountApi } from "../../account/api";
@@ -52,9 +53,12 @@ class Mt5Desk {
   private drawn = "";
   private timer = 0;
   private reads = 0;
+  /** Orders can be placed in this dialog: demo money and a trade password. */
+  private readonly trade: boolean;
 
   constructor(private readonly a: Mt5Account) {
-    const trade = a.kind === "trade";
+    const real = a.money === "real";
+    this.trade = a.kind === "trade" && !real;
     this.dialog = h(
       "dialog",
       { class: "dialog ac-mt5-dialog ac-mt5-desk", "aria-labelledby": "ac-mt5-desk-title" },
@@ -62,10 +66,24 @@ class Mt5Desk {
         "div",
         { class: "ac-pass-head" },
         h("h2", { id: "ac-mt5-desk-title" }, t("acct.mt5login.title", { no: a.no })),
-        h("span", { class: "ac-badge ac-demo", "data-state": "paper" }, t("acct.mt5login.demo")),
+        h(
+          "span",
+          { class: "ac-badge ac-demo", "data-state": real ? "real" : "paper" },
+          t(`own.badge.${a.money}`),
+        ),
       ),
-      h("p", { class: "muted" }, t("acct.mt5login.live", { server: a.server })),
-      trade ? this.ticket() : h("p", { class: "pf-note muted" }, t("acct.mt5login.viewOnly")),
+      h(
+        "p",
+        { class: "muted" },
+        t(real ? "own.mt5real.live" : "acct.mt5login.live", { server: a.server }),
+      ),
+      this.trade
+        ? this.ticket()
+        : h(
+            "p",
+            { class: "pf-note muted" },
+            t(a.kind === "trade" ? "own.mt5real.desk" : "acct.mt5login.viewOnly"),
+          ),
       this.result,
       this.levels,
       this.body,
@@ -228,7 +246,7 @@ class Mt5Desk {
       num(formatPrice(p.stop)),
       num(formatPrice(p.target)),
       h("td", { class: "num", "data-dir": dirOf(profit) }, fmtMoney(profit, true)),
-      this.a.kind === "trade" ? h("td", {}, this.actions(p)) : null,
+      this.trade ? h("td", {}, this.actions(p)) : null,
     );
   }
 
@@ -236,7 +254,7 @@ class Mt5Desk {
     if (!l.positions.length) return h("p", { class: "pf-note muted" }, t("acct.mt5.none"));
     const cols = ["symbol", "side", "lots", "open", "price", "stop", "target", "profit"] as const;
     const heads = cols.map((c) => t(`acct.mt5.col.${c}`));
-    if (this.a.kind === "trade") heads.push(t("acct.mt5login.col.action"));
+    if (this.trade) heads.push(t("acct.mt5login.col.action"));
     return h(
       "div",
       { class: "ac-mt5-scroll", tabindex: "0", role: "region", "aria-label": t("acct.mt5.open") },

@@ -18,6 +18,8 @@ import { paperSymbolOf } from "./paper-math";
 
 /** Which live market prices each paper symbol (`BTCUSDT` → `live:binance:BTCUSDT`). */
 export const SOURCES_KEY = "glot.paper.sources";
+/** "1" when the person's own paper orders are free of the money rules, on this device. */
+export const FREE_KEY = "glot.hand.free";
 
 function browserStorage(): StorageLike | null {
   try {
@@ -70,6 +72,7 @@ export class PaperSession {
   constructor(private readonly storage: StorageLike | null = browserStorage()) {
     const state = storage ? loadPaper(storage) : undefined;
     this.account = new PaperAccount({ clock: () => Date.now(), state });
+    this.account.setFree(this.readFree());
     this.sources = new Map(this.readSources());
     this.account.subscribe(() => {
       this.save();
@@ -183,6 +186,24 @@ export class PaperSession {
   applyRules(rules: Partial<Rules>): void {
     this.rulesFrom = "account";
     this.account.setRules(rules);
+  }
+
+  /** Own orders free of the money rules, or by them again; kept on this device. Bots keep the rules. */
+  setFree(free: boolean): void {
+    try {
+      this.storage?.setItem(FREE_KEY, free ? "1" : "0");
+    } catch {
+      // not remembered this time
+    }
+    this.account.setFree(free);
+  }
+
+  private readFree(): boolean {
+    try {
+      return this.storage?.getItem(FREE_KEY) === "1";
+    } catch {
+      return false;
+    }
   }
 
   private held(symbol: string): boolean {

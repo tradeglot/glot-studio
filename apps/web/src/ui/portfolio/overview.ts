@@ -6,6 +6,8 @@ import type { EquityDay } from "@glot-studio/paper";
 import { formatDecimal } from "../../backtest/format";
 import { t } from "../../i18n";
 import { fmtMoney } from "../../trader/paper-math";
+import type { ActiveAccount } from "../../trader/active-account";
+import { titleOf } from "../../trader/own-accounts";
 import type { PaperSession } from "../../trader/paper-session";
 import {
   DECIDERS,
@@ -16,9 +18,11 @@ import {
   periodChange,
 } from "../../trader/stats";
 import { h } from "../dom";
+import { moneyBadge } from "../own/parts";
 import { openTable } from "../positions/tables";
 import { PnlCalendar } from "./calendar";
 import { curveSvg } from "./curve";
+import { RiskMeters } from "./meters";
 import { card, dirOf, signedPct, tableContext, tile } from "./parts";
 
 const SPANS = [7, 30, 90] as const;
@@ -43,15 +47,19 @@ export class OverviewView {
   private readonly spanButtons: HTMLButtonElement[];
   private readonly deciders = card("pf-deciders", t("portfolio.deciders.title"));
   private readonly accounts = card("pf-accounts", t("portfolio.accounts.title"));
+  private readonly meters: RiskMeters;
   private readonly open = card("pf-open", t("portfolio.open.title"));
   private readonly calendar: PnlCalendar;
 
   constructor(
     private readonly session: PaperSession,
     private readonly pick: (symbol: string) => void,
+    private readonly own: { store: ActiveAccount; use: (key: string) => void },
     private readonly now: () => number = () => Date.now(),
   ) {
     this.calendar = new PnlCalendar(() => this.session.account.state().history, this.now);
+    this.meters = new RiskMeters(session.account);
+    own.store.subscribe(() => this.renderAccounts(this.session.account.equity()));
     this.spanButtons = SPANS.map((n) =>
       h(
         "button",
@@ -79,6 +87,7 @@ export class OverviewView {
       "div",
       { class: "pf-overview" },
       h("div", { class: "pf-tiles" }, ...Object.values(this.tiles).map((x) => x.el)),
+      this.meters.el,
       h(
         "div",
         { class: "pf-overview-main" },
@@ -103,6 +112,7 @@ export class OverviewView {
     const equity = account.equity();
     const days = account.equityDays();
     this.renderTiles(equity, days, now);
+    this.meters.render();
     const points = equityCurve(days, equity, now, this.span);
     this.curve.head.querySelector(".pf-card-title")!.textContent = t("portfolio.curve.title", {
       n: this.span,
@@ -176,7 +186,7 @@ export class OverviewView {
   }
 
   private renderAccounts(equity: number): void {
-    const row = (name: string, badge: HTMLElement, eq: string, level: string) =>
+    const row = (name: string, badge: HTMLElement, eq: string, level: string | HTMLElement) =>
       h(
         "tr",
         {},
@@ -186,11 +196,32 @@ export class OverviewView {
         h("td", { class: "num" }, level),
       );
     const paper = h("span", { class: "pf-type", "data-type": "paper" }, t("trader.paper"));
+    const mine = this.own.store.accounts;
+    const use = (key: string, name: string) =>
+      h(
+        "button",
+        {
+          type: "button",
+          class: "btn btn-ghost row-action pf-use",
+          "aria-label": t("own.useFor", { name }),
+          onclick: () => this.own.use(key),
+        },
+        t("own.useIt"),
+      );
+    const listed = new Set(mine.map((a) => a.name));
     const real = () =>
       h("span", { class: "pf-type", "data-type": "real" }, t("portfolio.accounts.realRead"));
     const rows = [
       row(t("trader.chip.paperRow"), paper, formatDecimal(equity.toFixed(2), 2), "A1"),
-      ...this.venues.map((v) => row(v.name, real(), "–", "A0")),
+      ...mine.map((a) =>
+        row(
+          titleOf(a),
+          moneyBadge(a.money),
+          a.equity === null ? "–" : fmtMoney(Number(a.equity)),
+          use(a.key, titleOf(a)),
+        ),
+      ),
+      ...this.venues.filter((v) => !listed.has(v.name)).map((v) => row(v.name, real(), "–", "A0")),
     ];
     const cols = ["account", "type", "equity", "level"] as const;
     this.accounts.body.replaceChildren(
@@ -208,7 +239,7 @@ export class OverviewView {
         ),
         h("tbody", {}, ...rows),
       ),
-      this.venues.length
+      this.venues.length || mine.length
         ? h("p", { class: "pf-note muted" }, t("portfolio.accounts.notAdded"))
         : "",
     );

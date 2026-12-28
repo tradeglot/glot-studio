@@ -1,0 +1,188 @@
+/* Ideas tab of the Markets section (ui/ideas/*): the trend table, then one card per open idea. */
+.ideas-view {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 16px 20px;
+  background: var(--tg-surface);
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-card);
+}
+.ideas-view p {
+  margin: 0;
+  max-width: 90ch;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.idea-status:empty,
+.idea-undo:empty {
+  display: none;
+}
+.idea-trends {
+  overflow-x: auto;
+  flex: none;
+}
+.idea-trends table {
+  width: 100%;
+  max-width: 720px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.idea-trends caption {
+  padding-bottom: 6px;
+  text-align: left;
+  color: var(--tg-muted);
+  font-size: 12px;
+}
+.idea-trends th,
+.idea-trends td {
+  padding: 2px 10px;
+  border-bottom: 1px solid var(--tg-border);
+  text-align: left;
+  font-weight: 600;
+}
+.idea-trends thead th {
+  color: var(--tg-muted);
+  font-size: 12px;
+}
+.idea-trends .num {
+  text-align: right;
+}
+.idea-trends .mid {
+  text-align: center;
+}
+.idea-trend {
+  min-width: 36px;
+  min-height: 28px;
+  border: 0;
+  border-radius: var(--tg-radius-small);
+  background: transparent;
+  color: var(--tg-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.idea-trend:hover {
+  background: var(--tg-surface2);
+}
+.idea-trend[data-dir="up"],
+.idea-levels [data-dir="up"],
+.idea-card[data-side="BUY"] .idea-side {
+  color: var(--tg-market-up-text);
+}
+.idea-trend[data-dir="down"],
+.idea-levels [data-dir="down"],
+.idea-card[data-side="SELL"] .idea-side {
+  color: var(--tg-market-down-text);
+}
+.idea-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.idea-bar h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.idea-notice {
+  position: relative;
+  font-size: 12px;
+}
+.idea-notice summary,
+.idea-how summary {
+  cursor: pointer;
+  color: var(--tg-text-accent);
+  font-size: 13px;
+}
+.idea-notice-box {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  width: 240px;
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  background: var(--tg-surface);
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-card);
+}
+.idea-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+  gap: 12px;
+}
+.idea-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-card);
+}
+.idea-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 13px;
+}
+.idea-side {
+  font-weight: 700;
+}
+.idea-when {
+  padding: 1px 8px;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-small);
+  font-size: 12px;
+}
+.idea-when[data-chase="false"] {
+  border-color: var(--tg-text-accent);
+  color: var(--tg-text-accent);
+}
+.idea-tf,
+.idea-head > .num:last-child {
+  color: var(--tg-muted);
+}
+.idea-score {
+  margin-left: auto;
+}
+.idea-levels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0;
+}
+.idea-levels dt {
+  color: var(--tg-muted);
+  font-size: 12px;
+}
+.idea-levels dd {
+  margin: 0;
+  font-size: 14px;
+}
+.idea-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.idea-fill[data-side="BUY"] {
+  border-color: var(--tg-market-up-text);
+  color: var(--tg-market-up-text);
+}
+.idea-fill[data-side="SELL"] {
+  border-color: var(--tg-market-down-text);
+  color: var(--tg-market-down-text);
+}
+.idea-how {
+  display: grid;
+  gap: 6px;
+}
+.idea-how p {
+  padding-top: 6px;
+}

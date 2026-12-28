@@ -16,6 +16,7 @@ import { viApprove } from "./vi-approve";
 import { viPartner } from "./vi-partner";
 import { viWatch } from "./vi-watch";
 import { viAppBack } from "./vi-app-back";
+import { viOwn } from "./vi-own";
 import { viDesktop } from "./vi-desktop";
 import { viPass } from "./vi-pass";
 import { viCalendar } from "./vi-calendar";
@@ -47,6 +48,7 @@ export const vi: Record<MessageKey, string> = {
   ...viWatch,
   ...viAppBack,
   ...viDesktop,
+  ...viOwn,
   ...viPass,
   ...viCalendar,
   ...viConvert,

@@ -63,7 +63,8 @@ const quiet = async <T>(p: Promise<T>): Promise<T | null> => {
   }
 };
 
-async function countryLevels(country: string | null, origin: string): Promise<unknown> {
+/** What is switched on in a country (`GET /countries/:CC`), or null when not known. */
+export async function countryLevels(country: string | null, origin: string): Promise<unknown> {
   if (!country) return null;
   try {
     const r = await fetch(new URL(`/countries/${country}`, origin));

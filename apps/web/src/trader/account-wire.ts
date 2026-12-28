@@ -6,9 +6,14 @@ import { provideSection } from "../ui/trader-sections";
 import type { TraderRail } from "../ui/trader-rail";
 import { mountAccountSection, type AccountSection } from "../ui/account/section";
 import { loadAccountData } from "./account-data";
+import type { OwnWiring } from "./own-wire";
 import type { PaperSession } from "./paper-session";
 
-export function wireAccount(deps: { rail: TraderRail; session: PaperSession }): void {
+export function wireAccount(deps: {
+  rail: TraderRail;
+  session: PaperSession;
+  own: OwnWiring;
+}): void {
   let section: AccountSection | null = null;
   let loading = false;
   const reload = () => {
@@ -19,7 +24,15 @@ export function wireAccount(deps: { rail: TraderRail; session: PaperSession }): 
       .finally(() => (loading = false));
   };
   provideSection("account", (host) => {
-    section = mountAccountSection(host, { session: deps.session, reload });
+    section = mountAccountSection(host, {
+      session: deps.session,
+      // An account added or removed here changes the picker too.
+      reload: () => {
+        void deps.own.reload();
+        reload();
+      },
+      use: (key) => void deps.own.use(key),
+    });
     reload();
   });
   window.addEventListener("focus", () => deps.rail.current === "account" && reload());

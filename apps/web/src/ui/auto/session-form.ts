@@ -4,9 +4,16 @@
 // timeframe, asks first (A2) or runs by itself for some days (A3), and every number, prefilled from
 // the start card. A stop is always set. Holding the button gives the limits with the start; TradeGlot
 // ID keeps them within the money rules. Refused while TradeGlot's stop-all switch is on. The
-// engine's first compile error is shown under the program. Paper only.
+// engine's first compile error is shown under the program. The paper account, or an MT5 demo account of
+// the person; a bot on a real account is signed elsewhere.
 import { t, type MessageKey } from "../../i18n";
-import { TIMEFRAMES, sessionBody, type FormValues, type Level } from "../../trader/auto-sessions";
+import {
+  MT5_TIMEFRAMES,
+  TIMEFRAMES,
+  sessionBody,
+  type FormValues,
+  type Level,
+} from "../../trader/auto-sessions";
 import { DURATIONS } from "../../trader/mandates";
 import { allowedTimeframes, keepTimeframe } from "../../trader/partner-strategies";
 import { h } from "../dom";
@@ -23,6 +30,8 @@ export interface StartError {
 
 export interface FormDeps {
   symbols: () => string[];
+  /** MT5 demo accounts of the person that can trade. */
+  demoAccounts: () => { id: string; label: string }[];
   /** Starts the session; resolves to an error in words (and a compile detail), or null. */
   start: (body: Record<string, unknown>) => Promise<StartError | null>;
   /** The partner strategies, or why none can be offered. */
@@ -71,6 +80,7 @@ export class SessionForm {
   readonly el: HTMLElement;
   private readonly form = h("form", { class: "auto-form", "aria-label": t("auto.form.title") });
   private readonly f = {
+    account: h("select", { class: "alerts-input", name: "account", id: "auto-account" }),
     name: input("name", { maxlength: 60 }),
     symbol: input("symbol", { list: "auto-symbols", value: "XAUUSD" }),
     timeframe: h("select", { class: "alerts-input", name: "timeframe", id: "auto-timeframe" }),
@@ -98,6 +108,7 @@ export class SessionForm {
   private readonly rule = h("div", { class: "auto-grid" });
   private readonly program = h("div", {});
   private readonly daysField = field("days", "auto.form.days", this.f.days);
+  private readonly accountField = field("account", "auto.form.account", this.f.account);
   private readonly problem = h("p", { class: "alerts-problem", role: "alert" });
   private readonly detail = h("pre", { class: "auto-compile", hidden: true });
   private readonly submit = new HoldButton({
@@ -105,6 +116,7 @@ export class SessionForm {
     className: "auto-start",
     onFire: () => void this.send(),
   });
+  private readonly where = h("p", { class: "pf-note muted" });
   private busy = false;
   private blocked = false;
   private readonly picker: PartnerPicker;
@@ -133,6 +145,7 @@ export class SessionForm {
       this.rule,
       this.program,
       this.picker.el,
+      this.accountField,
       h(
         "div",
         { class: "auto-grid" },
@@ -162,7 +175,7 @@ export class SessionForm {
         field("maxPositions", "auto.form.maxOpen", this.f.maxPositions),
         field("name", "auto.form.name", this.f.name),
       ),
-      h("p", { class: "pf-note muted" }, t("auto.form.where")),
+      this.where,
       this.problem,
       h(
         "div",
@@ -249,6 +262,19 @@ export class SessionForm {
     this.f.timeframe.value = keep;
   }
 
+  /** Paper first, then the MT5 demo accounts; hidden while there is only paper. */
+  private accounts(): void {
+    const list = [{ id: "", label: t("auto.form.paper") }, ...this.deps.demoAccounts()];
+    const { account } = this.f;
+    this.accountField.hidden = list.length < 2;
+    const key = list.map((a) => a.id + a.label).join("|");
+    if (account.dataset.list === key) return;
+    account.dataset.list = key;
+    const keep = account.value;
+    account.replaceChildren(...list.map((a) => h("option", { value: a.id }, a.label)));
+    account.value = list.some((a) => a.id === keep) ? keep : "";
+  }
+
   paint(): void {
     const list = this.form.querySelector("datalist")!;
     if (!list.children.length)
@@ -260,7 +286,11 @@ export class SessionForm {
     this.picker.el.hidden = !partner;
     if (partner) this.picker.show();
     const chosen = partner ? this.picker.selected() : null;
-    this.timeframes(chosen ? allowedTimeframes(chosen) : [...TIMEFRAMES]);
+    this.accounts();
+    const frames: string[] = chosen ? allowedTimeframes(chosen) : [...TIMEFRAMES];
+    const onMt5 = frames.filter((x) => (MT5_TIMEFRAMES as readonly string[]).includes(x));
+    this.timeframes(this.f.account.value && onMt5.length ? onMt5 : frames);
+    this.where.textContent = t(this.f.account.value ? "auto.form.whereDemo" : "auto.form.where");
     this.daysField.hidden = this.choice("level") !== "A3";
     this.submit.setDisabled(this.blocked || this.busy || (partner && !this.picker.ready()));
     this.submit.setLabel(t(this.busy ? "auto.form.starting" : "auto.start.hold"));
@@ -288,6 +318,7 @@ export class SessionForm {
       stopPct: v(this.f.stopPct),
       targetPct: v(this.f.targetPct),
       level: this.choice("level") as Level,
+      demoAccount: v(this.f.account),
       dailyLossPct: v(this.f.dailyLossPct),
       pauseDrawdownPct: v(this.f.pauseDrawdownPct),
       days: Number(v(this.f.days)),

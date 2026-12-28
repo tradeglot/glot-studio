@@ -1,5 +1,5 @@
 // One server-run session (C16 running view, without the mini chart): its P/L from the journal,
-// what it may still do, what it runs, the last error, "Hold to stop for good" (final on the server)
+// what it may still do, what it runs, the last error, "Change", "Hold to delete" once stopped, "Hold to stop for good" (final on the server)
 // and its newest 50 journal lines.
 import { t } from "../../i18n";
 import {
@@ -12,7 +12,7 @@ import { h } from "../dom";
 import { HoldButton } from "../hold-button";
 import { card } from "../portfolio/parts";
 import { mayDo, type SessionAction } from "./ai-list";
-import { badge, deciderOf, eventsTable, paperBadge, pct, pnlCell } from "./parts";
+import { badge, deciderOf, eventsTable, moneyOf, pct, pnlCell } from "./parts";
 
 function strategyText(s: ServerSession): string {
   if (s.kind === "partner")
@@ -22,7 +22,31 @@ function strategyText(s: ServerSession): string {
   return t("auto.view.rule", { fast: r.fast ?? "–", slow: r.slow ?? "–" });
 }
 
-function stopRow(s: ServerSession, act: (id: string, action: SessionAction) => void): HTMLElement {
+/** Change and delete: a real bot was signed as it is, so only its owner's signature changes it. */
+export interface ViewDeps {
+  act: (id: string, action: SessionAction) => void;
+  edit: (s: ServerSession) => void;
+  remove: (s: ServerSession) => void;
+}
+
+function deleteRow(s: ServerSession, remove: ViewDeps["remove"]): HTMLElement {
+  const b = new HoldButton({
+    label: t("auto.delete"),
+    ms: 1000,
+    className: "auto-stop",
+    onFire: () => remove(s),
+  });
+  b.button.dataset.action = "delete";
+  b.button.setAttribute("aria-label", t("auto.deleteOne", { name: s.name }));
+  return h(
+    "div",
+    { class: "auto-row-actions" },
+    b.el,
+    h("p", { class: "pf-note muted" }, t("auto.deleteNote")),
+  );
+}
+
+function stopRow(s: ServerSession, { act, edit }: ViewDeps): HTMLElement {
   const stop = new HoldButton({
     label: t("auto.stop"),
     ms: 1000,
@@ -31,14 +55,20 @@ function stopRow(s: ServerSession, act: (id: string, action: SessionAction) => v
   });
   stop.button.dataset.action = "stop";
   stop.button.setAttribute("aria-label", t("auto.stopOne", { name: s.name }));
-  return h("div", { class: "auto-row-actions" }, stop.el);
+  const change = h(
+    "button",
+    { type: "button", class: "btn", "data-action": "edit", onclick: () => edit(s) },
+    t("auto.edit"),
+  );
+  const signed = s.money === "real" && !s.unsigned;
+  return h("div", { class: "auto-row-actions" }, signed ? "" : change, stop.el);
 }
 
 export function sessionView(
   s: ServerSession,
   journal: JournalRow[],
   mandates: Mandate[],
-  act: (id: string, action: SessionAction) => void,
+  deps: ViewDeps,
   close: () => void,
 ): HTMLElement {
   const c = card(
@@ -70,8 +100,8 @@ export function sessionView(
         "div",
         { class: "auto-view-badges" },
         badge("decider", t(deciderOf(s))),
-        paperBadge(),
-        badge(s.state, t(`auto.state.${s.state}`)),
+        moneyOf(s),
+        badge(s.state, t(s.unsigned ? "auto.unsigned" : `auto.state.${s.state}`)),
       ),
     ),
     h(
@@ -86,7 +116,8 @@ export function sessionView(
           t("auto.view.lastError", { text: s.lastError }),
         )
       : "",
-    s.state === "stopped" ? "" : stopRow(s, act),
+    s.state === "stopped" || s.unsigned ? deleteRow(s, deps.remove) : "",
+    s.state === "stopped" ? "" : stopRow(s, deps),
     eventsTable(journal),
   );
   return c.el;

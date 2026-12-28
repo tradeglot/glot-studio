@@ -37,6 +37,10 @@
 .auto-badge[data-kind="filled"] {
   color: var(--tg-mode-paper-text);
 }
+.auto-badge[data-kind="real"] {
+  border-color: var(--tg-mode-real-border);
+  color: var(--tg-mode-real-text);
+}
 .auto-badge[data-kind="decider"],
 .auto-badge[data-kind="proposed"],
 .auto-badge[data-kind="running"] {

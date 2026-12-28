@@ -24,7 +24,22 @@ export interface ConnectionsDeps {
   /** Opens Add connection, optionally with one entry picked. */
   add: (id?: string) => void;
   reload: () => void;
+  /** Uses this account (`own-accounts.ts` key) on the trading desk. */
+  use: (key: string) => void;
 }
+
+/** "Use": this account for the ticket, the orders and the portfolio. */
+export const useButton = (key: string, name: string, use: ConnectionsDeps["use"]): HTMLElement =>
+  h(
+    "button",
+    {
+      type: "button",
+      class: "btn btn-primary ac-use",
+      "aria-label": t("own.useFor", { name }),
+      onclick: () => use(key),
+    },
+    t("own.useIt"),
+  );
 
 export type State = "paper" | "real" | "linked" | "muted" | "coming" | "external";
 
@@ -224,8 +239,8 @@ function rows(deps: ConnectionsDeps): HTMLElement[] {
       ...(getPartner() ? [partnerRow(d, deps)] : []),
       ...d.venues.filter((v) => v.connected).map((v) => venueRow(v, deps)),
       ...(d.alerts ? [alertsRow(deps)] : []),
-      ...d.passAccounts.map((a) => passRow(a, d, deps.reload)),
-      ...d.mt5.accounts.map((a) => mt5LoginRow(a, d.mt5.on, deps.reload)),
+      ...d.passAccounts.map((a) => passRow(a, d, deps)),
+      ...d.mt5.accounts.map((a) => mt5LoginRow(a, d.mt5.on, deps)),
       ...(d.terminals.length ? d.terminals.map((x) => terminalRow(x, deps)) : [mt5Row(deps)]),
     );
   }

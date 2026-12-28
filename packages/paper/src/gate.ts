@@ -23,6 +23,7 @@ export const GATE_KEYS: readonly GateKey[] = [
  * Why a line passed or failed. `ok` passes; the rest explain:
  * viewOnly (symbol cannot trade on paper), noPrice, noStop (risk unknown), overCap, missing,
  * wrongSide, reached, paused, notPositive, overMax, atMax, notSet, market, badPrice.
+ * free: over a money rule, let through because the person's own orders are free of them.
  */
 export type GateReason =
   | "ok"
@@ -39,7 +40,8 @@ export type GateReason =
   | "atMax"
   | "notSet"
   | "market"
-  | "badPrice";
+  | "badPrice"
+  | "free";
 
 export interface GateLine {
   key: GateKey;
@@ -60,6 +62,8 @@ export interface GateContext {
   pending?: readonly Pending[];
   /** Latest quote of the draft's symbol, if any. */
   quote: Quote | null;
+  /** The person's choice: orders they send by hand follow no money rule. Never frees a bot or the assistant. */
+  free?: boolean;
 }
 
 export interface GateResult {
@@ -179,11 +183,29 @@ function pendingPriceLine(draft: Draft, quote: Quote | null): GateLine {
   return line("pendingPrice", ok, ok ? "ok" : "wrongSide", { price: draft.price, current: now });
 }
 
+/** What a money rule stops; a wrong price or an unknown symbol is never one of these. */
+const RULE_REASONS: ReadonlySet<GateReason> = new Set<GateReason>([
+  "noStop",
+  "overCap",
+  "missing",
+  "reached",
+  "paused",
+  "overMax",
+  "atMax",
+]);
+
+/** True when the money rules do not hold this draft back: sent by hand, with the choice made. */
+export const isFree = (draft: Pick<Draft, "source">, free: boolean | undefined): boolean =>
+  free === true && (draft.source === "me" || draft.source === "partner");
+
+const letThrough = (l: GateLine): GateLine =>
+  !l.ok && RULE_REASONS.has(l.reason) ? { ...l, ok: true, reason: "free" } : l;
+
 /** Run every rule on a draft. One line per rule, in `GATE_KEYS` order. */
 export function checkDraft(draft: Draft, ctx: GateContext): GateResult {
   const entry = draftEntry(draft, ctx.quote);
   const risk = riskLine(draft, ctx, entry);
-  const lines = [
+  const all = [
     risk.line,
     stopLine(draft, ctx.rules, entry),
     dayLossLine(ctx),
@@ -193,6 +215,7 @@ export function checkDraft(draft: Draft, ctx: GateContext): GateResult {
     targetLine(draft.side, draft.tp, entry),
     pendingPriceLine(draft, ctx.quote),
   ];
+  const lines = isFree(draft, ctx.free) ? all.map(letThrough) : all;
   const riskPct =
     risk.amount === null || ctx.equity <= 0 ? null : round2((risk.amount / ctx.equity) * 100);
   return { ok: lines.every((l) => l.ok), lines, riskAmount: risk.amount, riskPct, entry };
@@ -205,6 +228,7 @@ export function describeLine(l: GateLine): string {
     case "ok":
     case "notSet":
     case "market":
+    case "free":
       return `${l.key}: ok`;
     case "viewOnly":
       return "This symbol is view-only on paper";

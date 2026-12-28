@@ -2,7 +2,7 @@
 // (ui/push-switch.ts); spread into `en`.
 export const enAuto = {
   "auto.risk":
-    "Bots run on TradeGlot's servers with paper money, also after you close this tab. Trading is risky; past results do not promise future ones.",
+    "Bots run on TradeGlot's servers, also after you close this tab. Trading is risky; past results do not promise future ones.",
   "auto.loading": "Reading your bots…",
   "auto.off.title": "Accounts are off on this Studio",
   "auto.off.text":
@@ -39,6 +39,37 @@ export const enAuto = {
   "auto.event.paused": "Paused",
   "auto.event.other": "Note",
   "auto.view.title": "{name}",
+  "auto.edit": "Change",
+  "auto.edit.title": "Change {name}",
+  "auto.edit.save": "Save",
+  "auto.edit.cancel": "Cancel",
+  "auto.edit.note":
+    "Counts from the next candle. Open positions keep the stop and target they have.",
+  "auto.delete": "Hold to delete",
+  "auto.deleteOne": "Hold to delete {name}",
+  "auto.deleteNote": "Only the bot is deleted. Its orders stay in your history.",
+  "auto.done.edit": "Bot changed.",
+  "auto.done.delete": "Bot deleted.",
+  "auto.on.demo": "MT5 demo {no}",
+  "auto.on.real": "Real {no}",
+  "auto.unsigned": "Not signed yet",
+  "auto.realOn": "Hold to turn on with real money",
+  "auto.realOnOne": "Hold to turn on {name} with real money",
+  "auto.form.account": "Account",
+  "auto.form.paper": "Paper account",
+  "auto.form.whereDemo":
+    "Runs on TradeGlot's servers at each candle close, on your MT5 demo account at its own prices. Type the symbol as your broker names it. Every order passes your money rules.",
+  "auto.err.signAgain":
+    "This bot was signed for a real account. Turn it off and sign a new one to change it.",
+  "auto.err.openPositions": "Close this bot's open positions before changing its time frame.",
+  "auto.err.netting":
+    "This MT5 account joins all orders of a symbol into one position, so a bot could not keep its orders apart. Use a hedging account.",
+  "auto.err.dollars": "Bots need an account and a symbol in US dollars for now.",
+  "auto.err.mt5_wrong_password": "The MT5 password no longer works. Sign in to the account again.",
+  "auto.err.mt5_not_demo": "This MT5 account is no longer a demo account.",
+  "auto.err.mt5_symbol": "The broker does not have this symbol. Type it as your MT5 shows it.",
+  "auto.err.mt5_view_only":
+    "This account was added with its view password, so a bot cannot trade it.",
   "auto.view.close": "Close",
   "auto.view.runs": "Runs",
   "auto.view.rule": "Moving-average cross {fast} / {slow}",
