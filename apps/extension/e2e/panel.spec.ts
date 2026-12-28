@@ -170,6 +170,7 @@ for (const scheme of ["dark", "light"] as const)
       await panel.setViewportSize({ width: 320, height: 800 });
       await expect(panel.locator("output.price")).toHaveText("100.00");
       await expect(panel.locator("html")).toHaveAttribute("data-theme", scheme);
+      await expect(panel.getByRole("tab")).toHaveCount(4);
       for (const tab of await panel.getByRole("tab").all()) {
         await tab.click();
         await noViolations(panel);

@@ -37,7 +37,7 @@ Public contracts it follows: the Glot Engine Protocol (`tradeglot/glot-engine-pr
 | `packages/run`           | Records an indicator run over `debug/dap` and turns it into chart series and objects                                                                      | chart, engine-client (tests use engine-mock)             |
 | `vendor/extension-api`   | `@tradeglotnpm/extension-api`: Extension API types, limits and package checks; built copy, never edit (run its repository's `scripts/export-package.mjs`) | none                                                     |
 | `apps/web`               | The Studio web app: layout, explorer, editor, panels                                                                                                      | all packages                                             |
-| `apps/extension`         | TradeGlot Lens, the Chrome side panel beside trading sites: chart, indicators, position size, alerts                                                      | chart, data-feed, engine-client, engine-mock, paper, run |
+| `apps/extension`         | TradeGlot Lens, the Chrome side panel beside trading sites: chart, indicators, partner signals, position size, alerts                                     | chart, data-feed, engine-client, engine-mock, paper, run |
 | `apps/desktop`           | Desktop app (Tauri 2, Rust): window around the hosted Studio, project files on disk, browser sign-in, notifications                                       | none                                                     |
 
 Dependencies go one way; a package never imports `apps/web` or `apps/extension`, and the apps never import each other (`apps/extension` reads only the shared `tokens.css`).
