@@ -28,8 +28,17 @@ export interface Lens {
   worker: Worker;
   /** Prices served from now on: the last close, and the last minute's high. */
   prices: { close: number; high: number };
+  /** The hub's signals from now on, and whether it still accepts the sign-in. */
+  hub: Hub;
   /** Opens a page of a trading site and Lens beside it. */
   beside: (url: string, title: string) => Promise<{ site: Page; panel: Page }>;
+}
+
+export interface Hub {
+  signals: object[];
+  signedIn: boolean;
+  /** Tools called, with the token that came along. */
+  calls: { tool: string; token: string | null }[];
 }
 
 export interface Options {
@@ -65,12 +74,15 @@ export const test = base.extend<{ lens: Lens; options: Options }>({
     });
     const prices = { close: 100, high: 100 };
     await script(context, prices);
+    const hub: Hub = { signals: [], signedIn: true, calls: [] };
+    await partner(context, hub);
     const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
     const id = new URL(worker.url()).host;
     await use({
       context,
       worker,
       prices,
+      hub,
       beside: async (url, title) => {
         const site = await context.newPage();
         titles.set(url, title);
@@ -122,6 +134,36 @@ async function script(context: BrowserContext, prices: Lens["prices"]): Promise<
       ws.send(JSON.stringify({ e: "kline", k: { t, o, h, l, c, v, x: false } }));
     }, 400);
     ws.onClose(() => clearInterval(timer));
+  });
+}
+
+/** TradeGlot's sign-in server and hub, with a made-up partner. The sign-in window itself is Chrome's:
+ * tests answer `launchWebAuthFlow` instead (panel-signals.spec.ts). */
+async function partner(context: BrowserContext, hub: Hub): Promise<void> {
+  await context.route("https://studio-preview.tradeglot.com/api/config", (r) =>
+    r.fulfill({ json: { partner: { id: "acme", name: "Acme Signals" } } }),
+  );
+  await context.route("https://id.tradeglot.com/oauth/**", (r) => {
+    const path = new URL(r.request().url()).pathname;
+    if (path.endsWith("/register"))
+      return r.fulfill({ status: 201, json: { client_id: "tgc_test" } });
+    if (path.endsWith("/revoke")) return r.fulfill({ json: {} });
+    if (!hub.signedIn) return r.fulfill({ status: 400, json: { error: "invalid_grant" } });
+    return r.fulfill({ json: { access_token: "tgo_1", refresh_token: "tgr_1", expires_in: 3600 } });
+  });
+  await context.route("https://mcp.tradeglot.com/mcp", (r) => {
+    const { params } = r.request().postDataJSON() as { params: { name: string } };
+    hub.calls.push({ tool: params.name, token: r.request().headers().authorization ?? null });
+    if (!hub.signedIn) return r.fulfill({ status: 401, json: { error: "sign_in_required" } });
+    const answers: Record<string, object> = {
+      acme_list_symbols: { symbols: [{ symbol: "XAUUSD" }, { symbol: "SOLUSDT" }] },
+      acme_list_strategies: { strategies: [{ id: "A", tfs: ["M5", "M15"] }] },
+      acme_get_signals: { time_basis: "broker_server", delay_min: 0, signals: hub.signals },
+    };
+    const text = JSON.stringify(answers[params.name]);
+    return r.fulfill({
+      json: { jsonrpc: "2.0", id: 1, result: { content: [{ type: "text", text }] } },
+    });
   });
 }
 

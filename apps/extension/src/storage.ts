@@ -1,10 +1,12 @@
 // Everything Lens remembers, in chrome.storage.local on this computer only. Alerts are written by
-// the background worker alone (see background.ts), so the panel and a check never overwrite
+// the background worker alone (see background.ts), and so are `account`, `partner` and `watches`
+// (signal-worker.ts; the sign-in itself stays in hub/sign-in.ts), so the panel and a check never overwrite
 // each other.
 import type { Timeframe } from "@glot-studio/data-feed";
 import type { Alert } from "./alerts";
 import type { Lang } from "./i18n";
 import type { Pair } from "./pair";
+import type { Account, Partner, Watch } from "./signals";
 
 export interface SavedIndicator {
   id: string;
@@ -25,6 +27,10 @@ export interface Saved {
   /** Pairs picked by hand, by site address, for pages Lens cannot read a pair from. */
   picks: Record<string, Pair>;
   lastPair: Pair | null;
+  account: Account;
+  /** The signal partner last read from TradeGlot. */
+  partner: Partner | null;
+  watches: Watch[];
 }
 
 export const DEFAULTS: Saved = {
@@ -39,6 +45,9 @@ export const DEFAULTS: Saved = {
   alerts: [],
   picks: {},
   lastPair: null,
+  account: "out",
+  partner: null,
+  watches: [],
 };
 
 export async function load(): Promise<Saved> {

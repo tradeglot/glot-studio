@@ -1,4 +1,4 @@
-// Builds the side panel: header, the Chart, Risk and Alerts tabs, and the sheets over them.
+// Builds the side panel: header, the Chart, Signals, Risk and Alerts tabs, and the sheets over them.
 import "./panel.css";
 import { makeT, pickLang, type MessageKey } from "../i18n";
 import { load } from "../storage";
@@ -10,6 +10,7 @@ import { Header } from "./header";
 import { Model } from "./model";
 import { RiskView } from "./risk-view";
 import { settingsView } from "./settings-view";
+import { SignalsView } from "./signals-view";
 import { watchPage } from "./tab";
 
 const dark = matchMedia("(prefers-color-scheme: dark)");
@@ -28,10 +29,11 @@ async function main(): Promise<void> {
   const chart = new ChartView(model, t, (edit) =>
     openSheet("add.title", (close) => addView(model, t, close, edit)),
   );
+  const signals = new SignalsView(model, t);
   const risk = new RiskView(model, t);
   const alerts = new AlertsView(model, t, lang);
 
-  const views = { chart, risk, alerts };
+  const views = { chart, signals, risk, alerts };
   const ids = Object.keys(views) as (keyof typeof views)[];
   const panes = ids.map((id) => {
     const pane = h("div", { id: `pane-${id}`, role: "tabpanel", "aria-labelledby": `tab-${id}` });
@@ -51,7 +53,7 @@ async function main(): Promise<void> {
       t(`tab.${id}` as MessageKey),
     ),
   );
-  const select = (id: keyof typeof views, focus = false) =>
+  const select = (id: keyof typeof views, focus = false) => {
     ids.forEach((other, k) => {
       const on = other === id;
       tabs[k]!.setAttribute("aria-selected", String(on));
@@ -59,6 +61,8 @@ async function main(): Promise<void> {
       panes[k]!.hidden = !on;
       if (on && focus) tabs[k]!.focus();
     });
+    signals.show(id === "signals");
+  };
   const strip = h(
     "div",
     { role: "tablist", class: "tabs", "aria-label": "TradeGlot Lens" },
@@ -133,6 +137,7 @@ async function main(): Promise<void> {
           : "";
       header.update();
       chart.update();
+      signals.update();
       risk.update();
       alerts.update();
     } else if (c === "price") {

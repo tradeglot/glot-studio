@@ -8,6 +8,7 @@ import { makeT, pickLang } from "./i18n";
 import { Runner } from "./indicators";
 import { STUDIO, adapterFor, loadCatalog, studioLink } from "./market";
 import type { Request, TabGranted } from "./messages";
+import { startSignals } from "./signal-worker";
 import { load, save } from "./storage";
 
 const TIMER = "check-alerts";
@@ -103,6 +104,7 @@ chrome.alarms.onAlarm.addListener((a) => {
 });
 
 chrome.notifications.onClicked.addListener((id) => {
+  if (id.startsWith("partner-signal|")) return; // signal-worker.ts opens these
   void (async () => {
     await chrome.notifications.clear(id);
     const alert = (await load()).alerts.find((a) => id.startsWith(`${a.id}|`));
@@ -111,6 +113,8 @@ chrome.notifications.onClicked.addListener((id) => {
     await chrome.tabs.create({ url: link ?? STUDIO });
   })();
 });
+
+startSignals();
 
 // Chrome may drop timers on an update or a restart.
 const restore = () => void inTurn(async () => setTimer((await load()).alerts));

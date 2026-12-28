@@ -349,6 +349,18 @@ textarea {
   align-items: center;
   gap: 6px;
 }
+.wrap {
+  flex-wrap: wrap;
+}
+details {
+  margin-top: 6px;
+  font-size: 13px;
+}
+summary {
+  min-height: 24px;
+  color: var(--tg-muted);
+  cursor: pointer;
+}
 .values {
   display: grid;
   grid-template-columns: 1fr auto;
