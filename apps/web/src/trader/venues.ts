@@ -31,6 +31,8 @@ export const CATALOG: readonly CatalogEntry[] = [
   { id: "okx", name: "OKX", how: "key", kind: "crypto", available: true, passphrase: true },
   { id: "bybit", name: "Bybit", how: "key", kind: "crypto", available: true },
   { id: "kraken", name: "Kraken", how: "key", kind: "crypto", available: true },
+  { id: "mexc", name: "MEXC", how: "key", kind: "crypto", available: true },
+  { id: "htx", name: "HTX", how: "key", kind: "crypto", available: true },
   {
     id: "tradingview",
     name: "TradingView alerts",
@@ -84,6 +86,8 @@ export interface IdVenue {
   level: string;
   /** The key form also asks for the passphrase the person set for the key (OKX). */
   passphrase: boolean;
+  /** The address a person allows for a key that a bot trades with; null while bots cannot trade there. */
+  tradeIp: string | null;
 }
 
 const str = (v: unknown): v is string => typeof v === "string" && v.length > 0;
@@ -105,6 +109,7 @@ export function parseVenues(body: unknown): IdVenue[] {
         connected: v.connected === true,
         level: str(v.level) ? v.level : "A0",
         passphrase: v.passphrase === true,
+        tradeIp: str(v.tradeIp) ? v.tradeIp : null,
       },
     ];
   });
@@ -164,6 +169,8 @@ const KEY_SHAPES: Record<string, { key: RegExp; secret: RegExp }> = {
   okx: { key: /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i, secret: /^[0-9A-F]{32}$/i },
   bybit: { key: /^[A-Za-z0-9]{16,40}$/, secret: /^[A-Za-z0-9]{32,64}$/ },
   kraken: { key: /^[A-Za-z0-9+/]{40,80}={0,2}$/, secret: /^[A-Za-z0-9+/]{80,100}={0,2}$/ },
+  mexc: { key: /^[A-Za-z0-9]{10,64}$/, secret: /^[A-Za-z0-9]{32,64}$/ },
+  htx: { key: /^[A-Za-z0-9-]{20,64}$/, secret: /^[A-Za-z0-9-]{20,64}$/ },
   oanda: { key: /^\d{3}-\d{3}-\d{4,12}-\d{3}$/, secret: /^[A-Za-z0-9-]{40,100}$/ },
   ibkr: { key: /^\d{4,12}$/, secret: /^\d{15,40}$/ },
 };

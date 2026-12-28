@@ -4,11 +4,22 @@ import { AccountError } from "../../account/api";
 import { t } from "../../i18n";
 import { h } from "../dom";
 import { keepNode } from "./offer";
+import { NODE_HASH } from "./sections";
 
 const PACE_MS = 30_000;
 
+/** The server has the network, but this person has not joined it yet. */
+const notJoined = (e: unknown): boolean => e instanceof AccountError && e.code === "not_open";
+
 function problem(e: unknown): HTMLElement {
   const status = e instanceof AccountError ? e.status : 0;
+  if (notJoined(e))
+    return h(
+      "div",
+      { class: "node-stop" },
+      h("p", { role: "status" }, t("node.join")),
+      h("a", { class: "btn btn-primary", href: NODE_HASH }, t("node.join.go")),
+    );
   if (status === 401)
     return h(
       "div",
@@ -71,7 +82,7 @@ export abstract class LiveView<T> {
       this.paint();
     } catch (e) {
       if (round !== this.round) return;
-      if (e instanceof AccountError && e.status === 404) keepNode(false);
+      if (e instanceof AccountError && e.status === 404 && !notJoined(e)) keepNode(false);
       // What was read before stays; it is at most a few minutes old.
       if (!this.data) this.el.replaceChildren(problem(e));
     }

@@ -170,7 +170,8 @@ export class Assistant {
     const out: Reply[] = [];
     const charts = a.cards.filter((c) => c.kind === "chart");
     const first = charts[0];
-    const report = a.cards.find((c) => c.kind === "report");
+    const reports = a.cards.filter((c) => c.kind === "report");
+    const report = reports[0];
     out.push(
       say(a.text || t("assistant.talk.empty"), {
         ...(first ? { chart: first.symbol, tf: first.tf } : {}),
@@ -178,7 +179,11 @@ export class Assistant {
       }),
     );
     for (const c of a.cards) {
-      if (c.kind === "report") continue;
+      if (c.kind === "report") {
+        // A program comes with a second card that says what its code does.
+        if (c !== report) out.push(say("", { report: c.report }));
+        continue;
+      }
       if (c.kind === "priceWatch") {
         this.last = c.plan.symbol;
         out.push(this.priceWatch(c.plan));

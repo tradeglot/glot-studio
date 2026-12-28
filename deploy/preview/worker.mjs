@@ -2,8 +2,8 @@
 // conversion service (/api/engine), error reports filed as GitHub issues (/api/report) and the
 // engine WebAssembly (/engine/) come from the private glot-studio-service Worker over a service
 // binding, so this repository holds neither. /api/mcp is the public
-// glot-mcp endpoint of that service (code tools only). /api/ai/free is the free AI tier on Workers
-// AI (workers-ai.mjs); other /api/ai/ paths relay AI requests the browser may not send directly
+// glot-mcp endpoint of that service (code tools only). /api/ai/free is the free AI tier, the
+// TradeGlot assistant's model over the binding HUB (free-ai.mjs); other /api/ai/ paths relay AI requests the browser may not send directly
 // (ai-relay.mjs). /api/feed/ is the TradeGlot reference price
 // over the optional service binding FEED; without it the Studio offers no reference-price markets.
 // The relay also serves its admin screen (/api/feed/v1/admin) and takes MT5 EA pushes there.
@@ -16,7 +16,7 @@ import { account, apiTokenKey, isAccountPath } from "./account.mjs";
 import { convertsUsedUp } from "./account-allowance.mjs";
 import { config } from "./config.mjs";
 import { evaluate } from "./evaluate.mjs";
-import { freeAi, freeQuota } from "./workers-ai.mjs";
+import { freeAi, freeQuota } from "./free-ai.mjs";
 
 export { FreeQuota } from "./free-quota.mjs";
 

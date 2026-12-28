@@ -23,7 +23,7 @@ export function mountBacktest(opts: {
   onError?: (entry: string, message: string) => void;
   /** The prices on the chart. */
   shown: () => ChartDataset | null;
-}): { run: () => void; quick: () => Promise<void> } {
+}): { run: () => void; quick: () => Promise<string | null> } {
   const { host, ws, engine, view, panel, output, onResult, onError } = opts;
   let busy = false;
   if (engine) {
@@ -40,20 +40,23 @@ export function mountBacktest(opts: {
   const sync = () => {
     button.disabled = busy || !engine || !ws.active?.endsWith(".glot");
   };
-  /** `quick` skips the dialog when the settings for the chart's prices are known. */
-  const start = async (quick: boolean) => {
+  /**
+   * `quick` skips the dialog when the settings for the chart's prices are known. Gives what went
+   * wrong, for places where the report is out of sight; null when nothing did.
+   */
+  const start = async (quick: boolean): Promise<string | null> => {
     const entry = ws.active;
-    if (!engine || !entry || busy) return;
+    if (!engine || !entry || busy) return null;
     const dataFiles = [...ws.files.keys()].filter((f) => f.endsWith(".csv"));
     const shown = opts.shown();
     if (dataFiles.length === 0 && !shown?.live) {
       view.failed(new Error(t("backtest.noData")));
       panel.show(view.id);
-      return;
+      return t("backtest.noData");
     }
     const known = quick && shown ? settingsFor(shown.file) : null;
     const cfg = known ? { ...known, entry } : await askBacktestConfig(entry, dataFiles, shown);
-    if (!cfg) return;
+    if (!cfg) return null;
     busy = true;
     sync();
     view.running(entry);
@@ -70,10 +73,13 @@ export function mountBacktest(opts: {
           ms: result.ms,
         }),
       );
+      return null;
     } catch (e) {
+      const error = e instanceof Error ? e.message : String(e);
       view.failed(e);
-      output.log(e instanceof Error ? e.message : String(e));
-      onError?.(entry, e instanceof Error ? e.message : String(e));
+      output.log(error);
+      onError?.(entry, error);
+      return error;
     } finally {
       busy = false;
       sync();

@@ -1,16 +1,16 @@
 // Hard daily caps for the free AI tier, kept in one Durable Object (`FREE_QUOTA`) so every
 // Cloudflare location sees the same counts: a daily request limit for visitors without an account
-// (LIMITS.anon), and a site-wide neuron budget that keeps the whole tier inside Workers AI's free daily
-// allowance. Days are UTC days, like the Workers AI allowance. The subject comes from
-// `quotaSubject` only: the TradeGlot ID account ("acct:<user id>", its tier) when signed in; it has no
-// request limit here, because its requests spend the account's assistant tokens
-// (account-allowance.mjs). Else the address stored as a salted hash ("ip:…", tier anon). Everything is wiped when the day changes.
+// (LIMITS.anon), and a daily budget all of them share, so visitors cannot crowd out people with an
+// account on the shared model. Days are UTC days. The subject comes from `quotaSubject` only: the
+// TradeGlot ID account ("acct:<user id>", its tier) when signed in; it has no limit here and never
+// touches the visitors' budget, because its requests spend the account's assistant tokens (free-ai.mjs);
+// they are only counted for the admin console. Else the address stored as a salted hash ("ip:…", tier anon). Everything is wiped when the day changes.
 /** Free requests a day for a visitor without an account. */
 export const LIMITS = { anon: 10 };
 export const FREE_PER_DAY = LIMITS.anon;
-/** Workers AI includes 10,000 neurons a day free; leave a margin for estimates that run low. */
+/** What all visitors together may use a day, in units weighted by tokens (below): about 700 short questions or 10 programs. */
 export const NEURON_BUDGET = 9000;
-// Neurons per million tokens for @cf/qwen/qwen3.8-27b ($0.45 in, $3.20 out per million tokens).
+// Units per million tokens: a written token costs the model about seven times a read one.
 const NEURONS_IN = 40909;
 const NEURONS_OUT = 290909;
 /** Charged up front for each request, settled to the real usage afterwards. */
@@ -86,7 +86,7 @@ export class QuotaBook {
   }
 
   view(used, spent, limit) {
-    const siteOpen = spent + NEURONS_HOLD <= NEURON_BUDGET;
+    const siteOpen = limit === null || spent + NEURONS_HOLD <= NEURON_BUDGET;
     return {
       used,
       limit,
@@ -108,13 +108,14 @@ export class QuotaBook {
     if (!v.siteOpen) return { ok: false, reason: "site", ...v };
     if (limit !== null && used >= limit) return { ok: false, reason: "visitor", ...v };
     await this.storage.put(key, used + 1);
-    await this.storage.put("neurons", spent + NEURONS_HOLD);
+    const hold = limit === null ? 0 : NEURONS_HOLD;
+    if (hold) await this.storage.put("neurons", spent + hold);
     const tierKey = `t:${subject.tier}`;
     await this.storage.put(tierKey, ((await this.storage.get(tierKey)) ?? 0) + 1);
-    return { ok: true, ...this.view(used + 1, spent + NEURONS_HOLD, limit) };
+    return { ok: true, ...this.view(used + 1, spent + hold, limit) };
   }
 
-  /** Replaces the up-front hold with what the request really cost (0 when it failed). */
+  /** For a visitor's request: replaces the up-front hold with what the request really cost (0 when it failed). */
   async settle(cost) {
     await this.day();
     const spent = (await this.storage.get("neurons")) ?? 0;

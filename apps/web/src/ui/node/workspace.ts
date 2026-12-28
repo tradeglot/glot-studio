@@ -1,7 +1,7 @@
 // The Node workspace: the person's machines, the network and their points. Loaded only when its role is
 // chosen (`mount.ts`). The section is in the address (`#node/<section>`).
 import "../../styles/node.css";
-import { t } from "../../i18n";
+import { getLang, t } from "../../i18n";
 import { h } from "../dom";
 import { icon } from "../layout";
 import { givingOpen } from "../../trader/phrases";
@@ -11,6 +11,9 @@ import { MachinesView } from "./machines";
 import { NetworkView } from "./network";
 import { PointsView } from "./points";
 import { NODE_HASH, SECTIONS, nodeSection, type NodeSection } from "./sections";
+
+/** Vision, benefits and rules of the network, on the website in the person's language. */
+const rulesUrl = () => `https://tradeglot.com/${getLang() === "vi" ? "vi/" : ""}local/rules/`;
 
 export interface Workspace {
   root: HTMLElement;
@@ -55,6 +58,11 @@ export function mountWorkspace(leave: () => void): Workspace {
     ),
     h("div", { class: "node-head" }, title, intro),
     ...Object.values(views).map((v) => v.el),
+    h(
+      "p",
+      { class: "node-rules" },
+      h("a", { href: rulesUrl(), target: "_blank", rel: "noopener" }, t("node.rules")),
+    ),
   );
   const root = h(
     "div",

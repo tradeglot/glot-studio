@@ -11,6 +11,7 @@ import type { RoleSource } from "../ui/trader-rail";
 import type { Workspace } from "../workspace/workspace";
 import { LibraryDialog, type LibraryPane } from "./dialog";
 import { linkedScript } from "./parts";
+import type { ToChart } from "./saved";
 
 /** Books on a shelf. */
 const BOOKS = "M5 4h4v16H5zM9 4h4v16H9zM14 5l4-1 3 15-4 1z";
@@ -22,8 +23,10 @@ export function mountLibrary(deps: {
   collapse: Collapse;
   backtest: BacktestView;
   roles: RoleSource;
-}): HTMLButtonElement {
-  const { layout, ws, chart, collapse, backtest, roles } = deps;
+  toChart: ToChart;
+  openCode: (path: string) => void;
+}): { button: HTMLButtonElement; showSaved: (path: string) => void } {
+  const { layout, ws, chart, collapse, backtest, roles, toChart, openCode } = deps;
   // Only a run the person asked for opens the report; the later ones on live bars do not.
   let watched: string | null = null;
   chart.hosted.onReport = (path, report) => {
@@ -63,7 +66,7 @@ export function mountLibrary(deps: {
   };
   const open = (): LibraryDialog => {
     shown?.close();
-    return (shown = new LibraryDialog({ ws, chart, watch }, pane));
+    return (shown = new LibraryDialog({ ws, chart, watch, toChart, openCode }, pane));
   };
   const leave = (): boolean => {
     if (!shown?.isDocked) return false;
@@ -98,5 +101,5 @@ export function mountLibrary(deps: {
   );
   const linked = linkedScript(location.search);
   if (linked) void open().openScript(linked.owner, linked.slug);
-  return button;
+  return { button, showSaved: (path) => void open().showOwn(path) };
 }

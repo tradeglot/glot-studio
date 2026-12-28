@@ -6,6 +6,7 @@ import type { Timeframe } from "@glot-studio/data-feed";
 import { loadAccount } from "../account/account";
 import { accountApi } from "../account/api";
 import { t } from "../i18n";
+import type { CodeActions } from "../ui/assistant/code-card";
 import { mountAssistant, type AssistantExtras } from "../ui/assistant/section";
 import type { ChartPanel } from "../ui/chart-panel";
 import type { CommandBox } from "../ui/symbol-search";
@@ -74,6 +75,7 @@ export interface AssistantWiring {
   bar: { setCommand: (c: CommandBox) => void } | undefined;
   /** Inbox, price alerts and morning report views (`inbox-wire.ts`). */
   extras: AssistantExtras;
+  code: CodeActions;
 }
 
 export function wireAssistant(w: AssistantWiring): void {
@@ -143,6 +145,7 @@ export function wireAssistant(w: AssistantWiring): void {
         store: new ChatStore(browserStorage()),
         card: { session: w.session, openTicket: (o) => void openTicket(o), startWatch: watch },
         openChart: (symbol, tf) => void showSymbol(symbol, tf),
+        code: w.code,
       },
       w.extras,
     );

@@ -8,6 +8,7 @@
 // `auto-wire.ts`) with the start card, one switch per bot and A2 proposal cards (S12). Kept out of
 // `main.ts`, which only calls `mountTrader`.
 import { mountAccountStrip } from "../ui/account-strip";
+import type { CodeActions } from "../ui/assistant/code-card";
 import type { ChartPanel } from "../ui/chart-panel";
 import type { CalendarView } from "../ui/market/calendar-view";
 import type { Layout } from "../ui/layout";
@@ -57,6 +58,7 @@ export function mountTrader(
   layout: Layout,
   roles: RoleSource,
   chart: ChartPanel,
+  code: CodeActions,
   bar?: Parameters<typeof wireAssistant>[0]["bar"],
 ): Trader {
   const rail = mountTraderRail(layout, roles);
@@ -78,7 +80,7 @@ export function mountTrader(
   const strip = mountSessionStrip(layout.chart);
   const calendar = wireCalendar(strip.el, roles);
   void mountSignedOut(layout.workbench);
-  wireAssistant({ rail, session, ticket, chart, bar, extras: inbox.extras });
+  wireAssistant({ rail, session, ticket, chart, bar, extras: inbox.extras, code });
   const portfolio = wirePortfolio({
     rail,
     session,
@@ -120,7 +122,7 @@ export function mountTrader(
     const key = e.key.toLowerCase();
     if (key !== "b" && key !== "s") return;
     e.preventDefault();
-    ticket.setSide(key === "b" ? "BUY" : "SELL");
+    ticket.pickSide(key === "b" ? "BUY" : "SELL");
   });
   const alertAction = (other: () => void) => () =>
     roles.role() === "trader" ? inbox.newAlert(chart.pick.data) : other();

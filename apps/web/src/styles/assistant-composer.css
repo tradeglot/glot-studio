@@ -350,3 +350,25 @@
 .areport-toggle {
   align-self: stretch;
 }
+/* A program in the chat (ui/assistant/code-card.ts). */
+.code-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.code-card-head strong {
+  overflow-wrap: anywhere;
+}
+.code-card-head [data-ok="false"] {
+  color: var(--tg-sell-text, var(--tg-text));
+}
+.code-card .library-code {
+  margin: 0;
+}
+.code-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

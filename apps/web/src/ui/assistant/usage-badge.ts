@@ -3,15 +3,9 @@
 // (bar, tokens, when each frees up), this conversation's tokens, the model that answered and how
 // long the last answer took, and a New conversation button.
 import { t } from "../../i18n";
-import { whenText } from "../../trader/assistant";
-import type { Talk, UsageWindow } from "../../trader/talk";
+import type { Talk } from "../../trader/talk";
 import { clear, h } from "../dom";
-
-/** Share of a window used, 0 to 100; null without a limit. */
-export function usedPct(u: UsageWindow): number | null {
-  if (u.limit === null) return null;
-  return u.limit ? Math.min(100, Math.round((u.used / u.limit) * 100)) : 100;
-}
+import { usageWindow, usedPct } from "./usage-window";
 
 export class UsageBadge {
   readonly el: HTMLElement;
@@ -58,35 +52,6 @@ export class UsageBadge {
     const u = this.talk.usage!;
     const n = (x: number) => x.toLocaleString("en-US");
     const tokens = (x: number) => t("assistant.usage.tokens", { n: n(x) });
-    const win = (name: string, w: UsageWindow | undefined) => {
-      if (!w) return null;
-      const pct = usedPct(w);
-      const bar = h("div", { class: "usage-bar" }, h("i", {}));
-      (bar.firstChild as HTMLElement).style.width = `${pct ?? 0}%`;
-      bar.classList.toggle("warn", pct !== null && pct >= 80);
-      const sub =
-        pct === null
-          ? tokens(w.used)
-          : `${n(w.used)} / ${tokens(w.limit ?? 0)} · ${t("assistant.usage.frees", { when: w.resetsAt ? whenText(w.resetsAt) : "—" })}`;
-      return h(
-        "div",
-        { class: "usage-win" },
-        h(
-          "div",
-          { class: "usage-row" },
-          h("strong", {}, name),
-          h(
-            "span",
-            {},
-            pct === null
-              ? t("assistant.usage.noLimit")
-              : t("assistant.usage.pct", { p: String(pct) }),
-          ),
-        ),
-        ...(pct === null ? [] : [bar]),
-        h("small", { class: "muted" }, sub),
-      );
-    };
     // An older answer without windows: show its numbers as the session.
     const session = u.session ?? {
       used: u.used,
@@ -121,8 +86,8 @@ export class UsageBadge {
     clear(this.panel);
     this.panel.append(
       h("strong", {}, t("assistant.usage.title")),
-      win(t("assistant.usage.session"), session) ?? "",
-      win(t("assistant.usage.week"), u.week) ?? "",
+      usageWindow(t("assistant.usage.session"), session),
+      u.week ? usageWindow(t("assistant.usage.week"), u.week) : "",
       ...rows.map(([k, v]) => h("div", { class: "usage-row" }, h("span", {}, k), h("span", {}, v))),
       h("p", { class: "muted" }, t("assistant.usage.note")),
       ...(this.onNewChat ? [fresh] : []),

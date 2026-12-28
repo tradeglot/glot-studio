@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lastOf } from "../src/trader/talk";
-import { usedPct } from "../src/ui/assistant/usage-badge";
+import { usedPct } from "../src/ui/assistant/usage-window";
 
 describe("assistant allowance", () => {
   it("rounds the share used and has none without a limit", () => {

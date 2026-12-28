@@ -30,8 +30,18 @@
 .phone-tabs {
   display: flex;
   padding: 0 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.phone-tabs > [role="tablist"] {
+  display: flex;
 }
 .phone-tab {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  white-space: nowrap;
+  text-decoration: none;
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
