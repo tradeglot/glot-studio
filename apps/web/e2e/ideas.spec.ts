@@ -1,5 +1,6 @@
 // The Ideas tab: trends, an idea that fills the paper ticket, one that waits for its price, hiding with
-// undo, and Sell or Buy from the watchlist. The scan is mocked; the mocked feed runs near 100.
+// undo, and Sell or Buy from the watchlist. The scan is mocked. The mocked feed
+// moves between 97 and 103.5 with the clock, so each idea must keep its state over that whole range.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { field, home, send, ticket } from "./paper-helpers";
@@ -31,9 +32,9 @@ async function openIdeas(page: Page): Promise<void> {
             symbol: "BTCUSD",
             tf: "H1",
             side: "BUY",
-            price: "94",
-            sl: "70",
-            tp: "142",
+            price: "85",
+            sl: "45",
+            tp: "165",
             score: 90,
           },
           {
@@ -88,7 +89,7 @@ test("lists what still stands and fills the ticket without sending", async ({ pa
 test("an idea price ran past becomes a limit order at its entry", async ({ page }) => {
   await openIdeas(page);
   await page.locator('[data-id="wait"] .idea-fill').click();
-  await expect(field(page, "price")).toHaveValue("94.00");
+  await expect(field(page, "price")).toHaveValue("85.00");
   await expect(page.locator('.ticket-type[data-type="limit"]').first()).toHaveAttribute(
     "aria-pressed",
     "true",
