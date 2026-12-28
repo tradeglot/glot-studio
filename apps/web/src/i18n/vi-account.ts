@@ -1,8 +1,10 @@
 // Vietnamese strings for the Account section (ui/account/*); spread into `vi`. Same keys as
 // `en-account.ts`; text from the design PNGs (DT05, DT12, DT14), addressed with "bạn".
+import { viMt5Login } from "./vi-mt5-login";
 import type { enAccount } from "./en-account";
 
 export const viAccount: Record<keyof typeof enAccount, string> = {
+  ...viMt5Login,
   "acct.tab.account": "Tài khoản",
   "acct.tab.settings": "Cài đặt",
   "acct.loading": "Đang tải…",
