@@ -18,6 +18,7 @@ import {
 import { parseEarly, type Early } from "./machines";
 import { parseOwnAi, type OwnAi } from "./own-ai";
 import { partnerId } from "../partner";
+import { parseMt5Login, type Mt5Login } from "./mt5-login";
 import { parsePassAccounts, realOrdersIn, type PassAccount } from "./pass-accounts";
 import { parseTerminals, type Terminal } from "./terminals";
 
@@ -39,6 +40,8 @@ export interface AccountData {
   realOrders: boolean | null;
   /** FxBookCopy accounts opened with an ID and a pass. */
   passAccounts: PassAccount[];
+  /** MT5 demo accounts signed in to with number and password. */
+  mt5: Mt5Login;
   /** MT5 terminals linked through the GlotLink EA. */
   terminals: Terminal[];
   partners: string[];
@@ -83,6 +86,7 @@ export async function loadAccountData(): Promise<AccountData> {
     realOn: false,
     realOrders: null,
     passAccounts: [],
+    mt5: parseMt5Login(null),
     venues: [],
     terminals: [],
     partners: [],
@@ -93,24 +97,37 @@ export async function loadAccountData(): Promise<AccountData> {
     early: null,
   };
   if (!state.user) return empty;
-  const [ids, profile, venues, partners, shares, mandates, alerts, terminals, own, pass, early] =
-    await Promise.all([
-      quiet(
-        accountApi<{ identities?: { provider?: unknown }[]; passkeys?: unknown }>(
-          "account/identities",
-        ),
+  const [
+    ids,
+    profile,
+    venues,
+    partners,
+    shares,
+    mandates,
+    alerts,
+    terminals,
+    own,
+    pass,
+    mt5,
+    early,
+  ] = await Promise.all([
+    quiet(
+      accountApi<{ identities?: { provider?: unknown }[]; passkeys?: unknown }>(
+        "account/identities",
       ),
-      quiet(accountApi("account/profile")),
-      quiet(accountApi("account/venues")),
-      quiet(accountApi("account/partners")),
-      quiet(accountApi(`account/partners/${partnerId() || "none"}/shares`)),
-      quiet(accountApi("account/mandates")),
-      quiet(accountApi("account/alert-source")),
-      quiet(accountApi("account/terminals")),
-      quiet(accountApi("account/own-ai")),
-      quiet(accountApi("account/pass-accounts")),
-      quiet(accountApi("account/local/early")),
-    ]);
+    ),
+    quiet(accountApi("account/profile")),
+    quiet(accountApi("account/venues")),
+    quiet(accountApi("account/partners")),
+    quiet(accountApi(`account/partners/${partnerId() || "none"}/shares`)),
+    quiet(accountApi("account/mandates")),
+    quiet(accountApi("account/alert-source")),
+    quiet(accountApi("account/terminals")),
+    quiet(accountApi("account/own-ai")),
+    quiet(accountApi("account/pass-accounts")),
+    quiet(accountApi("account/mt5-accounts")),
+    quiet(accountApi("account/local/early")),
+  ]);
   const country = countryOf(profile);
   const levels = await countryLevels(country, idOrigin);
   return {
@@ -123,6 +140,7 @@ export async function loadAccountData(): Promise<AccountData> {
     realOn: realOnIn(levels),
     realOrders: levels ? realOrdersIn(levels) : null,
     passAccounts: parsePassAccounts(pass),
+    mt5: parseMt5Login(mt5),
     venues: parseVenues(venues),
     terminals: parseTerminals(terminals),
     partners: parsePartners(partners),
