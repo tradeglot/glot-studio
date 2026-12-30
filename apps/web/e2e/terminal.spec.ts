@@ -106,10 +106,14 @@ test("creates a terminal key once, with a preset for the EA", async ({ page }) =
   await expect(panel.locator("[data-terminal-key]")).toHaveText(KEY);
   expect(mock.posts).toEqual([{ name: "Home Mac" }]);
   const download = page.waitForEvent("download");
-  await panel.getByRole("button", { name: "Download preset" }).click();
+  await panel.getByRole("button", { name: "Download GlotLink preset" }).click();
   const file = await download;
   expect(file.suggestedFilename()).toBe("GlotLink.set");
   expect(readFileSync(await file.path(), "utf8")).toContain(`InpLinkKey=${KEY}`);
+  const second = page.waitForEvent("download");
+  await panel.getByRole("button", { name: "Download GlotSignal preset" }).click();
+  expect((await second).suggestedFilename()).toBe("GlotSignal.set");
+  await expect(panel.locator(".ac-steps a")).toHaveText(["GlotLink.mq5", "GlotSignal.mq5"]);
   for (const link of await panel.locator(".ac-steps a").all()) {
     const r = await page.request.get(new URL((await link.getAttribute("href"))!, page.url()).href);
     expect(r.headers()["content-type"] ?? "").not.toContain("text/html");
@@ -136,4 +140,14 @@ test("shows a linked terminal read only and removes it after a hold", async ({ p
   await hold(page, 'tr[data-conn="mt5-t1"] .ac-remove', 1200);
   await expect.poll(() => mock.deletes).toBe(1);
   await expect(page.locator('tr[data-conn="mt5"] .ac-badge')).toHaveText("Not linked");
+});
+
+test("a terminal that only gets signals shows as connected, without figures", async ({ page }) => {
+  await open(page, [
+    { ...linked, status: "waiting", account: null, positions: [], signalsAt: Date.now() },
+  ]);
+  const row = page.locator('tr[data-conn="mt5-t1"]');
+  await expect(row.locator(".ac-badge")).toHaveText("Online");
+  await expect(row).toContainText("bot signals on");
+  await expect(row.locator(".ac-mt5-view")).toHaveCount(0);
 });

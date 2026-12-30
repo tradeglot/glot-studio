@@ -119,6 +119,8 @@ const mt5Row = (deps: ConnectionsDeps) =>
   );
 
 function terminalRow(x: Terminal, deps: ConnectionsDeps): HTMLElement {
+  // A terminal that only runs GlotSignal sends no figures: it is connected all the same.
+  const state = x.signals && x.status === "waiting" ? "online" : x.status;
   const name = `MT5 · ${x.name}`;
   const remove = new HoldButton({
     label: t("acct.conn.remove"),
@@ -148,7 +150,7 @@ function terminalRow(x: Terminal, deps: ConnectionsDeps): HTMLElement {
     `mt5-${x.id}`,
     name,
     t("acct.kind.mt5"),
-    badge(x.status === "online" ? "linked" : "muted", `acct.mt5.state.${x.status}`),
+    badge(state === "online" ? "linked" : "muted", `acct.mt5.state.${state}`),
     "A0",
     terminalNote(x),
     h("span", { class: "ac-actions" }, x.account ? view : null, remove.el),

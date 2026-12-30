@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseTerminals, presetFile } from "../src/trader/terminals";
+import { parseTerminals, presetFile, signalPresetFile } from "../src/trader/terminals";
 
 const row = {
   id: "t1",
@@ -27,6 +27,15 @@ describe("MT5 terminals", () => {
   it("never shows an unknown account mode as practice", () => {
     const x = parseTerminals({ terminals: [{ ...row, account: { ...row.account, mode: "new" } }] });
     expect(x[0]!.account!.mode).toBe("real");
+  });
+
+  it("says signals are on while GlotSignal keeps asking, and writes its preset", () => {
+    const at = (signalsAt: unknown) =>
+      parseTerminals({ terminals: [{ ...row, signalsAt }] }, 100_000)[0]!.signals;
+    expect([at(41_000), at(39_000), at(null), at(undefined)]).toEqual([true, false, false, false]);
+    expect(signalPresetFile("https://mcp.tradeglot.com", "tgl_abc")).toContain(
+      "InpLinkKey=tgl_abc\r\nInpPopup=true\r\nInpPhone=true\r\n",
+    );
   });
 
   it("writes the EA's own input names into the preset", () => {

@@ -8,6 +8,7 @@ import { fmtMoney } from "../../trader/paper-math";
 import {
   parseTerminals,
   presetFile,
+  signalPresetFile,
   type Terminal,
   type TerminalPosition,
 } from "../../trader/terminals";
@@ -16,6 +17,8 @@ import { dirOf } from "../portfolio/parts";
 
 /** The EA's source, served by the Studio itself (`public/glotlink/`); the user compiles it in MetaEditor. */
 export const EA_SOURCE = `${import.meta.env.BASE_URL}glotlink/GlotLink.mq5`;
+/** The EA that only shows bot signals; same key, no account figures, no order function. */
+export const SIGNAL_SOURCE = `${import.meta.env.BASE_URL}glotlink/GlotSignal.mq5`;
 const REFRESH_MS = 10_000;
 
 const when = (at: number | null) => (at ? new Date(at).toLocaleString() : "–");
@@ -24,6 +27,12 @@ const money = (v: string | null, currency: string) =>
 
 /** One line about a terminal for the connections table. */
 export function terminalNote(x: Terminal): string {
+  if (!x.signals) return figuresNote(x);
+  const rest = x.status === "waiting" ? "" : figuresNote(x);
+  return [t("acct.mt5.signalsOn"), rest].filter(Boolean).join(" · ");
+}
+
+function figuresNote(x: Terminal): string {
   if (x.status === "waiting") return t("acct.mt5.waitingNote");
   if (x.status === "demo_only") return t("acct.mt5.demoOnlyNote");
   if (!x.account) return "";
@@ -37,9 +46,9 @@ export function terminalNote(x: Terminal): string {
     : figures;
 }
 
-function savePreset(serverUrl: string, key: string): void {
-  const url = URL.createObjectURL(new Blob([presetFile(serverUrl, key)], { type: "text/plain" }));
-  h("a", { href: url, download: "GlotLink.set" }).click();
+function savePreset(name: string, content: string): void {
+  const url = URL.createObjectURL(new Blob([content], { type: "text/plain" }));
+  h("a", { href: url, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
@@ -54,6 +63,27 @@ const steps = () =>
       h("a", { href: EA_SOURCE, download: "GlotLink.mq5" }, "GlotLink.mq5"),
     ),
     ...[2, 3, 4].map((n) => h("li", {}, t(`acct.mt5.step${n}` as MessageKey))),
+  );
+
+/** Signals only: what it does, then the EA, the phone and how to see that it works. */
+const signalSteps = () =>
+  h(
+    "section",
+    { class: "ac-mt5-signals", "aria-labelledby": "ac-signals-title" },
+    h("h3", { id: "ac-signals-title" }, t("acct.signal.title")),
+    h("p", {}, t("acct.signal.text")),
+    h(
+      "ol",
+      { class: "ac-steps" },
+      h(
+        "li",
+        {},
+        `${t("acct.signal.step1")} `,
+        h("a", { href: SIGNAL_SOURCE, download: "GlotSignal.mq5" }, "GlotSignal.mq5"),
+      ),
+      ...[2, 3, 4].map((n) => h("li", {}, t(`acct.signal.step${n}` as MessageKey))),
+    ),
+    h("p", { class: "pf-note muted" }, t("acct.signal.note")),
   );
 
 /** The Add connection panel's body: name the terminal, make its key, load it in MT5. */
@@ -87,8 +117,21 @@ export function terminalPanel(deps: { saved: () => void }): HTMLElement {
             h("code", { "data-terminal-key": "", tabindex: "0" }, r.key),
             h(
               "button",
-              { type: "button", class: "btn", onclick: () => savePreset(r.serverUrl, r.key) },
+              {
+                type: "button",
+                class: "btn",
+                onclick: () => savePreset("GlotLink.set", presetFile(r.serverUrl, r.key)),
+              },
               t("acct.mt5.preset"),
+            ),
+            h(
+              "button",
+              {
+                type: "button",
+                class: "btn",
+                onclick: () => savePreset("GlotSignal.set", signalPresetFile(r.serverUrl, r.key)),
+              },
+              t("acct.signal.preset"),
             ),
           );
           name.value = "";
@@ -117,6 +160,7 @@ export function terminalPanel(deps: { saved: () => void }): HTMLElement {
     made,
     steps(),
     h("p", { class: "pf-note muted" }, t("acct.mt5.sleep")),
+    signalSteps(),
   );
 }
 

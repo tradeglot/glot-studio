@@ -1,6 +1,9 @@
-// MT5 terminals linked through the GlotLink EA: TradeGlot ID's
+// MT5 terminals linked through the GlotLink EA, or told signals by the GlotSignal EA: TradeGlot ID's
 // `/account/terminals` read into plain shapes, and the preset file the EA loads. Pure: no DOM, no
 // network. Read only (A0): there is no order here, and TradeGlot never asks for an MT5 password.
+
+/** GlotSignal asks again at least this often while it runs. */
+const SIGNALS_ON_MS = 60_000;
 
 export type TerminalStatus = "waiting" | "online" | "offline" | "demo_only";
 const STATUSES: readonly string[] = ["waiting", "online", "offline", "demo_only"];
@@ -36,6 +39,8 @@ export interface Terminal {
   name: string;
   status: TerminalStatus;
   lastSeenAt: number | null;
+  /** The GlotSignal EA asked for signals within the last minute. */
+  signals: boolean;
   account: TerminalAccount | null;
   positions: TerminalPosition[];
   positionsTotal: number;
@@ -87,7 +92,7 @@ function parsePosition(p: Raw): TerminalPosition[] {
 }
 
 /** `{ terminals }` from ID; malformed rows are left out. */
-export function parseTerminals(body: unknown): Terminal[] {
+export function parseTerminals(body: unknown, now = Date.now()): Terminal[] {
   const list = (body as { terminals?: unknown } | null)?.terminals;
   if (!Array.isArray(list)) return [];
   return list.flatMap((t: Raw) => {
@@ -101,6 +106,7 @@ export function parseTerminals(body: unknown): Terminal[] {
         name: text(t.name) || "MT5",
         status: t.status as TerminalStatus,
         lastSeenAt: typeof t.lastSeenAt === "number" ? t.lastSeenAt : null,
+        signals: typeof t.signalsAt === "number" && now - t.signalsAt <= SIGNALS_ON_MS,
         account: parseAccount(t.account as Raw | null),
         positions,
         positionsTotal: Math.max(positions.length, Number(t.positionsTotal) || 0),
@@ -112,4 +118,9 @@ export function parseTerminals(body: unknown): Terminal[] {
 /** The EA's inputs as an MT5 preset (`.set`): plain ASCII, one `name=value` a line. */
 export function presetFile(serverUrl: string, key: string): string {
   return `; GlotLink preset. It holds your terminal key: keep it private.\r\nInpServerUrl=${serverUrl}\r\nInpLinkKey=${key}\r\nInpPushSec=10\r\n`;
+}
+
+/** The GlotSignal EA's preset: the same terminal key, notices only. */
+export function signalPresetFile(serverUrl: string, key: string): string {
+  return `; GlotSignal preset. It holds your terminal key: keep it private.\r\nInpServerUrl=${serverUrl}\r\nInpLinkKey=${key}\r\nInpPopup=true\r\nInpPhone=true\r\n`;
 }

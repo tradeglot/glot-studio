@@ -247,7 +247,7 @@ export const enAccount = {
   "acct.mt5.namePlaceholder": "e.g. Home Mac",
   "acct.mt5.make": "Create key",
   "acct.mt5.made": "Key created. It is shown only once: download the preset now.",
-  "acct.mt5.preset": "Download preset",
+  "acct.mt5.preset": "Download GlotLink preset",
   "acct.mt5.tooMany": "You already have 5 terminals. Remove one first.",
   "acct.mt5.step1":
     "Save the EA in MT5's MQL5/Experts folder (File, Open Data Folder), open it in MetaEditor and press F7 to compile:",
@@ -257,6 +257,20 @@ export const enAccount = {
     "Drag GlotLink onto any chart, open Inputs, press Load and pick the preset. “Algo Trading” can stay off.",
   "acct.mt5.step4": "The chart corner shows “connected”, and the terminal turns Online here.",
   "acct.mt5.sleep": "One key per terminal. When the computer sleeps, the figures stop updating.",
+  "acct.signal.title": "Only want signals in MT5? Use GlotSignal",
+  "acct.signal.text":
+    "When one of your own bots gives a signal, MT5 shows an alert, and the MT5 app on your phone too. You decide and enter yourself. GlotSignal has no order function, sends nothing about your account and works with any broker, demo or real.",
+  "acct.signal.step1":
+    "Turn on a bot (paper money is enough), create the key above, then save the EA in MQL5/Experts and compile it with F7:",
+  "acct.signal.step2": "Allow WebRequest for https://mcp.tradeglot.com, as in step 2 above.",
+  "acct.signal.step3":
+    "Drag GlotSignal onto one chart, open Inputs, press Load and pick the GlotSignal preset. An alert says it is connected.",
+  "acct.signal.step4":
+    "For your phone: copy the MetaQuotes ID from the MT5 app's settings into Tools, Options, Notifications on the computer.",
+  "acct.signal.note":
+    "MT5 must stay open on the computer or a VPS. Your broker's price can differ from the signal's. Signals are not advice; you can lose money.",
+  "acct.signal.preset": "Download GlotSignal preset",
+  "acct.mt5.signalsOn": "bot signals on",
   "acct.mt5.title": "MT5 · {name}",
   "acct.mt5.readOnly": "Read only, sent by your own terminal. TradeGlot cannot trade on it.",
   "acct.mt5.view": "View",
