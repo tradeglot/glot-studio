@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { PaperAccount } from "./account";
 import { mergeAccounts, uncountedCloses } from "./merge";
 import { freshState, type PaperState } from "./store";
 import type { Closed, Position } from "./types";
@@ -53,6 +54,38 @@ describe("mergeAccounts", () => {
     const out = mergeAccounts(base, mine, copy(base), NOW);
     expect(out.positions[0]!.sl).toBe(4095);
     expect(JSON.stringify([base, mine])).toBe(before);
+  });
+
+  it("results from before today are not today's on a new browser or one that was away", () => {
+    const old = NOW - 6 * 86_400_000;
+    const day = { key: "2026-12-22", startEquity: 10_000 };
+    const theirs = state({
+      balance: 9_844.19,
+      history: [closed(position(1), -155.81, old)],
+      seq: 2,
+    });
+    theirs.day = { key: "2026-12-16", startEquity: 10_000 };
+    for (const base of [null, state()]) {
+      const out = mergeAccounts(base, state({ day }), theirs, NOW);
+      expect(out.day?.key).toBe("2026-12-16");
+      const acc = new PaperAccount({ clock: () => NOW, state: out });
+      expect(acc.dayStartEquity()).toBe(9_844.19);
+    }
+    // Known to both: the start measured here counts.
+    const mine = { ...copy(theirs), day };
+    expect(mergeAccounts(theirs, mine, theirs, NOW).day).toEqual(day);
+  });
+
+  it("a result made here on an earlier day is not in the day started elsewhere", () => {
+    const h = closed(position(1), -50, NOW - 86_400_000);
+    const theirs = state({ day: { key: "2026-12-22", startEquity: 10_000 } });
+    const out = mergeAccounts(
+      state(),
+      state({ balance: 9_950, history: [h], seq: 2 }),
+      theirs,
+      NOW,
+    );
+    expect(out.day?.startEquity).toBe(9_950);
   });
 
   it("names the closes that did not count, not the ones that did", () => {

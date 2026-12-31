@@ -80,11 +80,38 @@ export function uncountedCloses(mine: PaperState, theirs: PaperState | null): Cl
   );
 }
 
+/**
+ * True when `theirs` holds results or open orders from before today that neither `base` nor `mine`
+ * knew: the day's start written here was measured without them, and would show them as today's.
+ */
+function missedOld(
+  base: PaperState | null,
+  mine: PaperState,
+  theirs: PaperState | null,
+  now: number,
+): boolean {
+  if (!theirs) return false;
+  if (!base) return all(theirs).length > 0 || theirs.balance !== START_BALANCE;
+  const day = utcDay(now);
+  const closed = new Set([...base.history, ...mine.history].map(closeKey));
+  const open = new Set([...base.positions, ...mine.positions, ...mine.history].map(identity));
+  return (
+    theirs.history.some((h) => utcDay(h.closedAt) < day && !closed.has(closeKey(h))) ||
+    theirs.positions.some((p) => utcDay(p.openedAt) < day && !open.has(identity(p)))
+  );
+}
+
 /** Day start, peak and daily equity points; none from before a reset made elsewhere. */
-function joinMarks(base: PaperState | null, mine: PaperState, out: PaperState): void {
+function joinMarks(
+  base: PaperState | null,
+  mine: PaperState,
+  out: PaperState,
+  missed: boolean,
+): void {
   const restarted = base && ((base.peak ?? 0) > (out.peak ?? 0) || (base.day && !out.day));
   if (restarted) return;
-  if (mine.day && (!out.day || out.day.key < mine.day.key)) out.day = { ...mine.day };
+  // Not taken when it missed older results: `dayStartEquity` then works it out from the joined account.
+  if (mine.day && !missed && (!out.day || out.day.key < mine.day.key)) out.day = { ...mine.day };
   if ((mine.peak ?? 0) > (out.peak ?? 0)) out.peak = mine.peak;
   const known = new Set((out.days ?? []).map((d) => d.day));
   const extra = (mine.days ?? []).filter((d) => !known.has(d.day));
@@ -151,9 +178,12 @@ export function mergeAccounts(
     }
     out.history.push({ ...h, id: known.has(h.id) ? h.id : numberOf(h.id) });
     out.balance = round2(out.balance + h.pnl);
+    // Made here on an earlier day: not part of the day that already started there.
+    if (base && out.day?.key === utcDay(now) && utcDay(h.closedAt) < out.day.key)
+      out.day.startEquity = round2(out.day.startEquity + h.pnl);
   }
   out.history.sort((a, b) => a.closedAt - b.closedAt);
   if (!base) addOldResults(mine, out, now);
-  joinMarks(base, mine, out);
+  joinMarks(base, mine, out, missedOld(base, mine, theirs, now));
   return out;
 }
