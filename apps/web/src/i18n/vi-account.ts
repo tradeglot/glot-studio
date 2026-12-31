@@ -241,7 +241,7 @@ export const viAccount: Record<keyof typeof enAccount, string> = {
   "acct.mt5.namePlaceholder": "ví dụ: Mac ở nhà",
   "acct.mt5.make": "Tạo khóa",
   "acct.mt5.made": "Đã tạo khóa. Khóa chỉ hiện một lần: hãy tải file cài đặt ngay.",
-  "acct.mt5.preset": "Tải file cài đặt",
+  "acct.mt5.preset": "Tải file cài đặt GlotLink",
   "acct.mt5.tooMany": "Bạn đã có 5 terminal. Hãy gỡ bớt một cái.",
   "acct.mt5.step1":
     "Lưu EA vào thư mục MQL5/Experts của MT5 (File, Open Data Folder), mở bằng MetaEditor rồi bấm F7 để biên dịch:",
@@ -251,6 +251,20 @@ export const viAccount: Record<keyof typeof enAccount, string> = {
     "Kéo GlotLink vào một chart bất kỳ, mở Inputs, bấm Load và chọn file cài đặt. Không cần bật “Algo Trading”.",
   "acct.mt5.step4": "Góc chart hiện “connected”, và terminal ở đây chuyển sang Đang nối.",
   "acct.mt5.sleep": "Mỗi terminal một khóa. Khi máy ngủ, số liệu ngừng cập nhật.",
+  "acct.signal.title": "Chỉ muốn nhận tín hiệu trong MT5? Dùng GlotSignal",
+  "acct.signal.text":
+    "Khi bot của bạn có tín hiệu, MT5 hiện thông báo, và app MT5 trên điện thoại cũng báo. Bạn tự quyết và tự vào lệnh. GlotSignal không có hàm đặt lệnh, không gửi gì về tài khoản của bạn, và dùng được với mọi sàn, demo hay thật.",
+  "acct.signal.step1":
+    "Bật một bot (tiền ảo là đủ), tạo khóa ở trên, rồi lưu EA vào MQL5/Experts và bấm F7 để biên dịch:",
+  "acct.signal.step2": "Cho phép WebRequest tới https://mcp.tradeglot.com như bước 2 ở trên.",
+  "acct.signal.step3":
+    "Kéo GlotSignal vào một chart, mở Inputs, bấm Load và chọn file cài đặt GlotSignal. Một thông báo cho biết đã kết nối.",
+  "acct.signal.step4":
+    "Để báo trên điện thoại: chép MetaQuotes ID trong phần cài đặt của app MT5 vào Tools, Options, Notifications trên máy tính.",
+  "acct.signal.note":
+    "MT5 phải luôn mở trên máy tính hoặc VPS. Giá ở sàn của bạn có thể lệch so với tín hiệu. Tín hiệu không phải lời khuyên; bạn có thể mất tiền.",
+  "acct.signal.preset": "Tải file cài đặt GlotSignal",
+  "acct.mt5.signalsOn": "đang nhận tín hiệu bot",
   "acct.mt5.title": "MT5 · {name}",
   "acct.mt5.readOnly": "Chỉ đọc, do terminal của bạn gửi. TradeGlot không đặt lệnh được trên đó.",
   "acct.mt5.view": "Xem",

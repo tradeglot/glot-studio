@@ -308,6 +308,16 @@
   overflow-wrap: anywhere;
   font-family: var(--tg-font-mono);
 }
+.ac-mt5-signals {
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--tg-border);
+}
+.ac-mt5-signals h3 {
+  margin: 0;
+  font-size: 14px;
+}
 .ac-mt5-dialog {
   width: min(760px, calc(100vw - 32px));
 }
