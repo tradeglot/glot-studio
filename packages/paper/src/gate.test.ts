@@ -170,3 +170,21 @@ describe("checkProtect", () => {
     );
   });
 });
+
+describe("free of the money rules", () => {
+  it("lets the person's own order through without a stop, and says which rules it passed over", () => {
+    const over = { rules: { ...DEFAULT_RULES, maxOpen: 1 }, open: [pos(1)], free: true };
+    const r = checkDraft(buy({ sl: undefined, lots: 500 }), ctx(over));
+    expect(r.ok).toBe(true);
+    expect(r.lines.filter((l) => l.reason === "free").length).toBeGreaterThan(1);
+  });
+
+  it("still refuses a stop on the wrong side", () => {
+    expect(checkDraft(buy({ sl: 2005 }), ctx({ free: true })).ok).toBe(false);
+  });
+
+  it("never frees the assistant or a bot", () => {
+    for (const source of ["assistant", "bot"] as const)
+      expect(checkDraft(buy({ sl: undefined, source }), ctx({ free: true })).ok).toBe(false);
+  });
+});

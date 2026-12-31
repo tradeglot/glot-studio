@@ -62,6 +62,8 @@ export class Watchlist {
   private dragFrom = -1;
   /** Called after the rows are drawn again (partner scores, `ui/market/watch-scores.ts`). */
   onRender: () => void = () => undefined;
+  /** Sell and Buy of a row (`trader/market-wire.ts`): fill the ticket, send nothing. */
+  onTrade: (value: string, side: "BUY" | "SELL") => void = () => undefined;
   /** Called after the person changes the list (`trader/watch-sync.ts`). */
   onChange: () => void = () => undefined;
 
@@ -321,6 +323,20 @@ export class Watchlist {
       h(
         "div",
         { class: "watch-tools" },
+        tool(
+          "watch-sell",
+          t("watch.sell", { s: symbol }),
+          t("trader.sell"),
+          () => this.onTrade(value, "SELL"),
+          !entry,
+        ),
+        tool(
+          "watch-buy",
+          t("watch.buy", { s: symbol }),
+          t("trader.buy"),
+          () => this.onTrade(value, "BUY"),
+          !entry,
+        ),
         tool(
           "watch-up",
           t("watch.up", { s: symbol }),

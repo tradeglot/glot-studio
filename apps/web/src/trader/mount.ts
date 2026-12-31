@@ -5,7 +5,8 @@
 // report (S6, `inbox-wire.ts`), the Portfolio section and the paper account synced with TradeGlot
 // ID (S7, `portfolio-wire.ts`), the Account section with connections, keys, sharing and settings
 // (S8, `account-wire.ts`), the Automation section with server-run paper sessions (S10, S11,
-// `auto-wire.ts`) with the start card, one switch per bot and A2 proposal cards (S12). Kept out of
+// `auto-wire.ts`) with the start card, one switch per bot and A2 proposal cards (S12), and the person's
+// own MT5, FxBookCopy and exchange accounts in place of paper (`own-wire.ts`). Kept out of
 // `main.ts`, which only calls `mountTrader`.
 import { mountAccountStrip } from "../ui/account-strip";
 import type { CodeActions } from "../ui/assistant/code-card";
@@ -24,6 +25,7 @@ import { wireAutomation } from "./auto-wire";
 import { wireCalendar } from "./calendar-wire";
 import { mountChartLines } from "./chart-lines";
 import { draftLines } from "./draft-lines";
+import { ownStore, wireOwn, type OwnWiring } from "./own-wire";
 import { wireInbox, type InboxWiring } from "./inbox-wire";
 import { throttle } from "./paper-math";
 import { PaperSession } from "./paper-session";
@@ -32,6 +34,8 @@ import { wirePortfolio, type PortfolioWiring } from "./portfolio-wire";
 export interface Trader {
   rail: TraderRail;
   session: PaperSession;
+  /** The person's own accounts: the one in use, and how to pick one. */
+  own: OwnWiring;
   ticket: Ticket;
   /** The ticket as a sheet below 1024 px, opened from the quick bar under the chart. */
   sheet: TicketSheet;
@@ -63,7 +67,8 @@ export function mountTrader(
 ): Trader {
   const rail = mountTraderRail(layout, roles);
   const session = new PaperSession();
-  const strips = mountAccountStrip(layout.roles, session);
+  const store = ownStore();
+  const strips = mountAccountStrip(layout.roles, session, store);
   layout.roles.append(rail.chip.el);
   // Bars of the ticket's own symbol only: a symbol just picked has none until they arrive.
   const ticket = new Ticket(session, () => chart.liveBars);
@@ -76,7 +81,12 @@ export function mountTrader(
   const sheet = mountTicketSheet(ticket, layout.workbench, (fn) => session.subscribe(fn));
   layout.chart.append(sheet.bar);
   const inbox = wireInbox({ rail, session, chart, bellHost: layout.roles });
-  mountChartLines(chart.chart, session, roles, [inbox.lines, draftLines(ticket, session)]);
+  // Paper orders and the paper draft are drawn only while the paper account is in use.
+  const paper = () => store.current === null;
+  const extras = [inbox.lines, draftLines(ticket, session, paper)];
+  mountChartLines(chart.chart, session, roles, extras, paper);
+  const own = wireOwn({ store, rail, session, chart, ticket, positions });
+  wireAutomation({ rail, proposals: inbox.proposals, session, own });
   const strip = mountSessionStrip(layout.chart);
   const calendar = wireCalendar(strip.el, roles);
   void mountSignedOut(layout.workbench);
@@ -84,6 +94,7 @@ export function mountTrader(
   const portfolio = wirePortfolio({
     rail,
     session,
+    own,
     pick: (symbol) => {
       const value = session.valueOf(symbol);
       rail.show("market");
@@ -91,8 +102,7 @@ export function mountTrader(
     },
   });
 
-  wireAccount({ rail, session });
-  wireAutomation({ rail, proposals: inbox.proposals, session });
+  wireAccount({ rail, session, own });
 
   const follow = () => session.focus(chart.pick.data);
   const prev = chart.onPick;
@@ -111,6 +121,7 @@ export function mountTrader(
     strips.paint();
   }, 250);
   session.subscribe(chip);
+  store.subscribe(chip);
   chip();
   void session.loadRules();
 
@@ -118,7 +129,7 @@ export function mountTrader(
   document.addEventListener("keydown", (e) => {
     if (roles.role() !== "trader" || rail.current !== "market") return;
     if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || typing(e.target)) return;
-    if (ticket.dom.form.hidden) return;
+    if (ticket.dom.form.hidden || !paper()) return;
     const key = e.key.toLowerCase();
     if (key !== "b" && key !== "s") return;
     e.preventDefault();
@@ -126,5 +137,16 @@ export function mountTrader(
   });
   const alertAction = (other: () => void) => () =>
     roles.role() === "trader" ? inbox.newAlert(chart.pick.data) : other();
-  return { rail, session, ticket, sheet, positions, inbox, portfolio, calendar, alertAction };
+  return {
+    rail,
+    session,
+    own,
+    ticket,
+    sheet,
+    positions,
+    inbox,
+    portfolio,
+    calendar,
+    alertAction,
+  };
 }

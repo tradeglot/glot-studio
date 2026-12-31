@@ -7,14 +7,16 @@ import { loginInputError, mt5Error, parseMt5Login, type Mt5Account } from "../..
 import { h } from "../dom";
 import { HoldButton } from "../hold-button";
 import { toast } from "../toast";
-import { badge, row } from "./connections";
+import { badge, row, useButton, type ConnectionsDeps } from "./connections";
 import { openMt5Account } from "./mt5-desk";
 
 const box = (id: string, label: string, ...input: HTMLElement[]) =>
   h("div", { class: "ac-field" }, h("label", { for: id, class: "ac-label" }, label), ...input);
 
 export const mt5Badge = (a: Mt5Account) =>
-  badge(a.kind === "trade" ? "paper" : "muted", `acct.mt5login.kind.${a.kind}`);
+  a.money === "real"
+    ? badge("real", a.kind === "trade" ? "own.badge.realTrade" : "own.badge.realView")
+    : badge(a.kind === "trade" ? "paper" : "muted", `acct.mt5login.kind.${a.kind}`);
 
 function passField() {
   const pass = h("input", {
@@ -58,6 +60,9 @@ export function mt5LoginPanel(deps: {
     "select",
     { id: "ac-mt5-server", class: "ac-input" },
     ...deps.data.mt5.servers.map((s) => h("option", { value: s }, s)),
+    ...deps.data.mt5.real.map((s) =>
+      h("option", { value: s }, `${s} · ${t("own.badge.real").toLowerCase()}`),
+    ),
   );
   const no = h("input", {
     id: "ac-mt5-no",
@@ -127,7 +132,11 @@ export function mt5LoginPanel(deps: {
   return form;
 }
 
-export function mt5LoginRow(a: Mt5Account, on: boolean, reload: () => void): HTMLElement {
+export function mt5LoginRow(
+  a: Mt5Account,
+  on: boolean,
+  deps: Pick<ConnectionsDeps, "reload" | "use">,
+): HTMLElement {
   const name = `MT5 · ${a.no}`;
   const remove = new HoldButton({
     label: t("acct.conn.remove"),
@@ -137,7 +146,7 @@ export function mt5LoginRow(a: Mt5Account, on: boolean, reload: () => void): HTM
       accountApi(`account/mt5-accounts/${a.id}`, { method: "DELETE" }).then(
         () => {
           toast(t("acct.mt5login.removed", { name }));
-          reload();
+          deps.reload();
         },
         () => toast(t("acct.conn.removeFailed", { name }), "problem"),
       );
@@ -156,11 +165,17 @@ export function mt5LoginRow(a: Mt5Account, on: boolean, reload: () => void): HTM
   return row(
     a.id,
     name,
-    `${t("acct.kind.mt5demo")} · ${a.server}`,
+    `${a.money === "real" ? t("own.kind.mt5real") : t("acct.kind.mt5demo")} · ${a.server}`,
     mt5Badge(a),
-    // The person's own demo orders by hand; no AI level applies.
+    // The person's own orders by hand; no AI level applies.
     "–",
-    t(on ? "acct.mt5login.rowNote" : "acct.mt5login.off"),
-    h("span", { class: "ac-actions" }, on ? open : null, remove.el),
+    t(!on ? "acct.mt5login.off" : a.money === "real" ? "own.mt5realNote" : "acct.mt5login.rowNote"),
+    h(
+      "span",
+      { class: "ac-actions" },
+      on ? useButton(`mt5:${a.id}`, name, deps.use) : null,
+      on ? open : null,
+      remove.el,
+    ),
   );
 }

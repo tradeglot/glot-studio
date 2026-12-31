@@ -17,12 +17,15 @@ const TABS = ["account", "settings"] as const;
 
 /** Add connection with the "ID and pass" form open (linked from the account menu). */
 export const PASS_HASH = "#trade/account/pass";
-const pickFromHash = () => (location.hash === PASS_HASH ? PASS_VENUE : undefined);
+/** The same for the MT5 sign-in form. */
+export const MT5_HASH = "#trade/account/mt5login";
+const PICKS: Record<string, string> = { [PASS_HASH]: PASS_VENUE, [MT5_HASH]: "mt5login" };
+const pickFromHash = (): string | undefined => PICKS[location.hash];
 
 /** The view named by `#trade/account/<view>`, `account` for `#trade/account`, else null. */
 export function accountViewFromHash(hash: string): AccountView | null {
   if (hash === "#trade/account") return "account";
-  if (hash === PASS_HASH) return "connect";
+  if (hash in PICKS) return "connect";
   const m = /^#trade\/account\/([a-z]+)$/.exec(hash);
   return m && ["account", "connect", "settings"].includes(m[1]!) ? (m[1] as AccountView) : null;
 }
@@ -65,7 +68,7 @@ function tabPanel(id: string, ...children: HTMLElement[]): HTMLElement {
 
 export function mountAccountSection(
   host: HTMLElement,
-  deps: { session: PaperSession; reload: () => void },
+  deps: { session: PaperSession; reload: () => void; use: (key: string) => void },
 ): AccountSection {
   let data: AccountData | null = null;
   let current: AccountView = "account";
@@ -94,7 +97,7 @@ export function mountAccountSection(
         "div",
         { class: "ac-col" },
         idCard(data),
-        connectionsCard({ session: deps.session, data, add, reload: deps.reload }),
+        connectionsCard({ ...deps, data, add }),
         data?.signedIn ? sharingCard(data) : null,
       ),
       h(

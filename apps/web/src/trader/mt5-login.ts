@@ -1,4 +1,4 @@
-// MT5 demo accounts signed in to with their number and password: TradeGlot ID's `/account/mt5-accounts`
+// MT5 accounts signed in to with their number and password: TradeGlot ID's `/account/mt5-accounts`
 // answers read into plain shapes, the check of an order before it is sent, and the words for each
 // outcome. Pure: no DOM, no network. The password is never kept here: it goes to TradeGlot ID once, from the form.
 import type { MessageKey } from "../i18n";
@@ -8,12 +8,15 @@ export interface Mt5Account {
   server: string;
   no: string;
   kind: "view" | "trade";
+  money: "demo" | "real";
 }
 
 export interface Mt5Login {
   /** False while the service is switched off: nothing can be added or traded. */
   on: boolean;
   servers: string[];
+  /** Servers where a real account may be added; empty until TradeGlot opened one. */
+  real: string[];
   accounts: Mt5Account[];
 }
 
@@ -30,13 +33,27 @@ export interface Mt5Position {
   profit: string;
 }
 
+/** A limit or stop order waiting for its price. */
+export interface Mt5Waiting {
+  ticket: string;
+  symbol: string;
+  side: "BUY" | "SELL";
+  type: "limit" | "stop";
+  lots: string;
+  price: string;
+  now: string | null;
+  stop: string | null;
+  target: string | null;
+}
+
 export interface Mt5Live {
   balance: string;
   equity: string;
   currency: string;
   positions: Mt5Position[];
-  /** Orders waiting for their price; they are counted, not listed. */
+  /** Orders waiting for their price: how many, and those the answer lists. */
   waiting: number;
+  orders: Mt5Waiting[];
 }
 
 export interface Mt5Outcome {
@@ -57,6 +74,14 @@ const ERRORS = [
   "mt5_no_position",
   "mt5_view_only",
   "mt5_unreachable",
+  "mt5_no_order",
+  "mt5_order_kind",
+  "mt5_price",
+  "mt5_not_real",
+  "mt5_type_changed",
+  "mt5_real_off",
+  "mt5_sign",
+  "mt5_history_busy",
   "invalid_account",
   "invalid_pass",
   "bad_request",
@@ -66,7 +91,7 @@ const ERRORS = [
   "signed_out",
 ] as const;
 /** The server's own answers that have their own words. */
-const CODES = [10014, 10016, 10017, 10018, 10019, 10021] as const;
+const CODES = [10014, 10015, 10016, 10017, 10018, 10019, 10021] as const;
 
 const decimal = (v: unknown): string | null =>
   typeof v === "string" && DECIMAL.test(v) ? v : null;
@@ -75,16 +100,27 @@ function parseAccount(a: Raw | null): Mt5Account[] {
   if (!a || typeof a.id !== "string" || typeof a.server !== "string" || typeof a.no !== "string")
     return [];
   if (!/^mt5_[\w-]{1,40}$/.test(a.id)) return [];
-  // Anything that is not clearly a trade password can only watch.
-  return [{ id: a.id, server: a.server, no: a.no, kind: a.kind === "trade" ? "trade" : "view" }];
+  return [
+    {
+      id: a.id,
+      server: a.server,
+      no: a.no,
+      // Anything that is not clearly a trade password can only watch.
+      kind: a.kind === "trade" ? "trade" : "view",
+      // Anything not said to be demo money is treated as real money.
+      money: a.money === undefined || a.money === "demo" ? "demo" : "real",
+    },
+  ];
 }
 
 /** `GET /account/mt5-accounts`; a service that does not answer reads as off. */
 export function parseMt5Login(body: unknown): Mt5Login {
   const b = (body ?? {}) as Raw;
+  const names = (v: unknown) => (Array.isArray(v) ? v.filter((s) => typeof s === "string") : []);
   return {
     on: b.on === true,
-    servers: Array.isArray(b.servers) ? b.servers.filter((s) => typeof s === "string") : [],
+    servers: names(b.servers),
+    real: names(b.real),
     accounts: Array.isArray(b.accounts)
       ? b.accounts.flatMap((a) => parseAccount(a as Raw | null))
       : [],
@@ -105,6 +141,20 @@ function parsePosition(p: Raw | null): Mt5Position[] {
   return [{ ticket, symbol, side, lots, entry, price, stop, target, profit }];
 }
 
+function parseWaiting(o: Raw | null): Mt5Waiting[] {
+  const lots = decimal(o?.lots);
+  const price = decimal(o?.price);
+  if (!o || typeof o.ticket !== "string" || typeof o.symbol !== "string") return [];
+  if (o.side !== "BUY" && o.side !== "SELL") return [];
+  if ((o.type !== "limit" && o.type !== "stop") || lots === null || price === null) return [];
+  const { ticket, symbol, side, type } = o as Pick<
+    Mt5Waiting,
+    "ticket" | "symbol" | "side" | "type"
+  >;
+  const [now, stop, target] = [decimal(o.now), decimal(o.stop), decimal(o.target)];
+  return [{ ticket, symbol, side, type, lots, price, now, stop, target }];
+}
+
 /** `live` of `GET /account/mt5-accounts/:id`, or null when it is not one. */
 export function parseMt5Live(body: unknown): Mt5Live | null {
   const l = (body as { live?: Raw } | null)?.live;
@@ -117,6 +167,7 @@ export function parseMt5Live(body: unknown): Mt5Live | null {
     currency: typeof l.currency === "string" ? l.currency : "",
     positions: l.positions.flatMap((p) => parsePosition(p as Raw | null)),
     waiting: typeof l.waiting === "number" ? l.waiting : 0,
+    orders: Array.isArray(l.orders) ? l.orders.flatMap((o) => parseWaiting(o as Raw | null)) : [],
   };
 }
 

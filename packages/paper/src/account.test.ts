@@ -190,3 +190,14 @@ describe("PaperAccount: closing and changing", () => {
     expect(exitPrice("SELL", undefined)).toBeNull();
   });
 });
+
+describe("PaperAccount: free of the money rules", () => {
+  it("places without a stop and lets it be taken off again, until the choice is undone", () => {
+    const { acc } = setup();
+    acc.setFree(true);
+    expect(acc.place(draft({ sl: undefined })).ok).toBe(true);
+    expect(acc.place(draft({ sl: undefined, source: "assistant" })).ok).toBe(false);
+    acc.setFree(false);
+    expect(acc.place(draft({ sl: undefined })).ok).toBe(false);
+  });
+});

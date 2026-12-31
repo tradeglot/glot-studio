@@ -16,6 +16,8 @@
 @import "./auto.css";
 @import "./approve.css";
 @import "./desk.css";
+@import "./own.css";
+@import "./ideas.css";
 @import "./tablet.css";
 /* Trader shell (ui/trader-rail.ts, ui/trader-sections.ts, ui/account-chip.ts). */
 

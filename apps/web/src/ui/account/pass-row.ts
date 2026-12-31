@@ -7,10 +7,14 @@ import { PASS_VENUE, passError, type PassAccount } from "../../trader/pass-accou
 import { h } from "../dom";
 import { HoldButton } from "../hold-button";
 import { toast } from "../toast";
-import { row } from "./connections";
+import { row, useButton, type ConnectionsDeps } from "./connections";
 import { openPassAccount, passBadge } from "./pass-live";
 
-export function passRow(a: PassAccount, data: AccountData, reload: () => void): HTMLElement {
+export function passRow(
+  a: PassAccount,
+  data: AccountData,
+  deps: Pick<ConnectionsDeps, "reload" | "use">,
+): HTMLElement {
   const name = `FxBookCopy · ${a.no}`;
   const remove = new HoldButton({
     label: t("acct.conn.remove"),
@@ -20,7 +24,7 @@ export function passRow(a: PassAccount, data: AccountData, reload: () => void): 
       accountApi(`account/pass-accounts/${encodeURIComponent(a.no)}`, { method: "DELETE" }).then(
         () => {
           toast(t("acct.pass.removed", { name }));
-          reload();
+          deps.reload();
         },
         () => toast(t("acct.conn.removeFailed", { name }), "problem"),
       );
@@ -44,6 +48,12 @@ export function passRow(a: PassAccount, data: AccountData, reload: () => void): 
     passBadge(a),
     a.kind === "trade" ? "A2" : "A0",
     a.error ? t(passError(a.error)) : t("acct.pass.rowNote", { equity }),
-    h("span", { class: "ac-actions" }, view, remove.el),
+    h(
+      "span",
+      { class: "ac-actions" },
+      useButton(`${PASS_VENUE}:${a.no}`, name, deps.use),
+      view,
+      remove.el,
+    ),
   );
 }

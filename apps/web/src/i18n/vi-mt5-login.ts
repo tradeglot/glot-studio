@@ -54,6 +54,17 @@ export const viMt5Login = {
   "acct.mt5login.refused.10019": "Không đủ tiền demo cho số lot này.",
   "acct.mt5login.refused.10021": "Máy chủ chưa có giá. Có thể thị trường đang đóng cửa.",
   "acct.mt5login.refused.other": "Máy chủ từ chối lệnh (mã {code}).",
+  "acct.mt5login.refused.10015": "Máy chủ từ chối giá đặt.",
+  "acct.mt5login.err.mt5_no_order": "Lệnh chờ này không còn: đã khớp hoặc đã hủy.",
+  "acct.mt5login.err.mt5_order_kind": "Loại lệnh này chỉ đổi được trong MT5.",
+  "acct.mt5login.err.mt5_price":
+    "Giá đặt không hợp loại lệnh. Giới hạn: tốt hơn giá hiện tại. Dừng: đi qua giá hiện tại.",
+  "acct.mt5login.err.mt5_not_real": "Đây không phải tài khoản thật.",
+  "acct.mt5login.err.mt5_type_changed": "Sàn đã đổi loại của tài khoản này. Hãy gỡ rồi thêm lại.",
+  "acct.mt5login.err.mt5_real_off": "Tài khoản MT5 thật chưa mở ở máy chủ này.",
+  "acct.mt5login.err.mt5_sign":
+    "Lệnh trên tài khoản thật phải ký ở trang TradeGlot. Chưa có gì được gửi.",
+  "acct.mt5login.err.mt5_history_busy": "Máy chủ MT5 chưa trả lịch sử. Thử lại sau 10 phút.",
   "acct.mt5login.err.mt5_wrong_password": "Số tài khoản hoặc mật khẩu không đúng.",
   "acct.mt5login.err.mt5_not_demo": "Đây không phải tài khoản demo. Hiện chỉ nhận tài khoản demo.",
   "acct.mt5login.err.mt5_off": "Đăng nhập MT5 đang tạm tắt.",

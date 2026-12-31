@@ -9,7 +9,7 @@ import { daysLeft, deciderName, limitOf, needsRenewal, RENEW_DAYS } from "../../
 import { h } from "../dom";
 import { HoldButton } from "../hold-button";
 import { card } from "../portfolio/parts";
-import { deciderOf, pnlCell } from "./parts";
+import { deciderOf, moneyOf, pnlCell } from "./parts";
 import type { AutoData } from "./section";
 
 export type SessionAction = "pause" | "resume" | "stop" | "renew";
@@ -36,6 +36,20 @@ export function renewButton(s: ServerSession, act: ListDeps["act"]): HTMLElement
   });
   b.button.dataset.action = "renew";
   b.button.setAttribute("aria-label", t("auto.renewOne", { name: s.name, n: RENEW_DAYS }));
+  return b.el;
+}
+
+/** A real-money bot is turned on by holding, under its gold label. */
+function realOn(s: ServerSession, off: boolean, act: ListDeps["act"]): HTMLElement {
+  const b = new HoldButton({
+    label: t("auto.realOn"),
+    ms: 1000,
+    className: "auto-renew auto-real-on",
+    onFire: () => act(s.id, "resume"),
+  });
+  b.setDisabled(off || s.unsigned);
+  b.button.dataset.action = "resume";
+  b.button.setAttribute("aria-label", t("auto.realOnOne", { name: s.name }));
   return b.el;
 }
 
@@ -67,13 +81,26 @@ function botRow(s: ServerSession, d: AutoData, now: number, deps: ListDeps): HTM
       "div",
       { class: "auto-bot-what" },
       h("button", { type: "button", class: "auto-link", onclick: () => deps.open(s.id) }, s.name),
-      h("div", { class: "muted" }, `${t(deciderOf(s))} · ${s.symbol} · ${s.timeframe}`),
-      h("div", { class: "auto-may", "data-ended": String(ended) }, mayDo(s, d.mandates, now)),
+      h(
+        "div",
+        { class: "muted" },
+        `${t(deciderOf(s))} · ${s.symbol} · ${s.timeframe} `,
+        s.money === "paper" ? "" : moneyOf(s),
+      ),
+      h(
+        "div",
+        { class: "auto-may", "data-ended": String(ended) },
+        s.unsigned ? t("auto.unsigned") : mayDo(s, d.mandates, now),
+      ),
       s.lastError && !ended ? h("div", { class: "auto-error" }, s.lastError) : "",
     ),
     pnlCell(journal ? pnlOf(journal) : null),
-    onOff(s, d.automation.stopped || ended, deps.act),
-    needsRenewal(s, d.mandates, now) && !d.automation.stopped ? renewButton(s, deps.act) : "",
+    s.money === "real" && s.state !== "running"
+      ? realOn(s, d.automation.stopped || ended, deps.act)
+      : onOff(s, d.automation.stopped || ended, deps.act),
+    s.money !== "real" && needsRenewal(s, d.mandates, now) && !d.automation.stopped
+      ? renewButton(s, deps.act)
+      : "",
   );
 }
 

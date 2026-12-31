@@ -1,7 +1,7 @@
 // Paper account on live quotes: market and pending orders, stop and target, partial close.
 // Never sends anything anywhere: there is no venue or broker path in this package.
 
-import { checkDraft, checkProtect, describeLine, type GateResult } from "./gate";
+import { checkDraft, checkProtect, describeLine, isFree, type GateResult } from "./gate";
 import { Journal, mergeJournals, type NewEntry } from "./journal";
 import { freshState, type PaperState } from "./store";
 import { exitPrice, isNum, money, pick, pnlAt, round2, utcDay, word } from "./prices";
@@ -53,6 +53,7 @@ export class PaperAccount {
   #journal: Journal;
   readonly #quotes = new Map<string, Quote>();
   readonly #subs = new Set<() => void>();
+  #free = false;
   readonly #clock: () => number;
   readonly #dayOf: (ms: number) => string;
 
@@ -70,6 +71,18 @@ export class PaperAccount {
 
   get rules(): Readonly<Rules> {
     return this.#state.rules;
+  }
+
+  /** Whether orders the person sends by hand are free of the money rules. */
+  get free(): boolean {
+    return this.#free;
+  }
+
+  /** The person's choice for this device; it is not part of the saved state. Bots keep the rules. */
+  setFree(free: boolean): void {
+    if (free === this.#free) return;
+    this.#free = free;
+    this.#emit();
   }
 
   journal() {
@@ -148,6 +161,7 @@ export class PaperAccount {
       open: this.#state.positions,
       pending: this.#state.pending.filter((o) => o.id !== except),
       quote: this.quote(draft.symbol),
+      free: this.#free,
     });
   }
 
@@ -280,7 +294,7 @@ export class PaperAccount {
         p.side,
         levels,
         exitPrice(p.side, this.#quotes.get(p.symbol)),
-        this.#state.rules,
+        isFree(p, this.#free) ? { ...this.#state.rules, requireStop: false } : this.#state.rules,
       );
       if (!gate.ok) return { ok: false, error: null, gate };
       Object.assign(p, levels);

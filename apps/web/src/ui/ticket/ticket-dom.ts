@@ -77,11 +77,25 @@ export function buildTicketDom(onFire: () => void) {
   const gain = h("span", { class: "ticket-gain" });
   const hold = new HoldButton({ label: "", onFire, className: "ticket-send" });
   const next = h("p", { class: "ticket-next", role: "status" });
+  const mode = ([false, true] as const).map((free) =>
+    h(
+      "button",
+      { type: "button", class: "seg-option", "data-free": String(free), "aria-pressed": "false" },
+      t(free ? "trader.free.free" : "trader.free.rules"),
+    ),
+  );
+  const freeNote = h("p", { class: "ticket-ref ticket-free", hidden: true }, t("trader.free.note"));
   const viewOnly = h("p", { class: "ticket-view-only", hidden: true });
   const refNote = h("p", { class: "ticket-ref muted", hidden: true }, t("trader.ticket.refNote"));
   const form = h(
     "div",
     { class: "ticket-form" },
+    h(
+      "div",
+      { class: "seg ticket-mode", role: "group", "aria-label": t("trader.free.group") },
+      ...mode,
+    ),
+    freeNote,
     h("div", { class: "ticket-sides" }, sell, buy),
     h(
       "div",
@@ -148,6 +162,8 @@ export function buildTicketDom(onFire: () => void) {
     next,
     viewOnly,
     refNote,
+    mode,
+    freeNote,
   };
 }
 

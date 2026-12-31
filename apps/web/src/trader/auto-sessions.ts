@@ -7,6 +7,8 @@ import type { MessageKey } from "../i18n";
 
 export const MAX_RUNNING = 5;
 export const TIMEFRAMES = ["M1", "M5", "M15", "H1", "H4", "D1"] as const;
+/** The time frames a bot on an MT5 account can read. */
+export const MT5_TIMEFRAMES = ["M1", "M5", "M15", "H1"] as const;
 export type Timeframe = (typeof TIMEFRAMES)[number];
 export type SessionState = "running" | "paused" | "stopped";
 export type Level = "A2" | "A3";
@@ -23,6 +25,11 @@ export interface ServerSession {
   config: Record<string, unknown>;
   lastError: string | null;
   createdAt: number;
+  /** Whose money the bot trades: paper, one MT5 demo account, or one real account. */
+  money: "paper" | "demo" | "real";
+  accountNo: string | null;
+  /** Set up for a real account and not signed yet: it cannot run. */
+  unsigned: boolean;
 }
 
 export interface JournalRow {
@@ -71,6 +78,9 @@ function sessionOf(v: unknown): ServerSession | null {
     config: obj(s.config),
     lastError: typeof s.lastError === "string" && s.lastError ? s.lastError : null,
     createdAt: num(s.createdAt) ?? 0,
+    money: s.account === "real" ? "real" : typeof s.demoAccount === "string" ? "demo" : "paper",
+    accountNo: s.accountNo === null || s.accountNo === undefined ? null : String(s.accountNo),
+    unsigned: s.unsigned === true,
   };
 }
 
@@ -168,6 +178,8 @@ export interface FormValues {
   stopPct: string;
   targetPct: string;
   level: Level;
+  /** An MT5 demo account of the person the bot trades; empty: the paper account. */
+  demoAccount?: string;
   /** Loss limits of this bot; optional at A2, the limits themselves at A3. */
   dailyLossPct?: string;
   pauseDrawdownPct?: string;
@@ -237,9 +249,11 @@ export function sessionBody(
 ): { body: Record<string, unknown> } | { problem: FormProblem } {
   const name = f.name.replace(/\s+/g, " ").trim();
   if (!name || [...name].length > 60) return { problem: "name" };
-  const symbol = f.symbol.trim().toUpperCase();
-  if (!/^[A-Z0-9._/-]{2,40}$/.test(symbol)) return { problem: "symbol" };
-  if (!(TIMEFRAMES as readonly string[]).includes(f.timeframe)) return { problem: "timeframe" };
+  // A broker's own symbol names keep their case (`XAUUSDm`).
+  const symbol = f.demoAccount ? f.symbol.trim() : f.symbol.trim().toUpperCase();
+  if (!/^[A-Za-z0-9._/#+-]{2,40}$/.test(symbol)) return { problem: "symbol" };
+  const frames: readonly string[] = f.demoAccount ? MT5_TIMEFRAMES : TIMEFRAMES;
+  if (!frames.includes(f.timeframe)) return { problem: "timeframe" };
   const strategy = strategyOf(f);
   if (typeof strategy === "string") return { problem: strategy };
   const riskPct = numText(f.riskPct);
@@ -270,6 +284,7 @@ export function sessionBody(
     level: f.level,
     config,
   };
+  if (f.demoAccount) body.demoAccount = f.demoAccount;
   if (a3) body.grant = { ...loss, days: f.days };
   return { body };
 }
@@ -327,6 +342,20 @@ export function refusal(e: unknown): Outcome & { detail?: string } {
       };
     case "partner_unavailable":
       return { key: "auto.partner.err.unavailable" };
+    case "sign_again":
+      return { key: "auto.err.signAgain" };
+    case "open_positions":
+      return { key: "auto.err.openPositions" };
+    case "mt5_netting":
+      return { key: "auto.err.netting" };
+    case "not_dollar_account":
+    case "not_dollar_pair":
+      return { key: "auto.err.dollars" };
+    case "mt5_wrong_password":
+    case "mt5_not_demo":
+    case "mt5_symbol":
+    case "mt5_view_only":
+      return { key: `auto.err.${e.code}` };
     case "invalid_state":
       return { key: "auto.err.state" };
     case "signed_out":

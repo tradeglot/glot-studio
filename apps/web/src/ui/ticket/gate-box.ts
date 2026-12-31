@@ -20,6 +20,7 @@ export function shownInBox(l: GateLine): boolean {
   return !(
     l.ok &&
     (l.reason === "market" ||
+      l.reason === "free" ||
       (l.key === "target" && l.reason === "notSet") ||
       (l.key === "drawdown" && l.reason === "notSet"))
   );

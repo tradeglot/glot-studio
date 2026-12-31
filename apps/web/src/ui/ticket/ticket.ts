@@ -65,6 +65,8 @@ export class Ticket {
   private source: Source = "me";
   /** Shows the ticket where it is folded away (the tablet sheet, `ticket-sheet.ts`). */
   reveal: () => void = () => {};
+  /** Takes a draft for the person's own account while one is in use; true when it did. */
+  divert: ((c: TicketFill) => boolean) | null = null;
   /** A level was set since the last send or clear: the draft shows on the chart. */
   private touched = false;
   private readonly draftSubs: (() => void)[] = [];
@@ -95,6 +97,11 @@ export class Ticket {
     return this.dom.el;
   }
 
+  /** The price and the bars a suggested stop needs are there. */
+  get ready(): boolean {
+    return this.now !== null && this.entry() !== null && atrOf(this.bars()) !== null;
+  }
+
   setSide(side: Side): void {
     this.side = side;
     this.relevel();
@@ -111,7 +118,8 @@ export class Ticket {
     this.source = "me";
     this.setSide(side);
     if (!this.now) return;
-    const needsStop = this.session.account.rules.requireStop && !this.dom.sl.value.trim();
+    const { rules, free } = this.session.account;
+    const needsStop = rules.requireStop && !free && !this.dom.sl.value.trim();
     // Without a price yet the send button says so; the next press tries again.
     if (needsStop && this.entry() !== null && !this.quickStop(DEFAULT_ATR)) this.dom.sl.focus();
     const hold = this.dom.hold.el;
@@ -202,6 +210,7 @@ export class Ticket {
   fill(c: TicketFill, scale: number): void {
     const d = this.dom;
     d.hold.cancel();
+    if (this.divert?.(c)) return this.reveal();
     this.side = c.side;
     this.type = c.type;
     this.lead = "lots";
@@ -306,7 +315,7 @@ export class Ticket {
     this.lead = "risk";
     this.update();
     const max = this.session.account.rules.maxLots;
-    if (!this.now || this.now.draft.lots <= max) return;
+    if (!this.now || this.session.account.free || this.now.draft.lots <= max) return;
     this.dom.lots.value = fmtLots(max);
     this.lead = "lots";
     this.update();
@@ -337,6 +346,11 @@ export class Ticket {
 
   private bind(): void {
     const d = this.dom;
+    for (const b of d.mode)
+      b.addEventListener("click", () => {
+        d.hold.cancel();
+        this.session.setFree(b.dataset.free === "true");
+      });
     d.sell.addEventListener("click", () => this.pickSide("SELL"));
     d.buy.addEventListener("click", () => this.pickSide("BUY"));
     for (const b of d.types)
@@ -436,6 +450,9 @@ export class Ticket {
     d.refNote.hidden = !quote || (quote.bid !== null && quote.ask !== null);
     for (const b of [d.sell, d.buy])
       b.setAttribute("aria-pressed", String(b.dataset.side === this.side));
+    const { free } = account;
+    for (const b of d.mode) b.setAttribute("aria-pressed", String(b.dataset.free === String(free)));
+    d.freeNote.hidden = !free;
     for (const b of d.types) b.setAttribute("aria-pressed", String(b.dataset.type === this.type));
     d.priceField.hidden = this.type === "market";
 

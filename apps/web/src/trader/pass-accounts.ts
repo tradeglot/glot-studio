@@ -146,12 +146,31 @@ const SYMBOL = /^[A-Z0-9][A-Z0-9._-]{1,19}$/;
  */
 export function signOrderUrl(
   origin: string,
-  o: { no: string; symbol: string; side: "BUY" | "SELL"; lang: string },
+  o: {
+    no: string;
+    symbol: string;
+    side: "BUY" | "SELL";
+    lang: string;
+    /** Levels and size to start the page with; the person checks them there. */
+    price?: string | null;
+    stop?: string | null;
+    target?: string | null;
+    lots?: string | null;
+  },
 ): string | null {
   const symbol = o.symbol.trim().toUpperCase();
   if (!SYMBOL.test(symbol)) return null;
   const u = new URL("/sign/order", origin);
-  u.search = new URLSearchParams({ s: symbol, side: o.side, a: o.no, lang: o.lang }).toString();
+  const q = new URLSearchParams({ s: symbol, side: o.side, a: o.no });
+  for (const [k, v] of [
+    ["p", o.price],
+    ["sl", o.stop],
+    ["tp", o.target],
+    ["l", o.lots],
+  ] as const)
+    if (v) q.set(k, v);
+  q.set("lang", o.lang);
+  u.search = q.toString();
   return u.toString();
 }
 

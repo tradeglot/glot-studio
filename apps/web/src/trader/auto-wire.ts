@@ -14,6 +14,7 @@ import { referenceMarkets } from "../run/live";
 import { ProposalCards } from "../ui/auto/proposal-cards";
 import type { SessionAction } from "../ui/auto/ai-list";
 import { AutoSection, type AutoData } from "../ui/auto/section";
+import { editSession } from "../ui/auto/session-edit";
 import { toast } from "../ui/toast";
 import { provideSection } from "../ui/trader-sections";
 import type { TraderRail } from "../ui/trader-rail";
@@ -28,6 +29,8 @@ import {
 } from "./auto-sessions";
 import { parseApps } from "./connected-apps";
 import { capsOf, DEFAULT_CAPS, RENEW_DAYS } from "./mandates";
+import type { OwnWiring } from "./own-wire";
+import { titleOf } from "./own-accounts";
 import type { PaperSession } from "./paper-session";
 import type { ProposalFeed } from "./proposal-feed";
 import { paperSymbolOf } from "./paper-math";
@@ -129,6 +132,7 @@ export function wireAutomation(deps: {
   rail: TraderRail;
   proposals: ProposalFeed;
   session: PaperSession;
+  own: OwnWiring;
 }): void {
   let section: AutoSection | null = null;
   let loading = false;
@@ -176,6 +180,18 @@ export function wireAutomation(deps: {
     reload();
     return null;
   };
+  /** Saves a change of a bot; the refusal in words, or null. */
+  const change = async (id: string, body: Record<string, unknown>) => {
+    try {
+      await accountApi(`account/paper/sessions/${encodeURIComponent(id)}`, { method: "PUT", body });
+    } catch (e) {
+      const r = refusal(e);
+      return [t(r.key, r.vars), r.detail].filter(Boolean).join(" ");
+    }
+    toast(t("auto.done.edit"));
+    reload();
+    return null;
+  };
   provideSection("auto", (host) => {
     section = new AutoSection(host, {
       proposalCards: new ProposalCards(feed, "auto-proposals").el,
@@ -198,6 +214,15 @@ export function wireAutomation(deps: {
           reload();
         });
       },
+      edit: (s) => editSession(s, (body) => change(s.id, body)),
+      remove: (s) => {
+        section?.open(null);
+        takeBack(`account/paper/sessions/${encodeURIComponent(s.id)}`, "auto.done.delete");
+      },
+      demoAccounts: () =>
+        deps.own.store.accounts
+          .filter((a) => a.venue === "mt5" && a.money === "demo" && a.trades)
+          .map((a) => ({ id: a.id, label: titleOf(a) })),
       start,
       startSimple: async (values) => {
         const r = sessionBody(values);

@@ -3,7 +3,7 @@ import type { enAuto } from "./en-auto";
 
 export const viAuto: Record<keyof typeof enAuto, string> = {
   "auto.risk":
-    "Bot chạy trên máy chủ TradeGlot bằng tiền giấy, kể cả khi bạn đóng thẻ này. Giao dịch có rủi ro; kết quả quá khứ không hứa hẹn tương lai.",
+    "Bot chạy trên máy chủ TradeGlot, kể cả khi bạn đóng thẻ này. Giao dịch có rủi ro; kết quả quá khứ không hứa hẹn tương lai.",
   "auto.loading": "Đang đọc các bot của bạn…",
   "auto.off.title": "Studio này chưa bật tài khoản",
   "auto.off.text":
@@ -40,6 +40,36 @@ export const viAuto: Record<keyof typeof enAuto, string> = {
   "auto.event.paused": "Tạm dừng",
   "auto.event.other": "Ghi chú",
   "auto.view.title": "{name}",
+  "auto.edit": "Sửa",
+  "auto.edit.title": "Sửa {name}",
+  "auto.edit.save": "Lưu",
+  "auto.edit.cancel": "Huỷ",
+  "auto.edit.note": "Tính từ nến tiếp theo. Lệnh đang mở giữ nguyên cắt lỗ và chốt lời.",
+  "auto.delete": "Giữ để xoá",
+  "auto.deleteOne": "Giữ để xoá {name}",
+  "auto.deleteNote": "Chỉ xoá bot. Các lệnh của bot vẫn còn trong lịch sử.",
+  "auto.done.edit": "Đã sửa bot.",
+  "auto.done.delete": "Đã xoá bot.",
+  "auto.on.demo": "MT5 demo {no}",
+  "auto.on.real": "Thật {no}",
+  "auto.unsigned": "Chưa ký",
+  "auto.realOn": "Giữ để bật bằng tiền thật",
+  "auto.realOnOne": "Giữ để bật {name} bằng tiền thật",
+  "auto.form.account": "Tài khoản",
+  "auto.form.paper": "Tài khoản giấy",
+  "auto.form.whereDemo":
+    "Chạy trên máy chủ TradeGlot mỗi khi đóng nến, trên tài khoản MT5 demo của bạn với giá của tài khoản đó. Gõ mã đúng như tên ở sàn của bạn. Mọi lệnh đều qua luật vốn của bạn.",
+  "auto.err.signAgain":
+    "Bot này đã được ký cho tài khoản thật. Muốn đổi, hãy tắt bot rồi ký một bot mới.",
+  "auto.err.openPositions": "Hãy đóng các lệnh đang mở của bot trước khi đổi khung.",
+  "auto.err.netting":
+    "Tài khoản MT5 này gộp mọi lệnh của một mã thành một vị thế nên bot không tách được lệnh của mình. Hãy dùng tài khoản hedging.",
+  "auto.err.dollars": "Hiện bot chỉ chạy với tài khoản và mã tính bằng đô la Mỹ.",
+  "auto.err.mt5_wrong_password": "Mật khẩu MT5 không còn đúng. Hãy đăng nhập lại tài khoản.",
+  "auto.err.mt5_not_demo": "Tài khoản MT5 này không còn là tài khoản demo.",
+  "auto.err.mt5_symbol": "Sàn không có mã này. Hãy gõ đúng tên mã trong MT5 của bạn.",
+  "auto.err.mt5_view_only":
+    "Tài khoản này được thêm bằng mật khẩu xem nên bot không giao dịch được.",
   "auto.view.close": "Đóng",
   "auto.view.runs": "Chạy",
   "auto.view.rule": "Giao cắt trung bình động {fast} / {slow}",

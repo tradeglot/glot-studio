@@ -15,8 +15,8 @@ import { enApprove } from "./en-approve";
 import { enPartner } from "./en-partner";
 import { enWatch } from "./en-watch";
 import { enAppBack } from "./en-app-back";
+import { enOwn } from "./en-own";
 import { enDesktop } from "./en-desktop";
-import { enPass } from "./en-pass";
 import { enCalendar } from "./en-calendar";
 import { enConvert } from "./en-convert";
 import { enExport } from "./en-export";
@@ -46,7 +46,7 @@ export const en = {
   ...enWatch,
   ...enAppBack,
   ...enDesktop,
-  ...enPass,
+  ...enOwn,
   ...enCalendar,
   ...enConvert,
   ...enExport,
