@@ -93,11 +93,20 @@ export class PaperAccount {
     return round2(this.#state.balance + open);
   }
 
-  /** Equity at the start of today; starts a new day when the date changed. */
+  /**
+   * Equity at the start of today. When the date changed a new day starts: the equity now without
+   * what closed or opened today.
+   */
   dayStartEquity(): number {
     const key = this.#dayOf(this.#clock());
     if (!this.#state.day || this.#state.day.key !== key) {
-      this.#state.day = { key, startEquity: this.equity() };
+      const { history, positions, balance } = this.#state;
+      const closed = history.reduce((s, h) => (this.#dayOf(h.closedAt) === key ? s + h.pnl : s), 0);
+      const older = positions.reduce((s, p) => {
+        const price = exitPrice(p.side, this.#quotes.get(p.symbol));
+        return price === null || this.#dayOf(p.openedAt) === key ? s : s + pnlAt(p, price);
+      }, 0);
+      this.#state.day = { key, startEquity: round2(balance - closed + older) };
     }
     return this.#state.day.startEquity;
   }
